@@ -41,10 +41,7 @@ const SITEVERIFY_TIMEOUT_MS = 10_000;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** Bound both the network request and response body, even if the transport ignores abort. */
-async function verifyTurnstile(
-  form: FormData,
-  fetcher: typeof fetch,
-): Promise<unknown> {
+async function verifyTurnstile(form: FormData, fetcher: typeof fetch): Promise<unknown> {
   const controller = new AbortController();
   let timer: ReturnType<typeof setTimeout> | undefined;
   const deadline = new Promise<never>((_resolve, reject) => {

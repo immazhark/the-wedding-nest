@@ -96,7 +96,11 @@ describe("enquiry handler against the real D1 schema (SQLite)", () => {
     };
     const deps = {
       fetch: (async () =>
-        Response.json({ success: true, hostname: "staging.example.test", action: "enquiry" })) as unknown as typeof fetch,
+        Response.json({
+          success: true,
+          hostname: "staging.example.test",
+          action: "enquiry",
+        })) as unknown as typeof fetch,
       log: () => {},
     };
     const key = "11111111-2222-4333-8444-555555555555";
@@ -133,7 +137,11 @@ describe("idempotency key bound to the real stored SQLite enquiry", () => {
     const deps = {
       fetch: (async () => {
         verifications++;
-        return Response.json({ success: true, hostname: "staging.example.test", action: "enquiry" });
+        return Response.json({
+          success: true,
+          hostname: "staging.example.test",
+          action: "enquiry",
+        });
       }) as unknown as typeof fetch,
       log: () => {},
     };
@@ -177,7 +185,11 @@ describe("explicit enquiry deletion using the real D1 migration", () => {
     };
     const deps = {
       fetch: (async () =>
-        Response.json({ success: true, hostname: "staging.example.test", action: "enquiry" })) as unknown as typeof fetch,
+        Response.json({
+          success: true,
+          hostname: "staging.example.test",
+          action: "enquiry",
+        })) as unknown as typeof fetch,
       log: () => {},
     };
     const first = await handleEnquiry(req("11111111-2222-4333-8444-555555555555"), env, deps);

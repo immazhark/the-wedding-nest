@@ -151,20 +151,23 @@ describe("POST /api/enquiry", () => {
   it.each([
     { success: true, hostname: "example.com" },
     { success: true, hostname: "localhost", action: "test" },
-  ])("accepts simulated provider context only on the isolated staging host: %j", async (outcome) => {
-    const staging = "https://the-wedding-nest-staging.mazharkhan-it.workers.dev";
-    env.TURNSTILE_SECRET = "1x0000000000000000000000000000000AA";
-    env.ALLOWED_ORIGINS = staging;
-    turnstile.mockResolvedValueOnce(Response.json(outcome));
-    const req = new Request(staging + "/api/enquiry", {
-      method: "POST",
-      headers: request(ok(), { headers: { origin: staging } }).headers,
-      body: JSON.stringify(ok()),
-    });
-    expect((await call(req)).status).toBe(201);
-    expect(db.enquiries.size).toBe(1);
-    expect(db.outbox).toHaveLength(1);
-  });
+  ])(
+    "accepts simulated provider context only on the isolated staging host: %j",
+    async (outcome) => {
+      const staging = "https://the-wedding-nest-staging.mazharkhan-it.workers.dev";
+      env.TURNSTILE_SECRET = "1x0000000000000000000000000000000AA";
+      env.ALLOWED_ORIGINS = staging;
+      turnstile.mockResolvedValueOnce(Response.json(outcome));
+      const req = new Request(staging + "/api/enquiry", {
+        method: "POST",
+        headers: request(ok(), { headers: { origin: staging } }).headers,
+        body: JSON.stringify(ok()),
+      });
+      expect((await call(req)).status).toBe(201);
+      expect(db.enquiries.size).toBe(1);
+      expect(db.outbox).toHaveLength(1);
+    },
+  );
 
   it("rejects staging dummy credentials when the request targets a different host", async () => {
     const staging = "https://the-wedding-nest-staging.mazharkhan-it.workers.dev";
