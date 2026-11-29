@@ -237,12 +237,10 @@ const dark = true;
         if (token !== lockToken) return;
         background.forEach((region) => region?.toggleAttribute("inert", lock));
         document.body.style.overflow = open ? "hidden" : "";
+        // Only the current close action may move focus behind the overlay.
+        if (!lock) afterUnlock?.();
       }, 0),
     );
-    if (afterUnlock) {
-      // Focus targets inside the page only accept focus once the lock has been lifted.
-      requestAnimationFrame(() => setTimeout(afterUnlock, 0));
-    }
     if (open) menu.querySelector<HTMLElement>("a")?.focus();
     else if (restoreFocus) toggle.focus();
   }

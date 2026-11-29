@@ -102,7 +102,9 @@ test("other celebrations are linked directly to their exact planner occasions", 
   await expect(page.getByRole("checkbox", { name: "Nikah" })).not.toBeChecked();
 });
 
-test("structured data preserves verified Organization identity and page relationships", async ({ page }) => {
+test("structured data preserves verified Organization identity and page relationships", async ({
+  page,
+}) => {
   await page.goto("/");
   const schema = page.locator('script[type="application/ld+json"]');
   await expect(schema).toHaveCount(2);
