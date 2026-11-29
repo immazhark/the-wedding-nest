@@ -16,20 +16,22 @@ const b64 = (b: ArrayBuffer | string) =>
   Buffer.from(typeof b === "string" ? b : new Uint8Array(b)).toString("base64url");
 
 async function token(
-  claims: Record<string, unknown>,
+  claims: Record<string, unknown> | string,
   header: Record<string, unknown> = {},
   key = pair.privateKey,
 ) {
   const h = b64(JSON.stringify({ alg: "RS256", kid: "k1", ...header }));
   const p = b64(
-    JSON.stringify({
-      iss: `https://${TEAM}`,
-      aud: [AUD],
-      exp: NOW + 600,
-      nbf: NOW - 5,
-      email: "owner@example.com",
-      ...claims,
-    }),
+    typeof claims === "string"
+      ? claims
+      : JSON.stringify({
+          iss: `https://${TEAM}`,
+          aud: [AUD],
+          exp: NOW + 600,
+          nbf: NOW - 5,
+          email: "owner@example.com",
+          ...claims,
+        }),
   );
   const sig = await crypto.subtle.sign(
     "RSASSA-PKCS1-v1_5",
@@ -82,6 +84,26 @@ describe("authenticateOperator", () => {
   ])("rejects %s", async (_n, claims) => {
     expect(await auth(await token(claims))).toBeNull();
   });
+  it.each([
+    ["1e309", String(NOW - 5)],
+    [String(NOW + 600), "-1e309"],
+  ])("rejects non-finite signed NumericDates (%s, %s)", async (exp, nbf) => {
+    // Sign raw JSON: JSON.stringify(Infinity) would silently emit null instead.
+    const claims = `{"iss":"https://${TEAM}","aud":["${AUD}"],"email":"owner@example.com","exp":${exp},"nbf":${nbf}}`;
+    expect(await auth(await token(claims))).toBeNull();
+  });
+
+  it.each([NaN, Infinity, -Infinity])("fails closed on a non-finite clock (%s)", async (now) => {
+    const t = await token({ nbf: undefined });
+    expect(
+      await authenticateOperator(req(t), env, { keys: async () => [jwk], now: () => now }),
+    ).toBeNull();
+  });
+
+  it("preserves valid finite fractional NumericDates", async () => {
+    expect(await auth(await token({ exp: NOW + 0.5, nbf: NOW - 0.5 }))).toBe("owner@example.com");
+  });
+
   it("rejects bad signature, unknown kid, alg none/HS256 and malformed tokens", async () => {
     const other = await crypto.subtle.generateKey(
       {
