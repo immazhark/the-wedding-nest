@@ -44,6 +44,27 @@ test.describe("responsive design review", () => {
           await expect(nav.getByRole("link", { name: "Services" })).toBeVisible();
         }
 
+        // Full-page screenshots do not reliably trigger offscreen lazy image loads.
+        // Make all existing image elements eager in this review session only; production
+        // loading behavior and performance measurements are deliberately untouched.
+        const unavailable = await page.evaluate(async () => {
+          const images = Array.from(document.images);
+          for (const image of images) image.loading = "eager";
+          const results = await Promise.all(
+            images.map(async (image) => {
+              try {
+                await image.decode();
+                if (image.naturalWidth > 0) return null;
+              } catch {
+                // Report the failing asset rather than silently capturing a blank frame.
+              }
+              return image.currentSrc || image.src;
+            }),
+          );
+          return results.filter((source) => source !== null);
+        });
+        expect(unavailable, "All review photographs and images must decode").toEqual([]);
+
         await test.info().attach(`${label}-${width}px`, {
           body: await page.screenshot({ fullPage: true, animations: "disabled" }),
           contentType: "image/png",
