@@ -70,6 +70,11 @@ document.querySelectorAll<HTMLElement>("[data-loop]").forEach((frame) => {
     userPaused = !video.paused;
     sync();
   });
+  // The browser can pause or fail playback independently of the controller.
+  video.addEventListener("pause", () => {
+    if (video.paused && !pending) show(false);
+  });
+  video.addEventListener("error", stop);
   calm.addEventListener("change", sync);
   document.addEventListener("visibilitychange", sync);
   connection?.addEventListener("change", sync);

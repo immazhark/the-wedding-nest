@@ -7,27 +7,31 @@
 const root = document.querySelector<HTMLElement>("[data-gallery]");
 const dialog = document.querySelector<HTMLDialogElement>("[data-lightbox]");
 
-if (root && dialog && typeof dialog.showModal === "function") {
+const stage = dialog?.querySelector<HTMLElement>("[data-lightbox-stage]");
+const caption = dialog?.querySelector<HTMLElement>("[data-lightbox-caption]");
+
+if (root && dialog && stage && caption && typeof dialog.showModal === "function") {
   const tiles = Array.from(root.querySelectorAll<HTMLAnchorElement>("[data-gallery-open]"));
-  const stage = dialog.querySelector<HTMLElement>("[data-lightbox-stage]")!;
-  const caption = dialog.querySelector<HTMLElement>("[data-lightbox-caption]")!;
   let current = 0;
 
   const show = (index: number) => {
-    current = (index + tiles.length) % tiles.length;
-    const source = tiles[current]!.querySelector<HTMLElement>("picture");
-    if (!source) return;
+    const next = (index + tiles.length) % tiles.length;
+    const source = tiles[next]?.querySelector<HTMLElement>("picture");
+    if (!source) return false;
     const clone = source.cloneNode(true) as HTMLElement;
     const sizes = "min(94vw, 1600px)";
     clone.querySelectorAll("source").forEach((s) => s.setAttribute("sizes", sizes));
-    const img = clone.querySelector("img")!;
+    const img = clone.querySelector("img");
+    if (!img) return false;
     const alt = img.getAttribute("data-full-alt") ?? "";
     img.setAttribute("sizes", sizes);
     img.setAttribute("alt", alt);
     img.removeAttribute("loading");
     img.className = "lightbox-img";
     stage.replaceChildren(clone);
+    current = next;
     caption.textContent = `${current + 1} of ${tiles.length}. ${alt}`;
+    return true;
   };
 
   tiles.forEach((tile, index) =>
@@ -39,11 +43,18 @@ if (root && dialog && typeof dialog.showModal === "function") {
         event.ctrlKey ||
         event.metaKey ||
         event.shiftKey ||
-        event.altKey
+        event.altKey ||
+        tile.hasAttribute("download") ||
+        (tile.target && tile.target !== "_self")
       )
         return;
-      show(index);
-      dialog.showModal();
+      // Cancel the native link only after the enhanced view actually opens.
+      if (!show(index)) return;
+      try {
+        dialog.showModal();
+      } catch {
+        return;
+      }
       event.preventDefault();
     }),
   );
