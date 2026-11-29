@@ -20,8 +20,7 @@ const constrained = () => {
   );
 };
 
-const canStartStory = () =>
-  !calm.matches && !constrained() && navigator.onLine && !document.hidden;
+const canStartStory = () => !calm.matches && !constrained() && navigator.onLine && !document.hidden;
 
 /** A brief, optional opening flourish; never an indefinite animation. */
 function startDust(): void {
