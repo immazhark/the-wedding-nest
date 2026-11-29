@@ -20,7 +20,10 @@ async function setup(
     removeAttribute: vi.fn(),
     className: "",
   };
-  const clone = { querySelectorAll: () => [], querySelector: () => (options.missingImage ? null : image) };
+  const clone = {
+    querySelectorAll: () => [],
+    querySelector: () => (options.missingImage ? null : image),
+  };
   const tile = {
     querySelector: () => (options.missingPicture ? null : { cloneNode: () => clone }),
     addEventListener: (event: string, callback: typeof activate) => {
@@ -101,12 +104,15 @@ describe("progressive service gallery", () => {
     { modalThrows: true },
     { download: true },
     { target: "_blank" },
-  ])("preserves the native photograph link when enhancement is unavailable: %j", async (options) => {
-    const gallery = await setup(true, options);
-    const event = gallery.click();
-    expect(event.preventDefault).not.toHaveBeenCalled();
-    if (!("modalThrows" in options)) expect(gallery.showModal).not.toHaveBeenCalled();
-  });
+  ])(
+    "preserves the native photograph link when enhancement is unavailable: %j",
+    async (options) => {
+      const gallery = await setup(true, options);
+      const event = gallery.click();
+      expect(event.preventDefault).not.toHaveBeenCalled();
+      if (!("modalThrows" in options)) expect(gallery.showModal).not.toHaveBeenCalled();
+    },
+  );
 
   it("leaves the link usable when modal dialogs are unsupported", async () => {
     const gallery = await setup(false);
