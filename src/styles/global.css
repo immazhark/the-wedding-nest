@@ -1281,7 +1281,9 @@ footer.on-dark {
 }
 .service-chips a,
 .chip-link {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
   padding: 0.6rem 1.25rem;
   border: 1px solid color-mix(in srgb, var(--color-brass) 70%, transparent);
   border-radius: 999px;
