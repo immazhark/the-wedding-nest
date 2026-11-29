@@ -14,6 +14,7 @@ import {
   organizationJsonLd,
   pageTitle,
   robotsContent,
+  sitePageJsonLd,
 } from "../lib/site/config";
 
 interface Props {
@@ -23,9 +24,17 @@ interface Props {
   invite?: boolean;
   /** Extra pre-serialised JSON-LD documents (already escaped by the site helpers). */
   jsonLd?: string[];
+  /** Error documents are not canonical content pages. */
+  structuredPage?: boolean;
 }
 
-const { title, description = SITE.description, invite = true, jsonLd = [] } = Astro.props;
+const {
+  title,
+  description = SITE.description,
+  invite = true,
+  jsonLd = [],
+  structuredPage = true,
+} = Astro.props;
 const fullTitle = pageTitle(title);
 const canonical = canonicalUrl(Astro.url.pathname);
 ---
@@ -66,6 +75,13 @@ const canonical = canonicalUrl(Astro.url.pathname);
     <meta name="twitter:image" content={SOCIAL_IMAGE.url} />
     <meta name="twitter:image:alt" content={SOCIAL_IMAGE.alt} />
     <script type="application/ld+json" is:inline set:html={organizationJsonLd()}></script>
+    {structuredPage && (
+      <script
+        type="application/ld+json"
+        is:inline
+        set:html={sitePageJsonLd({ title: fullTitle, description, path: Astro.url.pathname })}
+      />
+    )}
     {jsonLd.map((doc) => (
       <script type="application/ld+json" is:inline set:html={doc} />
     ))}
