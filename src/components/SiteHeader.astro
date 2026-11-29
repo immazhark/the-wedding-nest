@@ -15,7 +15,7 @@ const dark = true;
   data-site-header
 >
   <div class="mx-auto max-w-[90rem] px-4 sm:px-8 lg:px-12 h-[4.5rem] flex items-center justify-between gap-6">
-    <a href="/" class="shrink-0" aria-label="The Wedding Nest — home">
+    <a href="/" class="shrink-0 mobile-brand-link" aria-label="The Wedding Nest — home">
       <Logo class:list={["h-9 lg:h-11", dark ? "text-ivory" : "text-ink"]} />
     </a>
 
@@ -81,6 +81,12 @@ const dark = true;
     background: var(--color-kohl);
   }
   @media (max-width: 47.99rem) {
+    .mobile-brand-link {
+      display: inline-flex;
+      align-items: center;
+      min-width: 2.75rem;
+      min-height: 2.75rem;
+    }
     .site-header--dark[data-menu-ready] .site-menu {
       background: var(--color-garnet-deep);
     }
