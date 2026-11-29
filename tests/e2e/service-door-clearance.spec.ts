@@ -35,9 +35,7 @@ test("service door labels keep readable clearance from arrows at responsive widt
           contained:
             arrow.left >= card.left - 1 &&
             arrow.right <= card.right + 1 &&
-            fragments.every(
-              (rect) => rect.left >= card.left - 1 && rect.right <= card.right + 1,
-            ),
+            fragments.every((rect) => rect.left >= card.left - 1 && rect.right <= card.right + 1),
         };
       }),
     );
