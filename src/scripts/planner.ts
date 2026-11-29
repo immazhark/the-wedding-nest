@@ -23,7 +23,7 @@ import { DRAFT_STORAGE_KEY, restoreDraft, toDraft } from "../lib/enquiry/draft";
 import { applyPlannerIntent, readPlannerIntent } from "../lib/enquiry/intent";
 import { summarise } from "../lib/enquiry/summary";
 import { previewPlanLinks, previewPlanText } from "../lib/enquiry/share";
-import { FIELD_STAGE, fieldMessage, submitEnquiry } from "../lib/enquiry/submit";
+import { FIELD_STAGE, fieldMessage, submitEnquiry, type SubmitResult } from "../lib/enquiry/submit";
 import { createTurnstileLoader } from "../lib/enquiry/turnstile";
 import { validateEnquiry } from "../lib/enquiry/validate";
 
@@ -176,17 +176,23 @@ export function initPlanner(form: HTMLFormElement) {
       form.setAttribute("aria-busy", "true");
       sendLabel.textContent = "Sending…";
       status.textContent = "";
-      key ??= crypto.randomUUID();
-      const result = await submitEnquiry(readState(form), token, key);
-      busy = false;
-      sendBtn.disabled = false;
-      backBtn.disabled = false;
-      resetBtn.disabled = false;
-      summaryEl.querySelectorAll<HTMLButtonElement>("[data-edit-stage]").forEach((button) => {
-        button.disabled = false;
-      });
-      form.removeAttribute("aria-busy");
-      sendLabel.textContent = "Send enquiry";
+      let result: SubmitResult;
+      try {
+        key ??= crypto.randomUUID();
+        result = await submitEnquiry(readState(form), token, key);
+      } catch {
+        result = { kind: "retryable" };
+      } finally {
+        busy = false;
+        sendBtn.disabled = false;
+        backBtn.disabled = false;
+        resetBtn.disabled = false;
+        summaryEl.querySelectorAll<HTMLButtonElement>("[data-edit-stage]").forEach((button) => {
+          button.disabled = false;
+        });
+        form.removeAttribute("aria-busy");
+        sendLabel.textContent = "Send enquiry";
+      }
       switch (result.kind) {
         case "accepted":
           storage.clear();
