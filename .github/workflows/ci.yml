@@ -17,10 +17,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version-file: .nvmrc
           cache: npm
@@ -53,7 +53,7 @@ jobs:
         run: npm run test:e2e
       - name: Publish responsive visual-review evidence
         if: success() && github.event_name == 'pull_request'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: responsive-review
           path: playwright-report/
@@ -61,7 +61,7 @@ jobs:
           if-no-files-found: error
       - name: Same suite on the local Cloudflare Workers runtime (routing, headers, API)
         run: npm run test:runtime
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: failure()
         with:
           name: playwright-report
@@ -73,10 +73,10 @@ jobs:
     # Cold image generation measured 9m10s; leave time for the 96 browser checks.
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version-file: .nvmrc
           cache: npm
@@ -84,7 +84,7 @@ jobs:
       # npm ci clears node_modules; restore only image transforms afterwards.
       # Never cache Vite code, dependencies, dist, credentials or database state.
       - name: Cache editorial image transforms
-        uses: actions/cache@v4
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: node_modules/.astro/assets
           key: ${{ runner.os }}-${{ runner.arch }}-astro-images-v1-editorial-${{ hashFiles('package-lock.json', '.nvmrc', 'astro.config.mjs') }}-${{ hashFiles('src/**', 'scripts/verify-editorial-fixtures.mjs') }}
@@ -96,7 +96,7 @@ jobs:
         run: npm run test:editorial-fixtures
       - name: Preserve editorial composition screenshots
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: editorial-compositions
           path: test-results/**/*.png
@@ -107,10 +107,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version-file: .nvmrc
           cache: npm
@@ -129,7 +129,7 @@ jobs:
           --grep-invert "the kitchen film plays when visible and can be paused"
       - name: Retain cross-browser review evidence
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: cross-browser-layout
           path: playwright-report/
