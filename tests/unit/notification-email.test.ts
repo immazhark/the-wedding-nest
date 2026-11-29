@@ -121,10 +121,10 @@ describe("dormant operator email adapter", () => {
       await vi.advanceTimersByTimeAsync(10_000);
       expect(await attempt).toEqual({ status: "retry", reason: "network" });
       const response = accepted();
-      const json = vi.spyOn(response, "json");
+      const reader = vi.spyOn(response.body!, "getReader");
       complete(response);
       await Promise.resolve();
-      expect(json).not.toHaveBeenCalled();
+      expect(reader).not.toHaveBeenCalled();
       expect(fetcher).toHaveBeenCalledTimes(1);
     } finally {
       vi.useRealTimers();
@@ -134,8 +134,7 @@ describe("dormant operator email adapter", () => {
   it("includes response parsing in the same total deadline", async () => {
     vi.useFakeTimers();
     try {
-      const response = accepted();
-      vi.spyOn(response, "json").mockImplementation(() => new Promise(() => {}));
+      const response = new Response(new ReadableStream<Uint8Array>());
       const fetcher = vi.fn().mockResolvedValue(response);
       const attempt = sendOperatorEmail(config, event, now, fetcher);
       await vi.advanceTimersByTimeAsync(10_000);
@@ -144,6 +143,53 @@ describe("dormant operator email adapter", () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+
+  it("accepts a valid response at the exact byte limit", async () => {
+    const id = "aaaaaaaa-1234-1234-1234-123456789abc";
+    const json = JSON.stringify({ id });
+    const body = json.padEnd(16 * 1024, " ");
+    const fetcher = vi.fn().mockResolvedValue(new Response(body));
+    expect(await sendOperatorEmail(config, event, now, fetcher)).toEqual({
+      status: "accepted",
+      providerId: id,
+    });
+  });
+
+  it("rejects oversized success bodies by bytes, not characters", async () => {
+    const id = "aaaaaaaa-1234-1234-1234-123456789abc";
+    for (const body of [
+      JSON.stringify({ id }).padEnd(16 * 1024 + 1, " "),
+      JSON.stringify({ id, padding: "é".repeat(8 * 1024) }),
+    ]) {
+      const fetcher = vi.fn().mockResolvedValue(new Response(body));
+      expect(await sendOperatorEmail(config, event, now, fetcher)).toEqual({
+        status: "retry",
+        reason: "response",
+      });
+      expect(fetcher).toHaveBeenCalledTimes(1);
+    }
+  });
+
+  it("cancels an oversized streamed success before waiting for EOF", async () => {
+    const cancel = vi.fn();
+    const encoder = new TextEncoder();
+    const response = new Response(
+      new ReadableStream<Uint8Array>({
+        start(controller) {
+          controller.enqueue(encoder.encode(" ".repeat(16 * 1024)));
+          controller.enqueue(encoder.encode(" "));
+        },
+        cancel,
+      }),
+    );
+    const fetcher = vi.fn().mockResolvedValue(response);
+    expect(await sendOperatorEmail(config, event, now, fetcher)).toEqual({
+      status: "retry",
+      reason: "response",
+    });
+    expect(cancel).toHaveBeenCalledTimes(1);
+    expect(fetcher).toHaveBeenCalledTimes(1);
   });
 
   it("does not acknowledge malformed success responses", async () => {
