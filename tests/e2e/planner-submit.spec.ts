@@ -90,7 +90,9 @@ test("navigation and reset stay locked until a pending send finishes", async ({ 
 });
 
 for (const failure of ["uuid", "form-data"] as const) {
-  test(`unexpected ${failure} failure unlocks review and permits a safe retry`, async ({ page }) => {
+  test(`unexpected ${failure} failure unlocks review and permits a safe retry`, async ({
+    page,
+  }) => {
     const calls = await setup(page, () => ({ status: 201, body: { id: STORED_ID } }));
     await toReview(page);
     await waitForFakeCheck(page);
