@@ -89,6 +89,52 @@ test("navigation and reset stay locked until a pending send finishes", async ({ 
   await expect(page.locator("[data-summary]")).toContainText("Sample Person");
 });
 
+for (const failure of ["uuid", "form-data"] as const) {
+  test(`unexpected ${failure} failure unlocks review and permits a safe retry`, async ({ page }) => {
+    const calls = await setup(page, () => ({ status: 201, body: { id: STORED_ID } }));
+    await toReview(page);
+    await waitForFakeCheck(page);
+    const errors: string[] = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    await page.evaluate((failure) => {
+      if (failure === "uuid") {
+        const original = crypto.randomUUID.bind(crypto);
+        let first = true;
+        Object.defineProperty(crypto, "randomUUID", {
+          configurable: true,
+          value: () => {
+            if (first) {
+              first = false;
+              throw new Error("Test UUID failure");
+            }
+            return original();
+          },
+        });
+      } else {
+        window.FormData = new Proxy(window.FormData, {
+          construct(target, args, newTarget) {
+            window.FormData = target;
+            throw new Error("Test form read failure");
+          },
+        });
+      }
+    }, failure);
+    await page.getByRole("button", { name: "Send enquiry" }).click();
+    await expect(page.getByRole("button", { name: "Send enquiry" })).toBeEnabled();
+    await expect(page.locator("[data-back]")).toBeEnabled();
+    await expect(page.locator("[data-reset]")).toBeEnabled();
+    await expect(page.getByRole("button", { name: "Edit occasion" })).toBeEnabled();
+    await expect(page.locator("[data-summary]")).toContainText("Sample Person");
+    await expect(page.locator("form[data-submit]")).not.toHaveAttribute("aria-busy", "true");
+    expect(calls).toHaveLength(0);
+    await waitForFakeCheck(page);
+    await page.getByRole("button", { name: "Send enquiry" }).click();
+    await expect(page.getByRole("heading", { name: /your enquiry has reached us/ })).toBeVisible();
+    expect(calls).toHaveLength(1);
+    expect(errors).toEqual([]);
+  });
+}
+
 async function toReview(page: Page) {
   await page.getByRole("checkbox", { name: "Walima" }).check();
   await next(page);
