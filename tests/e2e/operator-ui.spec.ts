@@ -151,6 +151,83 @@ test("operator page renders hostile text inertly, updates status and survives a 
   expect(overflow).toBeLessThanOrEqual(0);
 });
 
+for (const theme of ["light", "dark"] as const) {
+  test(`operator controls meet contrast targets in ${theme} mode`, async ({ page }, testInfo) => {
+    test.skip(workerd, "static page is gated by the Worker");
+    await page.emulateMedia({ colorScheme: theme });
+    const entry = {
+      id: ID,
+      name: "Contrast fixture",
+      createdAt: "2026-12-01T09:00:00.000Z",
+      status: "new",
+      occasions: [],
+    };
+    await page.route("**/api/operator/enquiries?**", (route) =>
+      route.fulfill({ json: { enquiries: [entry], nextCursor: null } }),
+    );
+    await page.route(`**/api/operator/enquiries/${ID}`, (route) =>
+      route.fulfill({
+        json: { history: [], enquiry: { ...entry, payload: { name: entry.name } } },
+      }),
+    );
+
+    await page.goto("/operator/");
+    const filter = page.getByLabel("Show");
+    const row = page.getByRole("button", { name: /Contrast fixture/ });
+    await expect(row).toBeVisible();
+
+    // Resolve system colours and composite translucent borders in the browser.
+    const contrast = (element: HTMLElement) => {
+      const style = getComputedStyle(element);
+      const canvas = document.createElement("canvas");
+      canvas.width = canvas.height = 1;
+      const ctx = canvas.getContext("2d")!;
+      const luminance = (colour: string) => {
+        ctx.clearRect(0, 0, 1, 1);
+        ctx.fillStyle = style.backgroundColor;
+        ctx.fillRect(0, 0, 1, 1);
+        ctx.fillStyle = colour;
+        ctx.fillRect(0, 0, 1, 1);
+        const [r, g, b] = Array.from(ctx.getImageData(0, 0, 1, 1).data)
+          .slice(0, 3)
+          .map((value) => {
+            const c = value / 255;
+            return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+          });
+        return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
+      };
+      const background = luminance(style.backgroundColor);
+      const ratio = (colour: string) => {
+        const foreground = luminance(colour);
+        return (
+          (Math.max(background, foreground) + 0.05) / (Math.min(background, foreground) + 0.05)
+        );
+      };
+      return {
+        text: ratio(style.color),
+        border: ratio(style.borderTopColor),
+        outline: ratio(style.outlineColor),
+      };
+    };
+    await filter.focus();
+    const select = await filter.evaluate(contrast);
+    expect(select.border).toBeGreaterThanOrEqual(3);
+    expect(select.outline).toBeGreaterThanOrEqual(3);
+    await row.click();
+    const regular = page.getByRole("button", { name: "Mark contacted" });
+    const danger = page.getByRole("button", { name: "Mark unsuccessful" });
+    await expect(danger).toBeVisible();
+    expect((await regular.evaluate(contrast)).border).toBeGreaterThanOrEqual(3);
+    const destructive = await danger.evaluate(contrast);
+    expect(destructive.text).toBeGreaterThanOrEqual(4.5);
+    expect(destructive.border).toBeGreaterThanOrEqual(3);
+    await testInfo.attach(`operator-contrast-${theme}-${testInfo.project.name}`, {
+      body: await page.screenshot({ fullPage: true }),
+      contentType: "image/png",
+    });
+  });
+}
+
 test("operator detail navigation hides inactive controls and restores keyboard focus", async ({
   page,
 }) => {
