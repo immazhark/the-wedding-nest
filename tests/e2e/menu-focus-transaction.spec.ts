@@ -104,7 +104,9 @@ test("modified and cancelled mobile navigation leaves the original overlay intac
   await expect(toggle).toBeFocused();
 });
 
-test("mobile brand home link has a real 44px target without enlarging the logo", async ({ page }) => {
+test("mobile brand home link has a real 44px target without enlarging the logo", async ({
+  page,
+}) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   const brand = page.getByRole("link", { name: "The Wedding Nest — home" });
