@@ -138,3 +138,44 @@ test("mobile brand home link has a real 44px target without enlarging the logo",
     expect(geometry.overflow).toBe(false);
   }
 });
+
+test("responsive navigation preserves keyboard focus when a control becomes hidden", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 900, height: 650 });
+  await page.goto("/");
+  const header = page.locator("[data-site-header]");
+  const menu = page.locator("[data-menu]");
+  const toggle = page.locator("[data-menu-toggle]");
+  const brand = page.getByRole("link", { name: "The Wedding Nest — home" });
+  const link = menu.locator('a[href="/#services"]');
+  const main = page.locator("main");
+  await expect(header).toHaveAttribute("data-menu-ready", "");
+
+  await link.focus();
+  await expect(link).toBeFocused();
+  await page.setViewportSize({ width: 360, height: 650 });
+  await expect(toggle).toBeFocused();
+  await expect(menu).toHaveAttribute("inert", "");
+
+  await page.setViewportSize({ width: 900, height: 650 });
+  await expect(brand).toBeFocused();
+  await expect(menu).not.toHaveAttribute("inert");
+
+  await page.setViewportSize({ width: 360, height: 650 });
+  await toggle.click();
+  await expect(link).toBeFocused();
+  await expect(main).toHaveAttribute("inert", "");
+  await page.setViewportSize({ width: 900, height: 650 });
+  await expect(link).toBeFocused();
+  await expect(main).not.toHaveAttribute("inert");
+  await expect(menu).not.toHaveAttribute("data-open", "");
+
+  const action = main.locator("a[href]").first();
+  await action.focus();
+  await expect(action).toBeFocused();
+  await page.setViewportSize({ width: 360, height: 650 });
+  await expect(menu).toHaveAttribute("inert", "");
+  await expect(action).toBeFocused();
+});

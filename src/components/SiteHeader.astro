@@ -321,7 +321,31 @@ const dark = true;
         setOpen(false);
       }
     });
-    mobile.addEventListener("change", () => setOpen(false));
+    // CSS can hide a focused control before the media-query change event fires.
+    // Remember only a blur caused during the breakpoint transition, never an
+    // ordinary focus move or a blur within the same viewport mode.
+    let previousMobile = mobile.matches;
+    let breakpointBlur: Node | null = null;
+    document.addEventListener("focusout", (event) => {
+      if (
+        mobile.matches !== previousMobile &&
+        !event.relatedTarget &&
+        event.target instanceof Node &&
+        (event.target === toggle || menu.contains(event.target))
+      ) {
+        breakpointBlur = event.target;
+      }
+    });
+    mobile.addEventListener("change", () => {
+      const active = document.activeElement;
+      const previous = active === document.body ? breakpointBlur : active;
+      breakpointBlur = null;
+      previousMobile = mobile.matches;
+      const restoreToggle = mobile.matches && menu.contains(previous);
+      const restoreBrand = !mobile.matches && previous === toggle;
+      setOpen(false, restoreToggle);
+      if (restoreBrand) homeLink?.focus();
+    });
     setOpen(false);
     header.setAttribute("data-menu-ready", "");
   }
