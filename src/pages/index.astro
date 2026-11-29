@@ -806,9 +806,14 @@ const thresholdPhoto =
     const start = () => {
       players.forEach((other) => other.querySelector("video")?.pause());
       video.controls = true;
+      // Preserve keyboard focus when handing over to the native media controls.
+      if (document.activeElement === button) video.focus({ preventScroll: true });
       button.hidden = true;
       void video.play().catch(() => {
+        // Restore the retry action only if focus still belongs to this player.
+        const restoreFocus = document.activeElement === video;
         button.hidden = false;
+        if (restoreFocus) button.focus({ preventScroll: true });
         video.controls = false;
       });
     };
