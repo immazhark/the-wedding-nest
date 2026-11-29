@@ -278,8 +278,14 @@ const dark = true;
       }
     });
     menu.addEventListener("click", (e) => {
-      const anchor = (e.target as HTMLElement).closest<HTMLAnchorElement>("a[href]");
-      if (!anchor) return;
+      // Only ordinary same-context navigation should dismiss the overlay.
+      if (e.defaultPrevented || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) {
+        return;
+      }
+      const anchor = (e.target as Element | null)?.closest<HTMLAnchorElement>("a[href]");
+      if (!anchor || anchor.hasAttribute("download") || (anchor.target && anchor.target !== "_self")) {
+        return;
+      }
       const destinationUrl = new URL(anchor.href);
       const samePage =
         mobile.matches &&
