@@ -27,6 +27,10 @@ Request: `POST /api/enquiry`, `Content-Type: application/json`, `Origin` on the 
 
 Every response: `Cache-Control: no-store`, `X-Content-Type-Options: nosniff`. Enquiry application logs contain only event, outcome and status: never enquiry IDs, names, numbers, IPs or payloads. Provider request metadata is separate; see [operator-workflow.md](operator-workflow.md#audit-and-log-privacy-lifecycle) for the audit/log privacy boundary.
 
+## Enabled-intake host and abuse-control boundary
+
+The Worker entry rejects enabled POST intake on every host except the exact isolated staging origin and `https://theweddingnest.in`. Production also requires a callable `ENQUIRY_RATE_LIMITER` binding before the handler reads the request or contacts Turnstile or D1. Missing or malformed configuration returns `503 not_configured`; the normal method and disabled-intake behavior is preserved. The existing staging-only exception keeps fictional acceptance available while the separate binding-entitlement hold (#64) remains unresolved. This is a fail-closed source guard, not an enabled production limiter, new binding, or deployment authorization.
+
 ## Turnstile verification context
 
 Real provider responses must report success, the exact allowlisted request Origin hostname and the shared planner action `enquiry`. Missing or mismatched values fail before storage. The documented public always-pass dummy secret is accepted only when both Origin and request URL origin equal the isolated staging Worker and the provider reports `success: true`. Dummy response hostname/action are simulated and are not used as real challenge context. A dummy secret on any other host fails configuration before lookup or verification. No live credentials or environment flags are changed by this source phase. See https://developers.cloudflare.com/turnstile/troubleshooting/testing/ and https://developers.cloudflare.com/turnstile/get-started/server-side-validation/.

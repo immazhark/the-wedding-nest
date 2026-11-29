@@ -1,8 +1,63 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { STAGING_ENQUIRY_ORIGIN } from "../../src/lib/enquiry/turnstile-contract";
 import worker from "../../src/worker/index";
+
+const PRODUCTION = "https://theweddingnest.in";
+const PREVIEW = "https://preview.theweddingnest.in";
 
 describe("worker entry", () => {
   afterEach(() => vi.restoreAllMocks());
+
+  it.each([
+    [PRODUCTION, "none", "true", "POST", 503, "not_configured"],
+    [PRODUCTION, "invalid", "true", "POST", 503, "not_configured"],
+    [PREVIEW, "valid", "true", "POST", 503, "not_configured"],
+    [`${STAGING_ENQUIRY_ORIGIN}.example.test`, "none", "true", "POST", 503, "not_configured"],
+    [PRODUCTION, "valid", "true", "POST", 415, "unsupported_media_type"],
+    [STAGING_ENQUIRY_ORIGIN, "none", "true", "POST", 415, "unsupported_media_type"],
+    [PREVIEW, "none", "false", "POST", 503, "enquiries_disabled"],
+    [PRODUCTION, "none", "true", "GET", 405, "method_not_allowed"],
+  ] as const)(
+    "enforces intake isolation for %s with %s limiter, enabled=%s, %s",
+    async (origin, limiter, enabled, method, status, error) => {
+      vi.spyOn(console, "log").mockImplementation(() => {});
+      const fetcher = vi
+        .spyOn(globalThis, "fetch")
+        .mockRejectedValue(new Error("Unexpected fetch"));
+      const prepare = vi.fn(() => {
+        throw new Error("Unexpected database access");
+      });
+      const batch = vi.fn(async () => {
+        throw new Error("Unexpected database access");
+      });
+      const limit = vi.fn(async () => ({ success: true }));
+      const env = {
+        ENQUIRIES_ENABLED: enabled,
+        DB: { prepare, batch },
+        TURNSTILE_SECRET: "unit-test-secret",
+        ALLOWED_ORIGINS: origin,
+        ENQUIRY_RATE_LIMITER:
+          limiter === "valid" ? { limit } : limiter === "invalid" ? ({} as never) : undefined,
+        ASSETS: { fetch: async () => new Response("asset") },
+      };
+      const response = await worker.fetch(
+        new Request(`${origin}/api/enquiry`, {
+          method,
+          headers: { origin, "content-type": "text/plain" },
+          ...(method === "GET" ? {} : { body: "not-json" }),
+        }),
+        env,
+      );
+      expect(response.status).toBe(status);
+      expect(await response.json()).toEqual({ error });
+      expect(response.headers.get("cache-control")).toBe("no-store");
+      expect(response.headers.get("x-content-type-options")).toBe("nosniff");
+      expect(fetcher).not.toHaveBeenCalled();
+      expect(prepare).not.toHaveBeenCalled();
+      expect(batch).not.toHaveBeenCalled();
+      expect(limit).not.toHaveBeenCalled();
+    },
+  );
 
   it("answers an unexpected failure with a generic JSON 500 and a non-personal log", async () => {
     const log = vi.spyOn(console, "log").mockImplementation(() => {});
@@ -15,9 +70,9 @@ describe("worker entry", () => {
       ASSETS: { fetch: async () => new Response("asset") },
     } as never;
     const res = await worker.fetch(
-      new Request("https://x.test/api/enquiry", {
+      new Request(`${STAGING_ENQUIRY_ORIGIN}/api/enquiry`, {
         method: "POST",
-        headers: { origin: "https://x.test", "content-type": "application/json" },
+        headers: { origin: STAGING_ENQUIRY_ORIGIN, "content-type": "application/json" },
         body: JSON.stringify({ enquiry: { name: "Private Person", phone: "9999999999" } }),
       }),
       env,
