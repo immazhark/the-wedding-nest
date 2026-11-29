@@ -527,10 +527,26 @@ describe("POST /api/enquiry", () => {
     expect(db.enquiries.size).toBe(0);
     const [url, init] = turnstile.mock.calls[0]!;
     expect(String(url)).toBe("https://challenges.cloudflare.com/turnstile/v0/siteverify");
+    expect(init.redirect).toBe("error");
     const sent = init.body as FormData;
     expect(sent.get("secret")).toBe("test-secret");
     expect(sent.get("response")).toBe("token-ok");
     expect(sent.get("remoteip")).toBe("203.0.113.7");
+  });
+
+  it("rejects a success-shaped redirected provider response without storing data", async () => {
+    const redirected = Response.json({
+      success: true,
+      hostname: "staging.example.test",
+      action: "enquiry",
+    });
+    vi.spyOn(redirected, "redirected", "get").mockReturnValue(true);
+    turnstile.mockResolvedValueOnce(redirected);
+    const response = await call(request(ok()));
+    expect(response.status).toBe(503);
+    expect(await response.json()).toEqual({ error: "verification_unavailable" });
+    expect(db.enquiries.size).toBe(0);
+    expect(db.outbox).toHaveLength(0);
   });
 
   it("rejects a missing Turnstile token without calling siteverify", async () => {
