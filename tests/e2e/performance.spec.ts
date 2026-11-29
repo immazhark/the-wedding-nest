@@ -155,3 +155,32 @@ test("decor service photograph reduces the measured encoded payload by at least 
   // Measured original: desktop 112,456 bytes; mobile 209,385 bytes.
   expect(resource.bytes[0]).toBeLessThanOrEqual(isMobile ? 167_508 : 89_964);
 });
+
+test("transport service photograph reduces the measured encoded payload by at least 20 percent", async ({
+  page,
+  isMobile,
+}) => {
+  await page.goto("/");
+  const photo = page.locator(".door-7 img.door-photo");
+  await photo.scrollIntoViewIfNeeded();
+  const resource = await photo.evaluate(async (element) => {
+    const image = element as HTMLImageElement;
+    await image.decode();
+    const selected = image.currentSrc;
+    const entries = performance.getEntriesByName(
+      selected,
+      "resource",
+    ) as PerformanceResourceTiming[];
+    return {
+      selected: new URL(selected).pathname,
+      width: image.naturalWidth,
+      bytes: entries.map((entry) => entry.encodedBodySize),
+    };
+  });
+  expect(resource.selected).toContain("01-garlanded-car");
+  expect(resource.width).toBeGreaterThan(0);
+  expect(resource.bytes).toHaveLength(1);
+  expect(resource.bytes[0]).toBeGreaterThan(0);
+  // Measured original: desktop 81,166 bytes; mobile 99,995 bytes.
+  expect(resource.bytes[0]).toBeLessThanOrEqual(isMobile ? 79_996 : 64_932);
+});
