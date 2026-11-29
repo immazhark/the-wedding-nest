@@ -46,8 +46,8 @@ const canonical = canonicalUrl(Astro.url.pathname);
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
-    <link rel="canonical" href={canonical} />
-    <meta name="robots" content={robotsContent(ALLOW_INDEXING)} />
+    {structuredPage && <link rel="canonical" href={canonical} />}
+    <meta name="robots" content={robotsContent(ALLOW_INDEXING && structuredPage)} />
     <script is:inline>
       document.documentElement.classList.add("js");
     </script>
@@ -62,7 +62,7 @@ const canonical = canonicalUrl(Astro.url.pathname);
     <meta property="og:site_name" content={SITE.name} />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
-    <meta property="og:url" content={canonical} />
+    {structuredPage && <meta property="og:url" content={canonical} />}
     <meta property="og:locale" content={SITE.locale} />
     <meta property="og:image" content={SOCIAL_IMAGE.url} />
     <meta property="og:image:type" content="image/png" />
@@ -74,7 +74,9 @@ const canonical = canonicalUrl(Astro.url.pathname);
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={SOCIAL_IMAGE.url} />
     <meta name="twitter:image:alt" content={SOCIAL_IMAGE.alt} />
-    <script type="application/ld+json" is:inline set:html={organizationJsonLd()}></script>
+    {structuredPage && (
+      <script type="application/ld+json" is:inline set:html={organizationJsonLd()} />
+    )}
     {structuredPage && (
       <script
         type="application/ld+json"
@@ -82,7 +84,7 @@ const canonical = canonicalUrl(Astro.url.pathname);
         set:html={sitePageJsonLd({ title: fullTitle, description, path: Astro.url.pathname })}
       />
     )}
-    {jsonLd.map((doc) => (
+    {structuredPage && jsonLd.map((doc) => (
       <script type="application/ld+json" is:inline set:html={doc} />
     ))}
   </head>
