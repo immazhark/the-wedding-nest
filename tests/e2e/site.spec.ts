@@ -129,6 +129,37 @@ test("structured data preserves verified Organization identity and page relation
   expect(organization.founder.name).toBe("Mohammed Ather Khan");
 });
 
+test("mobile footer links have comfortable, non-overlapping touch targets", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  const links = page.locator("footer .footer-links a");
+  await expect(links).toHaveCount(9);
+  for (const width of [320, 360, 390, 430]) {
+    await page.setViewportSize({ width, height: 800 });
+    for (const link of await links.all()) {
+      const geometry = await link.evaluate((element) => {
+        element.scrollIntoView({ block: "center" });
+        const rect = element.getBoundingClientRect();
+        const x = rect.left + rect.width / 2;
+        const y = rect.top + rect.height / 2;
+        return {
+          width: rect.width,
+          height: rect.height,
+          hit: [-21, 21].every(
+            (offset) => document.elementFromPoint(x, y + offset)?.closest("a") === element,
+          ),
+        };
+      });
+      expect(geometry.width, `footer link width at ${width}px`).toBeGreaterThanOrEqual(44);
+      expect(geometry.height, `footer link height at ${width}px`).toBeGreaterThanOrEqual(44);
+      expect(geometry.hit, `footer link hit area at ${width}px`).toBe(true);
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+      width,
+    );
+  }
+});
+
 test("footer offers the owner-supplied phone, email and social links", async ({ page }) => {
   await page.goto("/");
   const footer = page.locator("footer");
