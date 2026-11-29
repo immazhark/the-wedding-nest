@@ -23,16 +23,21 @@ describe("release disclosure", () => {
     ).toBe("design");
   });
 
-  it.each([undefined, "true"])(
-    "always discloses fictional-data submission even with release flag %s",
-    (publicRelease) => {
+  it.each([
+    "1x00000000000000000000AA",
+    "2x00000000000000000000AB",
+    "1x00000000000000000000BB",
+    "2x00000000000000000000BB",
+    "3x00000000000000000000FF",
+  ])("always discloses fictional-data submission for %s", (turnstileSiteKey) => {
+    for (const publicRelease of [undefined, "true"]) {
       expect(
         previewNoticeMode({
           publicRelease,
           enquiriesEnabled: "true",
-          turnstileSiteKey: "1x00000000000000000000AA",
+          turnstileSiteKey,
         }),
       ).toBe("test");
-    },
-  );
+    }
+  });
 });

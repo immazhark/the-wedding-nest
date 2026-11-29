@@ -29,13 +29,19 @@ describe("indexable release boundary", () => {
     expect(() => assertIndexableRelease(approved, config)).toThrow(/preview hosts/i);
   });
 
-  it("never makes fictional-data intake indexable", () => {
+  it.each([
+    "1x00000000000000000000AA",
+    "2x00000000000000000000AB",
+    "1x00000000000000000000BB",
+    "2x00000000000000000000BB",
+    "3x00000000000000000000FF",
+  ])("never makes fictional-data intake indexable for %s", (turnstileSiteKey) => {
     expect(() =>
       assertIndexableRelease(
         {
           ...approved,
           enquiriesEnabled: "true",
-          turnstileSiteKey: "1x00000000000000000000AA",
+          turnstileSiteKey,
         },
         isolated,
       ),
