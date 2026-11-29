@@ -44,6 +44,41 @@ describe("indexing switch keeps robots.txt, X-Robots-Tag and meta robots in step
     expect(xml.match(/<loc>/g)).toHaveLength(2);
   });
 
+  it("excludes private operator and API routes from the public sitemap", () => {
+    const xml = sitemapXml(SITE.url, [
+      "/",
+      "/plan-your-event",
+      "/privacy/",
+      "/services/catering/",
+      "/operator",
+      "/operator/",
+      "/operator/index.html",
+      "/api",
+      "/api/",
+      "/api/operator/delivery-held?limit=10",
+      "/api/enquiry",
+      "/404",
+      "/404.html",
+      "https://untrusted.example/",
+    ]);
+    expect([...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map((match) => match[1])).toEqual(
+      ["/", "/plan-your-event/", "/privacy/", "/services/catering/"].map((path) => SITE.url + path),
+    );
+  });
+
+  it("preserves public paths with similar prefixes", () => {
+    const xml = sitemapXml(SITE.url, ["/operator-guide", "/api-guide"]);
+    expect(xml).toContain(`<loc>${SITE.url}/operator-guide/</loc>`);
+    expect(xml).toContain(`<loc>${SITE.url}/api-guide/</loc>`);
+  });
+
+  it("disallows crawling private roots, root queries and descendants", () => {
+    const txt = robotsTxt(true, SITE.url);
+    for (const path of ["/operator$", "/operator?", "/operator/", "/api$", "/api?", "/api/"]) {
+      expect(txt).toContain(`Disallow: ${path}\n`);
+    }
+  });
+
   it("keeps security headers in both modes", () => {
     for (const mode of [false, true]) {
       const h = headersFile(mode);

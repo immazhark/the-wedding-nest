@@ -15,6 +15,13 @@ export const AI_TRAINING_CRAWLERS = ["GPTBot", "ClaudeBot", "Google-Extended", "
 
 export type AiTrainingPolicy = "allow" | "disallow";
 
+// Keep the crawler policy and sitemap exclusions aligned with private route families.
+const PRIVATE_ROUTE_ROOTS = ["/operator", "/api"] as const;
+
+function isPrivateRoute(pathname: string): boolean {
+  return PRIVATE_ROUTE_ROOTS.some((root) => pathname === root || pathname.startsWith(`${root}/`));
+}
+
 export function robotsTxt(
   indexable: boolean,
   siteUrl: string,
@@ -27,16 +34,25 @@ export function robotsTxt(
     aiTraining === "disallow"
       ? AI_TRAINING_CRAWLERS.map((bot) => `User-agent: ${bot}\nDisallow: /\n`).join("\n") + "\n"
       : "";
-  return `${training}User-agent: *\nAllow: /\nDisallow: /operator/\nSitemap: ${new URL("/sitemap.xml", siteUrl).toString()}\n`;
+  const privateRules = PRIVATE_ROUTE_ROOTS.flatMap((root) =>
+    ["$", "?", "/"].map((suffix) => `Disallow: ${root}${suffix}\n`),
+  ).join("");
+  return `${training}User-agent: *\nAllow: /\n${privateRules}Sitemap: ${new URL("/sitemap.xml", siteUrl).toString()}\n`;
 }
 
-/** Only generated into an explicitly indexable build. No unpublished routes or 404 pages. */
+/** Only generated into an explicitly indexable build. No unpublished, private or 404 routes. */
 export function sitemapXml(siteUrl: string, paths: readonly string[]): string {
   const origin = new URL(siteUrl).origin;
   const urls = new Set<string>();
   for (const path of paths) {
     const url = new URL(path, siteUrl);
-    if (url.origin !== origin || ["/404", "/404/", "/404.html"].includes(url.pathname)) continue;
+    if (
+      url.origin !== origin ||
+      isPrivateRoute(url.pathname) ||
+      ["/404", "/404/", "/404.html"].includes(url.pathname)
+    ) {
+      continue;
+    }
     url.search = "";
     url.hash = "";
     if (!url.pathname.endsWith("/")) url.pathname += "/";
