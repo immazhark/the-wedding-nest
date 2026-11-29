@@ -102,11 +102,18 @@ test("other celebrations are linked directly to their exact planner occasions", 
   await expect(page.getByRole("checkbox", { name: "Nikah" })).not.toBeChecked();
 });
 
-test("structured data contains only the verified Organization identity", async ({ page }) => {
+test("structured data preserves verified Organization identity and page relationships", async ({
+  page,
+}) => {
   await page.goto("/");
   const schema = page.locator('script[type="application/ld+json"]');
-  await expect(schema).toHaveCount(1);
-  const organization = JSON.parse((await schema.textContent()) ?? "");
+  await expect(schema).toHaveCount(2);
+  const organization = JSON.parse((await schema.nth(0).textContent()) ?? "");
+  const [website, webPage] = JSON.parse((await schema.nth(1).textContent()) ?? "")["@graph"];
+  expect(website["@id"]).toBe("https://theweddingnest.in/#website");
+  expect(website.publisher["@id"]).toBe(organization["@id"]);
+  expect(webPage["@id"]).toBe("https://theweddingnest.in/#webpage");
+  expect(webPage.isPartOf["@id"]).toBe(website["@id"]);
   expect(organization["@type"]).toBe("Organization");
   expect(organization.name).toBe("The Wedding Nest");
   expect(organization.url).toBe("https://theweddingnest.in");

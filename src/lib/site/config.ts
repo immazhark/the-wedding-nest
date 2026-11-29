@@ -128,7 +128,40 @@ export function serviceJsonLd(page: { title: string; description: string }, path
     description: page.description,
     url,
     provider: { "@id": `${SITE.url}/#organization` },
+    mainEntityOfPage: { "@id": `${url}#webpage` },
     areaServed: { "@type": "AdministrativeArea", name: SITE.region },
+  };
+  return JSON.stringify(facts).replace(/</g, "\\u003c");
+}
+
+/** Connect the website and canonical page to the existing verified publisher identity. */
+export function sitePageJsonLd(page: { title: string; description: string; path: string }): string {
+  const url = canonicalUrl(page.path);
+  const root = canonicalUrl("/");
+  const website = { "@id": `${root}#website` };
+  const publisher = { "@id": `${root}#organization` };
+  const facts = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        ...website,
+        url: root,
+        name: SITE.name,
+        inLanguage: "en-IN",
+        publisher,
+      },
+      {
+        "@type": "WebPage",
+        "@id": `${url}#webpage`,
+        url,
+        name: page.title,
+        description: page.description,
+        inLanguage: "en-IN",
+        isPartOf: website,
+        publisher,
+      },
+    ],
   };
   return JSON.stringify(facts).replace(/</g, "\\u003c");
 }
