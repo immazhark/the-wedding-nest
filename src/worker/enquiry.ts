@@ -7,6 +7,11 @@
  * (enquiry + outbox event). A 2xx means the database accepted the enquiry — not that any
  * notification was delivered. Responses and logs never contain personal data.
  */
+import {
+  isDummyEnquirySecret,
+  matchesEnquiryVerification,
+  STAGING_ENQUIRY_ORIGIN,
+} from "../lib/enquiry/turnstile-contract";
 import { validateEnquiry } from "../lib/enquiry/validate";
 import type { D1Like, RateLimiterLike } from "./types";
 import { BodyReadTimeout, readBody } from "./request-body";
@@ -39,7 +44,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 async function verifyTurnstile(
   form: FormData,
   fetcher: typeof fetch,
-): Promise<{ success?: boolean }> {
+): Promise<unknown> {
   const controller = new AbortController();
   let timer: ReturnType<typeof setTimeout> | undefined;
   const deadline = new Promise<never>((_resolve, reject) => {
@@ -59,7 +64,7 @@ async function verifyTurnstile(
     // A success-shaped error response is not proof of verification. Keep provider
     // failures retryable and never store an enquiry on an unsuccessful HTTP result.
     if (!response.ok) throw new Error("verification_http_error");
-    return (await response.json()) as { success?: boolean };
+    return (await response.json()) as unknown;
   })();
   try {
     return await Promise.race([verification, deadline]);
@@ -94,6 +99,13 @@ export async function handleEnquiry(
     .filter(Boolean);
   const origin = request.headers.get("origin");
   if (!origin || !origins.includes(origin)) return fail(403, "forbidden_origin");
+  const requestOrigin = new URL(request.url).origin;
+  if (
+    isDummyEnquirySecret(env.TURNSTILE_SECRET) &&
+    (origin !== STAGING_ENQUIRY_ORIGIN || requestOrigin !== STAGING_ENQUIRY_ORIGIN)
+  ) {
+    return fail(503, "not_configured");
+  }
 
   // Compare the actual MIME type, not a prefix (application/jsonp is not JSON).
   // Parameterised values such as application/json; charset=UTF-8 remain valid.
@@ -172,7 +184,9 @@ export async function handleEnquiry(
     if (ip) form.set("remoteip", ip);
     form.set("idempotency_key", key);
     const outcome = await verifyTurnstile(form, deps.fetch);
-    if (outcome.success !== true) return fail(403, "verification_failed");
+    if (!matchesEnquiryVerification(outcome, origin, requestOrigin, env.TURNSTILE_SECRET)) {
+      return fail(403, "verification_failed");
+    }
   } catch {
     return fail(503, "verification_unavailable");
   }

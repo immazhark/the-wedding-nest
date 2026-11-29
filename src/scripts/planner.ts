@@ -24,6 +24,7 @@ import { applyPlannerIntent, readPlannerIntent } from "../lib/enquiry/intent";
 import { summarise } from "../lib/enquiry/summary";
 import { previewPlanLinks, previewPlanText } from "../lib/enquiry/share";
 import { FIELD_STAGE, fieldMessage, submitEnquiry, type SubmitResult } from "../lib/enquiry/submit";
+import { ENQUIRY_TURNSTILE_ACTION } from "../lib/enquiry/turnstile-contract";
 import { createTurnstileLoader } from "../lib/enquiry/turnstile";
 import { validateEnquiry } from "../lib/enquiry/validate";
 
@@ -252,6 +253,7 @@ export function initPlanner(form: HTMLFormElement) {
           if (widgetId === undefined) {
             widgetId = ts.render(widgetEl, {
               sitekey,
+              action: ENQUIRY_TURNSTILE_ACTION,
               theme: "light",
               callback: (t: string) => {
                 if (!reviewing) return;
