@@ -690,6 +690,28 @@ const thresholdPhoto =
     color: var(--color-sand);
     font-size: 0.9375rem;
   }
+  /* Keep decorative numerals out of the text column on narrow screens. */
+  @media (max-width: 47.99rem) {
+    .occasion-row {
+      grid-template-columns: minmax(0, 1fr) auto;
+      column-gap: 1.5rem;
+    }
+    .occasion-row::before {
+      position: static;
+      grid-column: 2;
+      grid-row: 1 / span 2;
+      align-self: center;
+      transform: none;
+    }
+    .occasion-name {
+      grid-column: 1;
+      grid-row: 1;
+    }
+    .occasion-note {
+      grid-column: 1;
+      grid-row: 2;
+    }
+  }
   .work-grid {
     display: grid;
     gap: 1.5rem;
