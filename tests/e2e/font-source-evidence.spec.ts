@@ -18,7 +18,7 @@ test("retain exact installed font sources for offline optimization research", as
       process.env["E2E_TARGET"] === "workerd" ||
       !!process.env["PLAYWRIGHT_BASE_URL"] ||
       testInfo.project.name !== "desktop",
-    "Collect once in the private repository's built-preview CI report",
+    "Collect once in the public repository's built-preview CI report",
   );
 
   await page.goto("/", { waitUntil: "networkidle" });
