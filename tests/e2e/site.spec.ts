@@ -55,6 +55,26 @@ for (const path of PAGES) {
   });
 }
 
+test("missing pages preserve recovery without canonical or structured content claims", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const response = await page.goto("/nonexistent-test-route/");
+  expect(response?.status()).toBe(404);
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex, nofollow");
+  await expect(page.locator('link[rel="canonical"]')).toHaveCount(0);
+  await expect(page.locator('meta[property="og:url"]')).toHaveCount(0);
+  await expect(page.locator('script[type="application/ld+json"]')).toHaveCount(0);
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await page.getByRole("link", { name: "Return home" }).click();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+    "href",
+    "https://theweddingnest.in/",
+  );
+  await expect(page.locator('script[type="application/ld+json"]')).toHaveCount(2);
+});
+
 test("occasion-specific service enquiries are discoverable without publishing unapproved pages", async ({
   page,
 }) => {
