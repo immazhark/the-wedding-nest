@@ -217,6 +217,9 @@ $("back").addEventListener("click", () => {
   $("detail").hidden = true;
   $("list").hidden = false;
   document.querySelector("header").hidden = false;
+  // The selected enquiry may disappear after a status change or filter refresh.
+  // Restore focus to a stable list control before the asynchronous reload.
+  $("filter").focus();
   load(true);
 });
 $("filter").addEventListener("change", () => load(true));
