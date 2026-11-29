@@ -112,6 +112,43 @@ describe("operator API", () => {
     });
   });
 
+  it("uses composite index seeks for filtered and deep cursor pages", async () => {
+    const tiedAt = "2026-12-01T09:00:00.000Z";
+    const tiedId = "cccccccc-cccc-4ccc-8ccc-cccccccccccc";
+    insert(tiedId, tiedAt, "Tied Person", "contacted");
+    sql.prepare("UPDATE enquiries SET status='contacted' WHERE id=?").run(ID_B);
+    const prepare = vi.spyOn(db, "prepare");
+    for (const status of [null, "contacted"]) {
+      for (const cursor of [false, true]) {
+        prepare.mockClear();
+        const params = new URLSearchParams({ limit: "1" });
+        const args: (string | number)[] = [];
+        if (status !== null) {
+          params.set("status", status);
+          args.push(status);
+        }
+        if (cursor) {
+          params.set("before", tiedAt);
+          params.set("beforeId", tiedId);
+          args.push(tiedAt, tiedId);
+        }
+        const response = await call("GET", `/api/operator/enquiries?${params}`);
+        expect(response.status).toBe(200);
+        expect(await response.json()).toMatchObject({
+          enquiries: [{ id: cursor ? ID_B : tiedId }],
+        });
+        const query = prepare.mock.calls[0]![0];
+        const plan = sql.prepare(`EXPLAIN QUERY PLAN ${query}`).all(...args, 2);
+        const details = plan.map((row) => String(row["detail"])).join("\n");
+        expect(details).not.toContain("TEMP B-TREE");
+        expect(details).toContain(
+          status === null ? "idx_enquiries_created_at_id" : "idx_enquiries_status_created_at_id",
+        );
+        if (status !== null || cursor) expect(details).toContain("SEARCH");
+      }
+    }
+  });
+
   it("rejects incomplete and invalid composite cursors", async () => {
     for (const cursor of [
       "before=2026-12-01T09:00:00.000Z",

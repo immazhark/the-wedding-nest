@@ -76,14 +76,27 @@ export async function handleOperatorApi(
     ) {
       return json(400, { error: "invalid_cursor" });
     }
-    // Stable keyset paging: IDs break timestamp ties; one extra row determines whether more exist.
+    // Only fixed SQL fragments are composed; all request values remain bound.
+    // Omitting inactive predicates permits composite-index seeks instead of OR scans.
+    const conditions: string[] = [];
+    const parameters: (string | number)[] = [];
+    if (status !== null) {
+      conditions.push("status = ?");
+      parameters.push(status);
+    }
+    if (before !== null && beforeId !== null) {
+      conditions.push("(created_at, id) < (?, ?)");
+      parameters.push(before, beforeId);
+    }
+    const where = conditions.length ? `WHERE ${conditions.join(" AND ")} ` : "";
+    // IDs break timestamp ties; one extra row determines whether more exist.
     const { results } = await db
       .prepare(
         "SELECT id, created_at, status, payload_json FROM enquiries " +
-          "WHERE (?1 IS NULL OR status = ?1) AND (?2 IS NULL OR (created_at, id) < (?2, ?3)) " +
-          "ORDER BY created_at DESC, id DESC LIMIT ?4",
+          where +
+          "ORDER BY created_at DESC, id DESC LIMIT ?",
       )
-      .bind(status, before, beforeId, limit + 1)
+      .bind(...parameters, limit + 1)
       .all<{ id: string; created_at: string; status: string; payload_json: string }>();
     const page = results.slice(0, limit);
     const last = page.at(-1);
