@@ -138,7 +138,10 @@ test("decor service photograph reduces the measured encoded payload by at least 
     const image = element as HTMLImageElement;
     await image.decode();
     const selected = image.currentSrc;
-    const entries = performance.getEntriesByName(selected, "resource") as PerformanceResourceTiming[];
+    const entries = performance.getEntriesByName(
+      selected,
+      "resource",
+    ) as PerformanceResourceTiming[];
     return {
       selected: new URL(selected).pathname,
       width: image.naturalWidth,
