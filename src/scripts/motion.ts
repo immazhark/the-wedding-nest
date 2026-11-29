@@ -20,7 +20,7 @@ const constrained = () => {
   );
 };
 
-const canStartStory = () => !calm.matches && !constrained() && navigator.onLine && !document.hidden;
+const canLoadStory = () => !constrained() && navigator.onLine && !document.hidden;
 
 /** A brief, optional opening flourish; never an indefinite animation. */
 function startDust(): void {
@@ -130,8 +130,8 @@ async function startScrollStory(): Promise<void> {
     import("gsap"),
     import("gsap/ScrollTrigger"),
   ]);
-  // Preferences may change while the optional chunks are being downloaded.
-  if (!canStartStory()) {
+  // GSAP matchMedia handles reduced-motion changes during the import.
+  if (!canLoadStory()) {
     document.documentElement.classList.remove("motion-ok");
     return;
   }
@@ -256,21 +256,27 @@ async function startScrollStory(): Promise<void> {
   });
 }
 
-if (canStartStory()) {
+if (!calm.matches && canLoadStory()) {
   document.documentElement.classList.add("motion-ok");
   startDust();
   const idle: (cb: () => void) => void =
     "requestIdleCallback" in window
       ? (cb) => window.requestIdleCallback(cb, { timeout: 1500 })
       : (cb) => window.setTimeout(cb, 700);
-  idle(() => {
-    if (!canStartStory()) {
+  const loadWhenPermitted = () => {
+    if (!canLoadStory()) {
       document.documentElement.classList.remove("motion-ok");
+      return;
+    }
+    if (calm.matches) {
+      // CSS releases the reserve while reduced motion is active.
+      calm.addEventListener("change", loadWhenPermitted, { once: true });
       return;
     }
     startScrollStory().catch(() => {
       // Motion is an enhancement: release the reserved pin space so the page stays complete.
       document.documentElement.classList.add("motion-failed");
     });
-  });
+  };
+  idle(loadWhenPermitted);
 }

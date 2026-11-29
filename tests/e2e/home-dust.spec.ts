@@ -44,7 +44,7 @@ test("Data Saver leaves decorative canvas uninitialized", async ({ page }) => {
   await page.addInitScript(() => {
     Object.defineProperty(navigator, "connection", {
       configurable: true,
-      value: { saveData: true },
+      value: Object.assign(new EventTarget(), { saveData: true }),
     });
   });
   await page.goto("/");
@@ -65,8 +65,10 @@ for (const effectiveType of ["4g", "2g", "slow-2g"]) {
     await page.addInitScript((type) => {
       Object.defineProperty(navigator, "connection", {
         configurable: true,
-        value: { saveData: type === "4g", effectiveType: type },
+        value: Object.assign(new EventTarget(), { saveData: type === "4g", effectiveType: type }),
       });
+      Object.defineProperty(navigator, "onLine", { configurable: true, value: true });
+      Object.defineProperty(document, "hidden", { configurable: true, value: false });
       Object.assign(window, { __motionProbe: {} });
       window.requestIdleCallback = (callback) => {
         (window as Window & { __motionProbe?: MotionProbe }).__motionProbe!.release = () =>
@@ -92,8 +94,10 @@ test("a connection change before idle releases the optional hero reservation", a
   await page.addInitScript(() => {
     Object.defineProperty(navigator, "connection", {
       configurable: true,
-      value: { saveData: false, effectiveType: "4g" },
+      value: Object.assign(new EventTarget(), { saveData: false, effectiveType: "4g" }),
     });
+    Object.defineProperty(navigator, "onLine", { configurable: true, value: true });
+    Object.defineProperty(document, "hidden", { configurable: true, value: false });
     Object.assign(window, { __motionProbe: {} });
     window.requestIdleCallback = (callback) => {
       (window as Window & { __motionProbe?: MotionProbe }).__motionProbe!.release = () =>
