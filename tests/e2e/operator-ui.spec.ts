@@ -221,10 +221,9 @@ for (const theme of ["light", "dark"] as const) {
     const destructive = await danger.evaluate(contrast);
     expect(destructive.text).toBeGreaterThanOrEqual(4.5);
     expect(destructive.border).toBeGreaterThanOrEqual(3);
-    await mkdir("playwright-report", { recursive: true });
-    await page.screenshot({
-      path: `playwright-report/operator-contrast-${theme}-${testInfo.project.name}.png`,
-      fullPage: true,
+    await testInfo.attach(`operator-contrast-${theme}-${testInfo.project.name}`, {
+      body: await page.screenshot({ fullPage: true }),
+      contentType: "image/png",
     });
   });
 }
