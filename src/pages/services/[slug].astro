@@ -165,7 +165,12 @@ const cta =
           Begin with the particulars.
         </h2>
         {menus.length > 1 && (
-          <nav class="menu-switch mt-12" aria-label="Choose a menu">
+          <nav
+            id="menu-index"
+            class="menu-switch mt-12 scroll-mt-24"
+            aria-label="Choose a menu"
+            tabindex="-1"
+          >
             <p class="menu-switch-label">Choose a menu</p>
             <ul>
               {menus.map(({ section, menu }, i) => (
@@ -199,7 +204,7 @@ const cta =
         )}
         <div class="svc-panels mt-14 md:mt-20">
           {menus.map(({ section, menu }, i) => (
-            <div class="svc-panel menu-card" id={`menu-${i + 1}`}>
+            <div class="svc-panel menu-card" id={`menu-${i + 1}`} tabindex="-1">
               <div class="menu-card-side">
                 <span class="svc-numeral" aria-hidden="true">
                   {String(i + 1).padStart(2, "0")}
@@ -236,6 +241,15 @@ const cta =
                 {menu.notes.map((note) => (
                   <p class="menu-note">{note}.</p>
                 ))}
+                {menus.length > 1 && (
+                  <a
+                    href="#menu-index"
+                    class="link-underline mt-4 inline-flex min-h-11 items-center gap-2 text-sand"
+                  >
+                    <span aria-hidden="true">↑</span>
+                    Back to menu choices
+                  </a>
+                )}
               </div>
             </div>
           ))}
