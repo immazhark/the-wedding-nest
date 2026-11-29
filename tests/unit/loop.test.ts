@@ -8,7 +8,7 @@ async function setup(reducedMotion = false, saveData = false) {
   const label = { textContent: "Pause" };
   const attributes = new Set<string>();
   const pending: Array<{ resolve: () => void; reject: () => void }> = [];
-  const video = {
+  const video = Object.assign(new EventTarget(), {
     paused: true,
     play: vi.fn(() => {
       video.paused = false;
@@ -19,7 +19,7 @@ async function setup(reducedMotion = false, saveData = false) {
     pause: vi.fn(() => {
       video.paused = true;
     }),
-  };
+  });
   const frame = {
     querySelector: (selector: string) =>
       (
@@ -200,6 +200,51 @@ describe("silent service films", () => {
     expect(film.video.paused).toBe(true);
     film.toggle.dispatchEvent(new Event("click"));
     expect(film.video.play).toHaveBeenCalledTimes(2);
+  });
+
+  it("restores the poster and play label on a native pause", async () => {
+    const film = await setup();
+    film.intersect(0.8);
+    film.pending[0]!.resolve();
+    await film.settle();
+    film.video.paused = true;
+    film.video.dispatchEvent(new Event("pause"));
+    expect(film.attributes.has("data-playing")).toBe(false);
+    expect(film.label.textContent).toBe("Play");
+    film.toggle.dispatchEvent(new Event("click"));
+    expect(film.video.play).toHaveBeenCalledTimes(2);
+  });
+
+  it("restores the poster after a media error during playback", async () => {
+    const film = await setup();
+    film.intersect(0.8);
+    film.pending[0]!.resolve();
+    await film.settle();
+    film.video.dispatchEvent(new Event("error"));
+    expect(film.video.paused).toBe(true);
+    expect(film.attributes.has("data-playing")).toBe(false);
+    expect(film.label.textContent).toBe("Play");
+  });
+
+  it("invalidates pending playback when the media reports an error", async () => {
+    const film = await setup();
+    film.intersect(0.8);
+    film.video.dispatchEvent(new Event("error"));
+    film.pending[0]!.resolve();
+    await film.settle();
+    expect(film.video.paused).toBe(true);
+    expect(film.attributes.has("data-playing")).toBe(false);
+    expect(film.label.textContent).toBe("Play");
+  });
+
+  it("ignores a queued pause event when the film is already playing", async () => {
+    const film = await setup();
+    film.intersect(0.8);
+    film.pending[0]!.resolve();
+    await film.settle();
+    film.video.dispatchEvent(new Event("pause"));
+    expect(film.attributes.has("data-playing")).toBe(true);
+    expect(film.label.textContent).toBe("Pause");
   });
 
   it("keeps the poster after an autoplay rejection and permits a manual retry", async () => {
