@@ -13,30 +13,26 @@ export async function readBody(
   // Keep the actual read separate from the deadline: a misbehaving transport
   // can ignore cancellation, but must never delay the handler's 408 response.
   const read = async (): Promise<string | null> => {
-    const chunks: Uint8Array[] = [];
+    // Copy each chunk immediately into a bounded buffer. Retaining views can
+    // keep oversized backing stores alive or observe later producer mutations.
+    const bytes = new Uint8Array(maxBytes);
     let size = 0;
     try {
       for (;;) {
         const { done, value } = await reader.read();
         if (done) break;
-        size += value.byteLength;
-        if (size > maxBytes) {
+        if (value.byteLength > maxBytes - size) {
           // Cancellation is best effort, including streams that ignore it.
           void reader.cancel().catch(() => {});
           return null;
         }
-        chunks.push(value);
+        bytes.set(value, size);
+        size += value.byteLength;
       }
     } finally {
       reader.releaseLock();
     }
-    const bytes = new Uint8Array(size);
-    let offset = 0;
-    for (const chunk of chunks) {
-      bytes.set(chunk, offset);
-      offset += chunk.byteLength;
-    }
-    return new TextDecoder().decode(bytes);
+    return new TextDecoder().decode(bytes.subarray(0, size));
   };
 
   let timer: ReturnType<typeof setTimeout> | undefined;
