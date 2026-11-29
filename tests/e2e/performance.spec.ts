@@ -81,6 +81,18 @@ for (const path of ["/", "/plan-your-event/", "/services/hyderabadi-wedding-cate
     });
     expect(thirdParty, "No trackers, external fonts or remote assets in the preview").toEqual([]);
     expect(failed, "No failed startup resource requests").toEqual([]);
+    // The published photo pages have a single priority image. Enforce the D2
+    // encoded-payload ceiling for the actual selected image in these browser profiles.
+    if (path !== "/plan-your-event/") {
+      expect(snapshot.priorityImages).toHaveLength(1);
+      const hero = snapshot.priorityImages[0]!;
+      expect(hero.naturalWidth).toBeGreaterThan(0);
+      const matching = snapshot.entries.filter((entry) => entry.pathname === hero.pathname);
+      expect(matching, "Priority image must have a measurable resource entry").toHaveLength(1);
+      const encodedBytes = matching[0]!.encodedBodySize;
+      expect(encodedBytes, "Missing image payload is not budget compliance").toBeGreaterThan(0);
+      expect(encodedBytes, `${path} selected hero image payload`).toBeLessThanOrEqual(90_000);
+    }
     // Generous synthetic ceiling, not a claim about production LCP/INP/CLS at p75.
     expect(resources.javascriptBytes).toBeLessThan(180 * 1024);
     expect(resources.cssBytes).toBeLessThan(350 * 1024);
