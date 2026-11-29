@@ -54,10 +54,9 @@ export function applyPlannerIntent(draft: EnquiryState, intent: PlannerIntent): 
       ? [...draft.services, intent.service]
       : draft.services;
 
-  return {
-    ...draft,
-    occasions,
-    services,
-    scope: allowed ? "specific-services" : draft.scope,
-  };
+  const scope = allowed ? "specific-services" : draft.scope;
+  if (occasions === draft.occasions && services === draft.services && scope === draft.scope)
+    return draft;
+
+  return { ...draft, occasions, services, scope };
 }
