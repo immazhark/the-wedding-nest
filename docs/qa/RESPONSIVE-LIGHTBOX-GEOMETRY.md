@@ -1,0 +1,7 @@
+# Responsive lightbox geometry — 29 November 2026
+
+Independent source phase from main `11109e1`. The lightbox formerly capped images against the viewport rather than the actual grid row, so a wrapping caption could overlap a portrait and a landscape could exceed the stage's horizontal gutters. Make the picture a bounded single-cell grid, retain the 1600px cap, and constrain the image to the remaining row and width. Preserve original proportions, existing controls, gallery layouts, styling and approved image policy.
+
+Actual isolated Chromium reproduction using the corresponding CSS, local fallback font, synthetic portrait/landscape SVGs and a representative test caption: 320×480, 390×600, 844×390, 1280×600. Original passed 4/8 viewport/orientation combinations; corrected 8/8. At 320×480 the original portrait bottom was 400px and caption top 355px (45px overlap); candidate bottom 355px. At that width the original landscape right edge was 316.78px, candidate 304px. Before/after fixture screenshots inspected. This is not a screenshot of an approved wedding photograph or a full rendered service page.
+
+Only catering is currently published and it has no lightbox. The committed Playwright regression therefore uses the actual built homepage stylesheet and synthetic test-only images in native dialog markup, not an unapproved service page. Hosted tests and actual approved gallery acceptance remain required. No dependency, media, route, indexing or launch change.
