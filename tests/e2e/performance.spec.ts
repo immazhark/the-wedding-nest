@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
-import { accountedResourceBytes } from "../../src/lib/site/resource-budget";
+import { summarizeStartupResources } from "../../src/lib/site/resource-budget";
 
-for (const path of ["/", "/plan-your-event/"]) {
+for (const path of ["/", "/plan-your-event/", "/services/hyderabadi-wedding-catering/"]) {
   test(`preview ${path} uses only first-party resources and stays within a lightweight JS budget`, async ({
     page,
     baseURL,
@@ -20,23 +20,60 @@ for (const path of ["/", "/plan-your-event/"]) {
 
     await page.goto(path, { waitUntil: "networkidle" });
 
-    const entries = await page.evaluate(() =>
-      (performance.getEntriesByType("resource") as PerformanceResourceTiming[]).map((entry) => ({
+    const snapshot = await page.evaluate(() => {
+      const sizes = (entry: PerformanceResourceTiming) => ({
         pathname: new URL(entry.name).pathname,
         transferSize: entry.transferSize,
         encodedBodySize: entry.encodedBodySize,
-      })),
-    );
-    const bytes = (suffix: RegExp) =>
-      entries
-        .filter((entry) => suffix.test(entry.pathname))
-        .reduce((total, entry) => total + accountedResourceBytes(entry), 0);
+        decodedBodySize: entry.decodedBodySize,
+      });
+      const navigation = performance.getEntriesByType("navigation")[0] as
+        PerformanceNavigationTiming | undefined;
+      const encoder = new TextEncoder();
+      return {
+        viewport: { width: innerWidth, height: innerHeight, devicePixelRatio },
+        entries: (performance.getEntriesByType("resource") as PerformanceResourceTiming[]).map(
+          sizes,
+        ),
+        navigation: navigation ? sizes(navigation) : null,
+        inlineStyleBytes: Array.from(document.querySelectorAll("style")).reduce(
+          (total, style) => total + encoder.encode(style.textContent ?? "").byteLength,
+          0,
+        ),
+        priorityImages: Array.from(
+          document.querySelectorAll<HTMLImageElement>('img[fetchpriority="high"]'),
+          (img) => ({
+            pathname: img.currentSrc ? new URL(img.currentSrc).pathname : null,
+            naturalWidth: img.naturalWidth,
+          }),
+        ),
+      };
+    });
+    const totals = summarizeStartupResources(snapshot.entries);
     const resources = {
-      javascriptBytes: bytes(/\.js$/i),
-      cssBytes: bytes(/\.css$/i),
-      fontBytes: bytes(/\.(?:woff2?|ttf|otf)$/i),
-      resourceCount: entries.length,
+      javascriptBytes: totals.javascript.accountedBytes,
+      cssBytes: totals.css.accountedBytes,
+      fontBytes: totals.font.accountedBytes,
+      resourceCount: snapshot.entries.length,
     };
+
+    // Diagnostic evidence only: startup at networkidle is not a throttled first-view
+    // or gzip measurement. Keep existing regression ceilings and expose the font gap.
+    await test.info().attach("startup-resource-inventory", {
+      body: JSON.stringify(
+        {
+          path,
+          measurement: "networkidle Resource Timing",
+          ...snapshot,
+          totals,
+          fontTargetBytes: 60000,
+          fontTargetExceeded: totals.font.accountedBytes > 60000,
+        },
+        null,
+        2,
+      ),
+      contentType: "application/json",
+    });
 
     test.info().annotations.push({
       type: "performance",
@@ -61,6 +98,7 @@ test("critical latin fonts are preloaded and fetched only once", async ({ page }
       }),
     ),
   );
+  expect(preloaded).toHaveLength(2);
   const paths = preloaded.map((link) => link.path);
   expect(paths.some((p) => /instrument-sans-latin-wght-normal\..+\.woff2$/.test(p))).toBe(true);
   expect(paths.some((p) => /fraunces-latin-opsz-normal\..+\.woff2$/.test(p))).toBe(true);
