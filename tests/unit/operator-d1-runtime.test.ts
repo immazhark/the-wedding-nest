@@ -42,6 +42,7 @@ it("executes operator audit transactions through isolated workerd D1", async () 
         "0001_enquiries.sql",
         "0003_unsuccessful_retention.sql",
         "0005_operator_audit.sql",
+        "0006_operator_pagination_indexes.sql",
       ]) {
         const source = await readFile(`migrations/${migration}`, "utf8");
         const statements = source
@@ -72,6 +73,15 @@ it("executes operator audit transactions through isolated workerd D1", async () 
       expect((await change("new", "booked")).status).toBe(409);
       expect(await db.prepare("SELECT COUNT(*) AS c FROM operator_audit").first()).toEqual({
         c: 1,
+      });
+      const listed = await handleOperatorApi(
+        new Request("https://twn.test/api/operator/enquiries?status=contacted&limit=1"),
+        { db, operator: "fixture@example.invalid", now: () => NOW, log: () => {} },
+      );
+      expect(listed.status).toBe(200);
+      expect(await listed.json()).toMatchObject({
+        enquiries: [{ id: ID, status: "contacted" }],
+        nextCursor: null,
       });
       await db.prepare("DROP TABLE operator_audit").run();
       expect((await change("contacted", "unsuccessful")).status).toBe(503);
