@@ -74,9 +74,7 @@ const canonical = canonicalUrl(Astro.url.pathname);
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={SOCIAL_IMAGE.url} />
     <meta name="twitter:image:alt" content={SOCIAL_IMAGE.alt} />
-    {structuredPage && (
-      <script type="application/ld+json" is:inline set:html={organizationJsonLd()} />
-    )}
+    <script type="application/ld+json" is:inline set:html={organizationJsonLd()}></script>
     {structuredPage && (
       <script
         type="application/ld+json"
