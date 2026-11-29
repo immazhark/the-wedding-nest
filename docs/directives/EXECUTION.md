@@ -1,5 +1,7 @@
 # Reconciliation and Master Execution Prompt
 
+**29 November 2026:** Phase 3 explicitly authorized under the [War-Footing Engineering Constitution](WAR-FOOTING-ENGINEERING-CONSTITUTION.md). The new checkpoint supersedes historical status below, not the stricter rules or separate production/creative gates.
+
 Owner-authorized persistence phase · 28 November 2026
 
 **Latest owner authorization, 28 November:** following persistence PR #179, the owner instructed “Continue autonomous execution” and “Execute, integrate, optimize, critique and deliver” under the established directive. This authorizes the previously proposed implementation passes, one isolated phase/PR at a time, without another plan-approval question. Earlier pending-plan wording below records the persistence checkpoint and is superseded for source implementation by this explicit instruction. Required checks/review, substantial creative-direction approval and separate production/notification/data/publication gates remain binding. The directive text itself is unchanged.
