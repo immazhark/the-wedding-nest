@@ -81,7 +81,9 @@ test("modified and cancelled mobile navigation leaves the original overlay intac
       }
       // Suppress real new tabs and downloads only after the menu handles the event.
       document.addEventListener("click", (event) => event.preventDefault(), { once: true });
-      link.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, ...item.event }));
+      link.dispatchEvent(
+        new MouseEvent("click", { bubbles: true, cancelable: true, ...item.event }),
+      );
       await new Promise<void>((resolve) => requestAnimationFrame(() => setTimeout(resolve, 0)));
       results.push({
         open: menu.hasAttribute("data-open"),
@@ -93,7 +95,9 @@ test("modified and cancelled mobile navigation leaves the original overlay intac
     }
     return results;
   });
-  expect(results).toEqual(Array.from({ length: 8 }, () => ({ open: true, locked: true, focus: true })));
+  expect(results).toEqual(
+    Array.from({ length: 8 }, () => ({ open: true, locked: true, focus: true })),
+  );
   await expect(menu).toHaveAttribute("data-open", "");
   await page.keyboard.press("Escape");
   await expect(main).not.toHaveAttribute("inert");
