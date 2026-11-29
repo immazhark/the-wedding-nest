@@ -1,5 +1,7 @@
 # The Wedding Nest — design source of truth
 
+Also binding: [War-Footing Engineering Constitution](docs/directives/WAR-FOOTING-ENGINEERING-CONSTITUTION.md). Preserve the stricter applicable targets and evidence boundaries.
+
 Permanent requirements: [Master directive, sections 1–19](docs/directives/MASTER-DESIGN-ENGINEERING-DIRECTIVE.md), [site rulebook](docs/directives/ELITE-SITE-DIRECTIVE-WEDDING-NEST.md). Read [reconciliation](docs/directives/EXECUTION.md) before changing the experience. Existing detailed standards and approval history remain in [creative excellence](docs/creative-excellence-standards.md) and [Grand Entrance](docs/creative-direction-grand-entrance.md); this index does not supersede them.
 
 ## Preserve and refine

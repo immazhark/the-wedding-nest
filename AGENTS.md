@@ -4,6 +4,8 @@ Project: The Wedding Nest, Hyderabad. Cloud-first development; product owner rev
 
 ## Permanent instructions — every session, every agent
 
+Read the binding [War-Footing Engineering Constitution](docs/directives/WAR-FOOTING-ENGINEERING-CONSTITUTION.md) and its Phase 3 authorization alongside all existing directives.
+
 Before any development, read and follow [the complete Master Design & Engineering Directive](docs/directives/MASTER-DESIGN-ENGINEERING-DIRECTIVE.md) (sections 1–19), [the binding site rulebook](docs/directives/ELITE-SITE-DIRECTIVE-WEDDING-NEST.md), and [the reconciliation and execution prompt](docs/directives/EXECUTION.md). These apply to ChatGPT Work, Codex, Claude Code and future agents. Preserve both directives; material amendments require documented owner authorization.
 
 Then read [DESIGN.md](DESIGN.md), [the living requirement matrix](docs/qa/DESIGN-IMPLEMENTATION.md), `docs/progress.md` and `docs/HANDOFF.md`. Synchronize safely with authorized main, preserve local/concurrent work, use one branch/PR per phase, and resume the last evidenced milestone. Unavailable measurements never become a PASS or permission to bypass a gate. Follow the narrower current owner scope and existing release/creative approval gates.
