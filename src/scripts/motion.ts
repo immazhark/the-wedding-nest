@@ -1,7 +1,7 @@
 /**
  * Home-page motion (progressive enhancement). Nothing here is needed to read or use the page:
  * without JavaScript, with reduced motion, or if GSAP fails to load, every element is already
- * in its final, readable place. GSAP is loaded after first paint so it never competes with LCP.
+ * in its final, readable place. GSAP is scheduled at idle only when preferences and connection conditions permit.
  *
  * Narrative, in order: gold dust in the light -> the camera pushes toward the stage -> the arch
  * opens on the kitchen -> the occasions are read out one by one -> the work unveils itself.
@@ -9,18 +9,22 @@
 
 const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
 
+const constrained = () => {
+  const connection = (
+    navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }
+  ).connection;
+  return (
+    connection?.saveData ||
+    connection?.effectiveType === "slow-2g" ||
+    connection?.effectiveType === "2g"
+  );
+};
+
+const canStartStory = () =>
+  !calm.matches && !constrained() && navigator.onLine && !document.hidden;
+
 /** A brief, optional opening flourish; never an indefinite animation. */
 function startDust(): void {
-  const constrained = () => {
-    const connection = (
-      navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }
-    ).connection;
-    return (
-      connection?.saveData ||
-      connection?.effectiveType === "slow-2g" ||
-      connection?.effectiveType === "2g"
-    );
-  };
   if (
     calm.matches ||
     constrained() ||
@@ -127,6 +131,11 @@ async function startScrollStory(): Promise<void> {
     import("gsap"),
     import("gsap/ScrollTrigger"),
   ]);
+  // Preferences may change while the optional chunks are being downloaded.
+  if (!canStartStory()) {
+    document.documentElement.classList.remove("motion-ok");
+    return;
+  }
   gsap.registerPlugin(ScrollTrigger);
   // Mobile browser chrome resizing the viewport must not re-flow the story.
   ScrollTrigger.config({ ignoreMobileResize: true });
@@ -248,7 +257,7 @@ async function startScrollStory(): Promise<void> {
   });
 }
 
-if (!calm.matches) {
+if (canStartStory()) {
   document.documentElement.classList.add("motion-ok");
   startDust();
   const idle: (cb: () => void) => void =
@@ -256,6 +265,10 @@ if (!calm.matches) {
       ? (cb) => window.requestIdleCallback(cb, { timeout: 1500 })
       : (cb) => window.setTimeout(cb, 700);
   idle(() => {
+    if (!canStartStory()) {
+      document.documentElement.classList.remove("motion-ok");
+      return;
+    }
     startScrollStory().catch(() => {
       // Motion is an enhancement: release the reserved pin space so the page stays complete.
       document.documentElement.classList.add("motion-failed");
