@@ -184,3 +184,32 @@ test("transport service photograph reduces the measured encoded payload by at le
   // Measured original: desktop 81,166 bytes; mobile 99,995 bytes.
   expect(resource.bytes[0]).toBeLessThanOrEqual(isMobile ? 79_996 : 64_932);
 });
+
+test("hospitality service photograph reduces the measured encoded payload by at least 20 percent", async ({
+  page,
+  isMobile,
+}) => {
+  await page.goto("/");
+  const photo = page.locator(".door-3 img.door-photo");
+  await photo.scrollIntoViewIfNeeded();
+  const resource = await photo.evaluate(async (element) => {
+    const image = element as HTMLImageElement;
+    await image.decode();
+    const selected = image.currentSrc;
+    const entries = performance.getEntriesByName(
+      selected,
+      "resource",
+    ) as PerformanceResourceTiming[];
+    return {
+      selected: new URL(selected).pathname,
+      width: image.naturalWidth,
+      bytes: entries.map((entry) => entry.encodedBodySize),
+    };
+  });
+  expect(resource.selected).toContain("01-long-banquet-table");
+  expect(resource.width).toBeGreaterThan(0);
+  expect(resource.bytes).toHaveLength(1);
+  expect(resource.bytes[0]).toBeGreaterThan(0);
+  // Measured original: desktop 44,731 bytes; mobile 78,526 bytes.
+  expect(resource.bytes[0]).toBeLessThanOrEqual(isMobile ? 62_820 : 35_784);
+});
