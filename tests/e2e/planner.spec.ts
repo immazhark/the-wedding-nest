@@ -688,6 +688,40 @@ test("keeps choices after reload but never stores contact details", async ({ pag
   expect(await page.evaluate(() => localStorage.getItem("twn:enquiry-draft"))).toBeNull();
 });
 
+test("revisiting unchanged planner intent preserves draft expiry", async ({ page }) => {
+  const savedAt = Date.now() - 60_000;
+  await page.evaluate((timestamp) => {
+    localStorage.setItem(
+      "twn:enquiry-draft",
+      JSON.stringify({
+        v: 1,
+        savedAt: timestamp,
+        data: {
+          occasions: ["nikah"],
+          scope: "specific-services",
+          services: ["catering"],
+          styles: [],
+          date: { kind: "undecided" },
+          guestCount: "",
+          budget: null,
+        },
+      }),
+    );
+  }, savedAt);
+  await page.goto("/plan-your-event/?occasion=nikah&service=catering");
+  await expect(page.getByRole("checkbox", { name: "Nikah" })).toBeChecked();
+  const timestamp = () =>
+    page.evaluate(() => JSON.parse(localStorage.getItem("twn:enquiry-draft")!).savedAt);
+  expect(await timestamp()).toBe(savedAt);
+  await page.reload();
+  await expect(page.getByRole("checkbox", { name: "Nikah" })).toBeChecked();
+  expect(await timestamp()).toBe(savedAt);
+  await page.goto("/plan-your-event/?occasion=walima&service=catering");
+  await expect(page.getByRole("checkbox", { name: "Walima" })).toBeChecked();
+  await expect(page.getByRole("checkbox", { name: "Nikah" })).toBeChecked();
+  expect(await timestamp()).toBeGreaterThan(savedAt);
+});
+
 test("start again clears URL preselection so reload stays reset", async ({ page }) => {
   await page.goto("/plan-your-event/?occasion=nikah&service=catering&utm_source=instagram");
   await expect(page.getByRole("checkbox", { name: "Nikah" })).toBeChecked();
