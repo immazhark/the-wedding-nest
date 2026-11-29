@@ -28,8 +28,7 @@ for (const path of ["/", "/plan-your-event/", "/services/hyderabadi-wedding-cate
         decodedBodySize: entry.decodedBodySize,
       });
       const navigation = performance.getEntriesByType("navigation")[0] as
-        | PerformanceNavigationTiming
-        | undefined;
+        PerformanceNavigationTiming | undefined;
       const encoder = new TextEncoder();
       return {
         viewport: { width: innerWidth, height: innerHeight, devicePixelRatio },

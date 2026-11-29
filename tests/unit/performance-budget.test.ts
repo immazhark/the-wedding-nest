@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { accountedResourceBytes, summarizeStartupResources } from "../../src/lib/site/resource-budget";
+import {
+  accountedResourceBytes,
+  summarizeStartupResources,
+} from "../../src/lib/site/resource-budget";
 
 describe("page transfer budget accounting", () => {
   it("counts encoded bytes even when a resource was served from browser cache", () => {
@@ -14,7 +17,12 @@ describe("page transfer budget accounting", () => {
 describe("startup resource inventory", () => {
   const sample = [
     { pathname: "/font.woff2", transferSize: 0, encodedBodySize: 48000, decodedBodySize: 48000 },
-    { pathname: "/font.woff2", transferSize: 48300, encodedBodySize: 48000, decodedBodySize: 48000 },
+    {
+      pathname: "/font.woff2",
+      transferSize: 48300,
+      encodedBodySize: 48000,
+      decodedBodySize: 48000,
+    },
     { pathname: "/main.js", transferSize: 10300, encodedBodySize: 10000, decodedBodySize: 40000 },
     { pathname: "/style.css", transferSize: 2300, encodedBodySize: 2000, decodedBodySize: 9000 },
     { pathname: "/hero.avif", transferSize: 90300, encodedBodySize: 90000, decodedBodySize: 90000 },
