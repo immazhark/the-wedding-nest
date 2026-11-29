@@ -101,9 +101,7 @@ describe("authenticateOperator", () => {
   });
 
   it("preserves valid finite fractional NumericDates", async () => {
-    expect(await auth(await token({ exp: NOW + 0.5, nbf: NOW - 0.5 }))).toBe(
-      "owner@example.com",
-    );
+    expect(await auth(await token({ exp: NOW + 0.5, nbf: NOW - 0.5 }))).toBe("owner@example.com");
   });
 
   it("rejects bad signature, unknown kid, alg none/HS256 and malformed tokens", async () => {
