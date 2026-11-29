@@ -5,6 +5,7 @@
  */
 import { MAX_EMAIL_EVENT_AGE_MS } from "./notification-window.ts";
 import type { OperatorNotice } from "./notification-content";
+import { readBody } from "./request-body.ts";
 
 export interface EmailConfiguration {
   enabled?: string | undefined;
@@ -27,6 +28,7 @@ export type EmailAttemptResult =
   | { status: "retry"; reason: "network" | "provider" | "response" }
   | { status: "blocked"; reason: "configuration" | "event" | "provider" };
 
+const MAX_EMAIL_RESPONSE_BYTES = 16 * 1024;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** Version the fixed sender/recipient and notice contract; never replay old snapshots under a new contract. */
@@ -114,7 +116,9 @@ export async function sendOperatorEmail(
     // Hold for review; never change keys to circumvent a provider conflict.
     if (!response.ok) return { status: "blocked", reason: "provider" };
     try {
-      const data: unknown = await response.json();
+      const raw = await readBody(response, MAX_EMAIL_RESPONSE_BYTES);
+      if (raw === null || controller.signal.aborted) return { status: "retry", reason: "response" };
+      const data: unknown = JSON.parse(raw);
       if (
         typeof data === "object" &&
         data !== null &&
