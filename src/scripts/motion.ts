@@ -133,32 +133,42 @@ async function startScrollStory(): Promise<void> {
 
   const mm = gsap.matchMedia();
 
+  // Only the hero needs rebuilding when the viewport crosses the pin breakpoint.
+  mm.add(
+    {
+      motion: "(prefers-reduced-motion: no-preference)",
+      desktop: "(min-width: 48rem)",
+    },
+    (context) => {
+      if (!context.conditions?.["motion"]) return;
+      const desktop = context.conditions["desktop"] === true;
+
+      // 1. The camera pushes toward the stage while the headline drifts away. Pinned briefly on
+      // larger screens (0.7 of a viewport), a plain scrubbed push-in on phones.
+      const stage = document.querySelector<HTMLElement>(".grand-stage");
+      if (stage) {
+        const hero = gsap.timeline({
+          defaults: { ease: "none" },
+          scrollTrigger: {
+            trigger: stage,
+            start: desktop ? "top 72px" : "top 20%",
+            end: () => `+=${Math.round(window.innerHeight * (desktop ? 0.7 : 0.6))}`,
+            pin: desktop,
+            // The space is reserved in CSS (html.motion-ok .grand), so pinning never shifts the layout.
+            pinSpacing: false,
+            scrub: 0.6,
+            anticipatePin: 1,
+            invalidateOnRefresh: true,
+          },
+        });
+        hero
+          .to(".grand-photo", { scale: desktop ? 1.28 : 1.18, yPercent: -3 }, 0)
+          .to(".grand-copy", { yPercent: -26, opacity: 0, ease: "power1.in" }, 0.25);
+      }
+    },
+  );
+
   mm.add("(prefers-reduced-motion: no-preference)", () => {
-    const desktop = window.matchMedia("(min-width: 48rem)").matches;
-
-    // 1. The camera pushes toward the stage while the headline drifts away. Pinned briefly on
-    // larger screens (0.7 of a viewport), a plain scrubbed push-in on phones.
-    const stage = document.querySelector<HTMLElement>(".grand-stage");
-    if (stage) {
-      const hero = gsap.timeline({
-        defaults: { ease: "none" },
-        scrollTrigger: {
-          trigger: stage,
-          start: desktop ? "top 72px" : "top 20%",
-          end: () => `+=${Math.round(window.innerHeight * (desktop ? 0.7 : 0.6))}`,
-          pin: desktop,
-          // The space is reserved in CSS (html.js .grand), so pinning never shifts the layout.
-          pinSpacing: false,
-          scrub: 0.6,
-          anticipatePin: 1,
-          invalidateOnRefresh: true,
-        },
-      });
-      hero
-        .to(".grand-photo", { scale: desktop ? 1.28 : 1.18, yPercent: -3 }, 0)
-        .to(".grand-copy", { yPercent: -26, opacity: 0, ease: "power1.in" }, 0.25);
-    }
-
     // 2. The arch opens on the kitchen: the frame widens from a slit and the footage settles.
     const arch = document.querySelector<HTMLElement>(".kitchen-arch");
     if (arch) {
