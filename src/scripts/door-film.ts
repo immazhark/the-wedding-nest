@@ -39,7 +39,7 @@ document.querySelectorAll<HTMLElement>(".door:has([data-door-film])").forEach((d
     void film.play().then(
       () => {
         if (request !== generation) {
-          if (!allowed()) film.pause();
+          if (!allowed() || (!pending && !playing)) film.pause();
           return;
         }
         pending = false;
@@ -74,6 +74,14 @@ document.querySelectorAll<HTMLElement>(".door:has([data-door-film])").forEach((d
     focused = event.relatedTarget instanceof Node && door.contains(event.relatedTarget);
     sync();
   });
+  // Native playback interruptions must restore the still photograph.
+  film.addEventListener("pause", () => {
+    if (film.paused && !pending) {
+      playing = false;
+      door.removeAttribute("data-film-on");
+    }
+  });
+  film.addEventListener("error", stop);
   calm.addEventListener("change", sync);
   canHover.addEventListener("change", sync);
   connection?.addEventListener?.("change", sync);
