@@ -1,0 +1,7 @@
+# Responsive hero pin lifecycle — 29 November 2026
+
+Independent phase from main `5c00ed3`. The desktop pin flag was captured inside a reduced-motion-only GSAP matchMedia context, so crossing 48rem did not reconfigure the hero. Give the hero its own matchMedia conditions (motion preference and desktop width); leave the other narrative reveals in the existing preference-only context so a resize does not replay them. Preserve the existing pin lengths, art direction, scrub, CSS reserve and reduced-motion guard.
+
+Primary reference: https://gsap.com/docs/v3/GSAP/gsap.matchMedia()/ — named media conditions cause the registered context to revert and rerun on a change.
+
+Actual local Chromium 1280×600 → 390×844 → 1280×600, live reduced-motion toggles: original 6/7, candidate 7/7. The isolated fixture used a test double implementing the documented GSAP condition/revert contract, not the GSAP runtime or full Astro render. The original retained the desktop pin flag on the mobile viewport; candidate selected the correct flag, and the separate narrative was not replayed on resize. Added a real full-page Playwright regression for pin spacer removal/recreation, reserved space and reduced motion. Hosted formatter, type/build, GSAP runtime, full-site visual and device verification remain required. Local DNS prevents dependency checkout and preview screenshot retrieval. No new library, asset, release setting or production gate change.
