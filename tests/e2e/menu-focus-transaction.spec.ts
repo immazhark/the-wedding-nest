@@ -21,8 +21,8 @@ test("rapidly reopening the mobile menu cancels stale section focus", async ({ p
     };
     try {
       // Isolate the controller's deferred focus from native hash navigation.
-      document.addEventListener("click", (event) => event.preventDefault(), { once: true });
       toggle.click();
+      document.addEventListener("click", (event) => event.preventDefault(), { once: true });
       link.click();
       const closedBeforeReopening = !menu.hasAttribute("data-open");
       toggle.click();
@@ -57,17 +57,21 @@ test("modified and cancelled mobile navigation leaves the original overlay intac
     const menu = document.querySelector<HTMLElement>("[data-menu]")!;
     const link = menu.querySelector<HTMLAnchorElement>('a[href="/#services"]')!;
     const main = document.querySelector<HTMLElement>("main")!;
-    const cases: { event?: MouseEventInit; cancel?: boolean; target?: string; download?: boolean }[] =
-      [
-        { event: { ctrlKey: true } },
-        { event: { metaKey: true } },
-        { event: { shiftKey: true } },
-        { event: { altKey: true } },
-        { event: { button: 1 } },
-        { cancel: true },
-        { target: "_blank" },
-        { download: true },
-      ];
+    const cases: {
+      event?: MouseEventInit;
+      cancel?: boolean;
+      target?: string;
+      download?: boolean;
+    }[] = [
+      { event: { ctrlKey: true } },
+      { event: { metaKey: true } },
+      { event: { shiftKey: true } },
+      { event: { altKey: true } },
+      { event: { button: 1 } },
+      { cancel: true },
+      { target: "_blank" },
+      { download: true },
+    ];
     const results = [];
     for (const item of cases) {
       if (item.target) link.target = item.target;
