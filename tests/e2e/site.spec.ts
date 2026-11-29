@@ -64,7 +64,9 @@ test("missing pages preserve recovery without canonical or structured content cl
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex, nofollow");
   await expect(page.locator('link[rel="canonical"]')).toHaveCount(0);
   await expect(page.locator('meta[property="og:url"]')).toHaveCount(0);
-  await expect(page.locator('script[type="application/ld+json"]')).toHaveCount(0);
+  const schema = page.locator('script[type="application/ld+json"]');
+  await expect(schema).toHaveCount(1);
+  expect(JSON.parse((await schema.textContent()) ?? "")["@type"]).toBe("Organization");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   const home = new URL("/", page.url()).href;
   await page.getByRole("link", { name: "Return home" }).click();
