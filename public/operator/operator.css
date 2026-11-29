@@ -16,6 +16,11 @@ header {
   gap: 1rem;
   flex-wrap: wrap;
 }
+/* Author display rules must not override the inactive view's hidden state. */
+header[hidden],
+#list[hidden] {
+  display: none;
+}
 h1 {
   font-size: 1.4rem;
   margin: 0;

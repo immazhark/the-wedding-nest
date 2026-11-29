@@ -151,6 +151,47 @@ test("operator page renders hostile text inertly, updates status and survives a 
   expect(overflow).toBeLessThanOrEqual(0);
 });
 
+test("operator detail navigation hides inactive controls and restores keyboard focus", async ({
+  page,
+}) => {
+  test.skip(workerd, "static page is gated by the Worker");
+  const entry = {
+    id: ID,
+    name: "Keyboard fixture",
+    createdAt: "2026-12-01T09:00:00.000Z",
+    status: "new",
+    occasions: [],
+  };
+  await page.route("**/api/operator/enquiries?**", (route) =>
+    route.fulfill({ json: { enquiries: [entry], nextCursor: null } }),
+  );
+  await page.route(`**/api/operator/enquiries/${ID}`, (route) =>
+    route.fulfill({
+      json: {
+        history: [],
+        enquiry: { ...entry, payload: { name: entry.name } },
+      },
+    }),
+  );
+
+  await page.goto("/operator/");
+  const row = page.getByRole("button", { name: /Keyboard fixture/ });
+  await expect(row).toBeVisible();
+  await row.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.locator("#detail-title")).toHaveText(entry.name);
+  await expect(page.locator("#detail-title")).toBeFocused();
+  await expect(page.locator("header")).toBeHidden();
+  await expect(page.locator("#list")).toBeHidden();
+
+  const back = page.getByRole("button", { name: /Back to list/ });
+  await back.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.locator("#detail")).toBeHidden();
+  await expect(page.getByLabel("Show")).toBeFocused();
+  await expect(row).toBeVisible();
+});
+
 test("operator list ignores superseded filters and blocks duplicate pagination requests", async ({
   page,
 }) => {
