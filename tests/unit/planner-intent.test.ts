@@ -33,6 +33,26 @@ describe("contextual planner links", () => {
     expect(draft.occasions).toEqual(["walima"]);
   });
 
+  it("preserves draft identity when an editorial intent changes no choices", () => {
+    const draft = applyPlannerIntent(emptyEnquiry(), {
+      occasion: "walima",
+      service: "catering",
+    });
+    for (const intent of [
+      { occasion: "walima" },
+      { service: "catering" },
+      { occasion: "walima", service: "catering" },
+      { occasion: "walima", service: "mehndi-artist" },
+    ] as const) {
+      expect(applyPlannerIntent(draft, intent)).toBe(draft);
+    }
+    const fullPlanning = { ...draft, scope: "full-planning" as const, services: [] };
+    const specific = applyPlannerIntent(fullPlanning, { service: "catering" });
+    expect(specific).not.toBe(fullPlanning);
+    expect(specific.scope).toBe("specific-services");
+    expect(specific.services).toEqual(["catering"]);
+  });
+
   it("selects specific services only when eligible for the occasion", () => {
     const base = emptyEnquiry();
     const specific = applyPlannerIntent(base, { service: "catering" });
