@@ -84,9 +84,8 @@ const canonical = canonicalUrl(Astro.url.pathname);
         set:html={sitePageJsonLd({ title: fullTitle, description, path: Astro.url.pathname })}
       />
     )}
-    {structuredPage && jsonLd.map((doc) => (
-      <script type="application/ld+json" is:inline set:html={doc} />
-    ))}
+    {structuredPage &&
+      jsonLd.map((doc) => <script type="application/ld+json" is:inline set:html={doc} />)}
   </head>
   <body class="min-h-dvh flex flex-col">
     <a
