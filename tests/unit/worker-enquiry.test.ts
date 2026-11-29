@@ -110,7 +110,9 @@ const call = (req: Request) =>
 
 beforeEach(() => {
   db = fakeD1();
-  turnstile = vi.fn(async () => Response.json({ success: true }));
+  turnstile = vi.fn(async () =>
+    Response.json({ success: true, hostname: "staging.example.test", action: "enquiry" }),
+  );
   env = {
     ENQUIRIES_ENABLED: "true",
     ALLOWED_ORIGINS: ORIGIN,
@@ -120,6 +122,63 @@ beforeEach(() => {
 });
 
 describe("POST /api/enquiry", () => {
+  it.each([
+    { success: true },
+    { success: true, hostname: "other.example.test", action: "enquiry" },
+    { success: true, hostname: "staging.example.test", action: "login" },
+    { success: true, hostname: "staging.example.test" },
+    { success: true, action: "enquiry" },
+    null,
+    [],
+  ])("rejects an invalid verification context without storage: %j", async (outcome) => {
+    turnstile.mockResolvedValueOnce(Response.json(outcome));
+    const response = await call(request(ok()));
+    expect(response.status).toBe(403);
+    expect(await response.json()).toEqual({ error: "verification_failed" });
+    expect(db.enquiries.size).toBe(0);
+    expect(db.outbox).toHaveLength(0);
+  });
+
+  it("rejects a dummy secret outside the isolated staging host before verification", async () => {
+    env.TURNSTILE_SECRET = "1x0000000000000000000000000000000AA";
+    const response = await call(request(ok()));
+    expect(response.status).toBe(503);
+    expect(await response.json()).toEqual({ error: "not_configured" });
+    expect(turnstile).not.toHaveBeenCalled();
+    expect(db.enquiries.size).toBe(0);
+  });
+
+  it.each([
+    { success: true, hostname: "example.com" },
+    { success: true, hostname: "localhost", action: "test" },
+  ])(
+    "accepts simulated provider context only on the isolated staging host: %j",
+    async (outcome) => {
+      const staging = "https://the-wedding-nest-staging.mazharkhan-it.workers.dev";
+      env.TURNSTILE_SECRET = "1x0000000000000000000000000000000AA";
+      env.ALLOWED_ORIGINS = staging;
+      turnstile.mockResolvedValueOnce(Response.json(outcome));
+      const req = new Request(staging + "/api/enquiry", {
+        method: "POST",
+        headers: request(ok(), { headers: { origin: staging } }).headers,
+        body: JSON.stringify(ok()),
+      });
+      expect((await call(req)).status).toBe(201);
+      expect(db.enquiries.size).toBe(1);
+      expect(db.outbox).toHaveLength(1);
+    },
+  );
+
+  it("rejects staging dummy credentials when the request targets a different host", async () => {
+    const staging = "https://the-wedding-nest-staging.mazharkhan-it.workers.dev";
+    env.TURNSTILE_SECRET = "1x0000000000000000000000000000000AA";
+    env.ALLOWED_ORIGINS = staging;
+    const response = await call(request(ok(), { headers: { origin: staging } }));
+    expect(response.status).toBe(503);
+    expect(turnstile).not.toHaveBeenCalled();
+    expect(db.enquiries.size).toBe(0);
+  });
+
   it.each([400, 429, 500, 503])(
     "does not accept an enquiry when verification returns HTTP %i with a success-shaped body",
     async (status) => {

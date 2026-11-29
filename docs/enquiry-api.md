@@ -27,6 +27,10 @@ Request: `POST /api/enquiry`, `Content-Type: application/json`, `Origin` on the 
 
 Every response: `Cache-Control: no-store`, `X-Content-Type-Options: nosniff`. Enquiry application logs contain only event, outcome and status: never enquiry IDs, names, numbers, IPs or payloads. Provider request metadata is separate; see [operator-workflow.md](operator-workflow.md#audit-and-log-privacy-lifecycle) for the audit/log privacy boundary.
 
+## Turnstile verification context
+
+Real provider responses must report success, the exact allowlisted request Origin hostname and the shared planner action `enquiry`. Missing or mismatched values fail before storage. The documented public always-pass dummy secret is accepted only when both Origin and request URL origin equal the isolated staging Worker and the provider reports `success: true`. Dummy response hostname/action are simulated and are not used as real challenge context. A dummy secret on any other host fails configuration before lookup or verification. No live credentials or environment flags are changed by this source phase. See https://developers.cloudflare.com/turnstile/troubleshooting/testing/ and https://developers.cloudflare.com/turnstile/get-started/server-side-validation/.
+
 ## Data
 
 `migrations/0001_enquiries.sql`: `enquiries` (id, unique idempotency_key, created_at, payload_json = validated enquiry, consent_at, marketing_consent, status) and `outbox` (one `enquiry.created` row per enquiry for later asynchronous notification).
