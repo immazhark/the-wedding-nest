@@ -549,6 +549,54 @@ describe("POST /api/enquiry", () => {
     expect(db.outbox).toHaveLength(0);
   });
 
+  it("accepts a valid verification response at the exact byte limit", async () => {
+    const body = JSON.stringify({
+      success: true,
+      hostname: "staging.example.test",
+      action: "enquiry",
+    }).padEnd(16 * 1024, " ");
+    turnstile.mockResolvedValueOnce(new Response(body));
+    expect((await call(request(ok()))).status).toBe(201);
+    expect(db.enquiries.size).toBe(1);
+    expect(db.outbox).toHaveLength(1);
+  });
+
+  it.each(["ascii", "multibyte"])("rejects oversized %s verification bodies", async (kind) => {
+    const outcome = { success: true, hostname: "staging.example.test", action: "enquiry" };
+    const body =
+      kind === "ascii"
+        ? JSON.stringify(outcome).padEnd(16 * 1024 + 1, " ")
+        : JSON.stringify({ ...outcome, padding: "é".repeat(8 * 1024) });
+    turnstile.mockResolvedValueOnce(new Response(body));
+    const response = await call(request(ok()));
+    expect(response.status).toBe(503);
+    expect(await response.json()).toEqual({ error: "verification_unavailable" });
+    expect(db.enquiries.size).toBe(0);
+    expect(db.outbox).toHaveLength(0);
+  });
+
+  it("cancels oversized verification streams without waiting for EOF", async () => {
+    const cancel = vi.fn();
+    const encoder = new TextEncoder();
+    turnstile.mockResolvedValueOnce(
+      new Response(
+        new ReadableStream<Uint8Array>({
+          start(controller) {
+            controller.enqueue(encoder.encode(" ".repeat(16 * 1024)));
+            controller.enqueue(encoder.encode(" "));
+          },
+          cancel,
+        }),
+      ),
+    );
+    const response = await call(request(ok()));
+    expect(response.status).toBe(503);
+    expect(await response.json()).toEqual({ error: "verification_unavailable" });
+    expect(cancel).toHaveBeenCalledTimes(1);
+    expect(db.enquiries.size).toBe(0);
+    expect(db.outbox).toHaveLength(0);
+  });
+
   it("rejects a missing Turnstile token without calling siteverify", async () => {
     const res = await call(request({ enquiry: validEnquiry }));
     expect(res.status).toBe(403);
@@ -582,16 +630,12 @@ describe("POST /api/enquiry", () => {
       expect(vi.getTimerCount()).toBe(0);
     });
 
-    it("bounds a stalled response body and ignores a successful result arriving after timeout", async () => {
-      let finishBody: ((outcome: { success: boolean }) => void) | undefined;
+    it("bounds and cancels a stalled verification response stream", async () => {
+      const cancel = vi.fn();
       let signal: AbortSignal | undefined;
       turnstile.mockImplementationOnce((_url, init: RequestInit) => {
         signal = init.signal ?? undefined;
-        const response = new Response(null, { status: 200 });
-        vi.spyOn(response, "json").mockImplementation(
-          () => new Promise((resolve) => (finishBody = resolve)),
-        );
-        return Promise.resolve(response);
+        return Promise.resolve(new Response(new ReadableStream<Uint8Array>({ cancel })));
       });
       let response: Response | undefined;
       const pending = call(request(ok())).then((res) => (response = res));
@@ -599,8 +643,8 @@ describe("POST /api/enquiry", () => {
       expect(response?.status).toBe(503);
       await pending;
       expect(signal?.aborted).toBe(true);
-      finishBody!({ success: true });
       await vi.advanceTimersByTimeAsync(0);
+      expect(cancel).toHaveBeenCalledTimes(1);
       expect(db.enquiries.size).toBe(0);
       expect(db.outbox).toHaveLength(0);
       expect(vi.getTimerCount()).toBe(0);
