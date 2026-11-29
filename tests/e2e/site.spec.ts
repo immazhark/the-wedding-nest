@@ -4,6 +4,34 @@ import AxeBuilder from "@axe-core/playwright";
 
 const PAGES = ["/", "/plan-your-event/", "/privacy/", "/services/hyderabadi-wedding-catering/"];
 
+test("branded text selection meets normal-text contrast on light and dark surfaces", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const ratios = await page.evaluate(() => {
+    const luminance = (color: string) => {
+      const channels = color.match(/\d+(?:\.\d+)?/g)?.slice(0, 3).map(Number);
+      if (!channels || channels.length !== 3) throw new Error("Expected RGB selection colors");
+      const [r, g, b] = channels.map((value) => {
+        const s = value / 255;
+        return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+      });
+      return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
+    };
+    return ["main h1", "footer p"].map((selector) => {
+      const element = document.querySelector(selector);
+      if (!element) throw new Error(`Missing selection target: ${selector}`);
+      const style = getComputedStyle(element, "::selection");
+      const foreground = luminance(style.color);
+      const background = luminance(style.backgroundColor);
+      return (
+        (Math.max(foreground, background) + 0.05) / (Math.min(foreground, background) + 0.05)
+      );
+    });
+  });
+  for (const ratio of ratios) expect(ratio).toBeGreaterThanOrEqual(4.5);
+});
+
 for (const path of PAGES) {
   test.describe(`page ${path}`, () => {
     test("has one h1, metadata, canonical and preview noindex", async ({ page }) => {
