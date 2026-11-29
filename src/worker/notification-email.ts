@@ -108,6 +108,10 @@ export async function sendOperatorEmail(
       void response.body?.cancel().catch(() => {});
       return { status: "retry", reason: "network" };
     }
+    if (response.redirected) {
+      void response.body?.cancel().catch(() => {});
+      return { status: "retry", reason: "response" };
+    }
     if (!response.ok) void response.body?.cancel().catch(() => {});
     if (response.status === 429 || response.status >= 500) {
       return { status: "retry", reason: "provider" };
