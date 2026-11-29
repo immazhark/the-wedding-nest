@@ -16,16 +16,13 @@ export function matchesEnquiryVerification(
   secret: string,
 ): boolean {
   if (typeof outcome !== "object" || outcome === null || Array.isArray(outcome)) return false;
-  if (!("success" in outcome) || outcome.success !== true || !("hostname" in outcome)) return false;
+  if (!("success" in outcome) || outcome.success !== true) return false;
   if (isDummyEnquirySecret(secret)) {
-    return (
-      origin === STAGING_ENQUIRY_ORIGIN &&
-      requestOrigin === STAGING_ENQUIRY_ORIGIN &&
-      outcome.hostname === "example.com" &&
-      !("action" in outcome)
-    );
+    // Dummy responses simulate challenge context. Only this exact staging host may use them.
+    return origin === STAGING_ENQUIRY_ORIGIN && requestOrigin === STAGING_ENQUIRY_ORIGIN;
   }
   return (
+    "hostname" in outcome &&
     outcome.hostname === new URL(origin).hostname &&
     "action" in outcome &&
     outcome.action === ENQUIRY_TURNSTILE_ACTION

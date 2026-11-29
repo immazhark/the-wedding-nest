@@ -148,11 +148,14 @@ describe("POST /api/enquiry", () => {
     expect(db.enquiries.size).toBe(0);
   });
 
-  it("accepts the official dummy response only on the isolated staging host", async () => {
+  it.each([
+    { success: true, hostname: "example.com" },
+    { success: true, hostname: "localhost", action: "test" },
+  ])("accepts simulated provider context only on the isolated staging host: %j", async (outcome) => {
     const staging = "https://the-wedding-nest-staging.mazharkhan-it.workers.dev";
     env.TURNSTILE_SECRET = "1x0000000000000000000000000000000AA";
     env.ALLOWED_ORIGINS = staging;
-    turnstile.mockResolvedValueOnce(Response.json({ success: true, hostname: "example.com" }));
+    turnstile.mockResolvedValueOnce(Response.json(outcome));
     const req = new Request(staging + "/api/enquiry", {
       method: "POST",
       headers: request(ok(), { headers: { origin: staging } }).headers,

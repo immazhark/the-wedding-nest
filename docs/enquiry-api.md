@@ -29,7 +29,7 @@ Every response: `Cache-Control: no-store`, `X-Content-Type-Options: nosniff`. En
 
 ## Turnstile verification context
 
-Real provider responses must report success, the exact allowlisted request Origin hostname and the shared planner action `enquiry`. Missing or mismatched values fail before storage. The documented public always-pass dummy secret is accepted only when both Origin and request URL origin equal the isolated staging Worker; its official response has hostname `example.com` and no action. A dummy secret on any other host fails configuration before lookup or verification. No live credentials or environment flags are changed by this source phase. See https://developers.cloudflare.com/turnstile/troubleshooting/testing/ and https://developers.cloudflare.com/turnstile/get-started/server-side-validation/.
+Real provider responses must report success, the exact allowlisted request Origin hostname and the shared planner action `enquiry`. Missing or mismatched values fail before storage. The documented public always-pass dummy secret is accepted only when both Origin and request URL origin equal the isolated staging Worker and the provider reports `success: true`. Dummy response hostname/action are simulated and are not used as real challenge context. A dummy secret on any other host fails configuration before lookup or verification. No live credentials or environment flags are changed by this source phase. See https://developers.cloudflare.com/turnstile/troubleshooting/testing/ and https://developers.cloudflare.com/turnstile/get-started/server-side-validation/.
 
 ## Data
 
