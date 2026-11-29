@@ -10,7 +10,10 @@ test("branded text selection meets normal-text contrast on light and dark surfac
   await page.goto("/");
   const ratios = await page.evaluate(() => {
     const luminance = (color: string) => {
-      const channels = color.match(/\d+(?:\.\d+)?/g)?.slice(0, 3).map(Number);
+      const channels = color
+        .match(/\d+(?:\.\d+)?/g)
+        ?.slice(0, 3)
+        .map(Number);
       if (!channels || channels.length !== 3) throw new Error("Expected RGB selection colors");
       const [r, g, b] = channels.map((value) => {
         const s = value / 255;
@@ -24,9 +27,7 @@ test("branded text selection meets normal-text contrast on light and dark surfac
       const style = getComputedStyle(element, "::selection");
       const foreground = luminance(style.color);
       const background = luminance(style.backgroundColor);
-      return (
-        (Math.max(foreground, background) + 0.05) / (Math.min(foreground, background) + 0.05)
-      );
+      return (Math.max(foreground, background) + 0.05) / (Math.min(foreground, background) + 0.05);
     });
   });
   for (const ratio of ratios) expect(ratio).toBeGreaterThanOrEqual(4.5);
