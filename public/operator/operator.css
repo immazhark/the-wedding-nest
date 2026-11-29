@@ -38,7 +38,7 @@ select {
   min-height: 44px;
   padding: 0.5rem 0.9rem;
   border-radius: 0.5rem;
-  border: 1px solid #8886;
+  border: 1px solid #767676;
   background: Canvas;
   color: CanvasText;
 }
@@ -82,6 +82,12 @@ dd {
 #actions .danger {
   border-color: #b3261e;
   color: #b3261e;
+}
+@media (prefers-color-scheme: dark) {
+  #actions .danger {
+    border-color: #ffb4ab;
+    color: #ffb4ab;
+  }
 }
 :focus-visible {
   outline: 3px solid #1a73e8;
