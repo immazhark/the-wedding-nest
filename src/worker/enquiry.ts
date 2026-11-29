@@ -54,13 +54,20 @@ async function verifyTurnstile(form: FormData, fetcher: typeof fetch): Promise<u
     const response = await fetcher(SITEVERIFY, {
       method: "POST",
       body: form,
+      redirect: "error",
       signal: controller.signal,
     });
     // A transport that ignores cancellation must not start consuming a late response.
-    if (controller.signal.aborted) throw new Error("verification_timeout");
-    // A success-shaped error response is not proof of verification. Keep provider
-    // failures retryable and never store an enquiry on an unsuccessful HTTP result.
-    if (!response.ok) throw new Error("verification_http_error");
+    if (controller.signal.aborted) {
+      void response.body?.cancel().catch(() => {});
+      throw new Error("verification_timeout");
+    }
+    // Never forward credentials to another URL or accept a redirected success.
+    // A transport that ignores redirect policy must not authorize storage either.
+    if (!response.ok || response.redirected) {
+      void response.body?.cancel().catch(() => {});
+      throw new Error("verification_http_error");
+    }
     return (await response.json()) as unknown;
   })();
   try {
