@@ -44,7 +44,7 @@ test("Data Saver leaves decorative canvas uninitialized", async ({ page }) => {
   await page.addInitScript(() => {
     Object.defineProperty(navigator, "connection", {
       configurable: true,
-      value: { saveData: true },
+      value: Object.assign(new EventTarget(), { saveData: true }),
     });
   });
   await page.goto("/");
@@ -53,4 +53,67 @@ test("Data Saver leaves decorative canvas uninitialized", async ({ page }) => {
     height: canvas.height,
   }));
   expect(size).toEqual({ width: 300, height: 150 });
+});
+
+type MotionProbe = { release?: () => void };
+
+for (const effectiveType of ["4g", "2g", "slow-2g"]) {
+  test(`constrained startup skips the optional scroll story on ${effectiveType}`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.addInitScript((type) => {
+      Object.defineProperty(navigator, "connection", {
+        configurable: true,
+        value: Object.assign(new EventTarget(), { saveData: type === "4g", effectiveType: type }),
+      });
+      Object.defineProperty(navigator, "onLine", { configurable: true, value: true });
+      Object.defineProperty(document, "hidden", { configurable: true, value: false });
+      Object.assign(window, { __motionProbe: {} });
+      window.requestIdleCallback = (callback) => {
+        (window as Window & { __motionProbe?: MotionProbe }).__motionProbe!.release = () =>
+          callback({ didTimeout: false, timeRemaining: () => 50 });
+        return 1;
+      };
+    }, effectiveType);
+    await page.goto("/");
+    await expect(page.locator("html")).not.toHaveClass(/motion-ok/);
+    await expect(page.locator(".grand")).toHaveCSS("padding-bottom", "0px");
+    await expect(page.locator(".pin-spacer")).toHaveCount(0);
+    expect(
+      await page.evaluate(() =>
+        Boolean((window as Window & { __motionProbe?: MotionProbe }).__motionProbe!.release),
+      ),
+    ).toBe(false);
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  });
+}
+
+test("a connection change before idle releases the optional hero reservation", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "connection", {
+      configurable: true,
+      value: Object.assign(new EventTarget(), { saveData: false, effectiveType: "4g" }),
+    });
+    Object.defineProperty(navigator, "onLine", { configurable: true, value: true });
+    Object.defineProperty(document, "hidden", { configurable: true, value: false });
+    Object.assign(window, { __motionProbe: {} });
+    window.requestIdleCallback = (callback) => {
+      (window as Window & { __motionProbe?: MotionProbe }).__motionProbe!.release = () =>
+        callback({ didTimeout: false, timeRemaining: () => 50 });
+      return 1;
+    };
+  });
+  await page.goto("/");
+  await expect(page.locator("html")).toHaveClass(/motion-ok/);
+  await page.evaluate(() => {
+    const connection = (navigator as Navigator & { connection: { saveData: boolean } }).connection;
+    connection.saveData = true;
+    (window as Window & { __motionProbe?: MotionProbe }).__motionProbe!.release!();
+  });
+  await expect(page.locator("html")).not.toHaveClass(/motion-ok/);
+  await expect(page.locator(".grand")).toHaveCSS("padding-bottom", "0px");
+  await expect(page.locator(".pin-spacer")).toHaveCount(0);
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
 });
