@@ -74,11 +74,15 @@ export async function authenticateOperator(
 
     const c = parse(p);
     const now = deps.now();
-    if (!c || c.iss !== `https://${team}`) return null;
+    if (!c || c.iss !== `https://${team}` || !Number.isFinite(now)) return null;
     const audiences = Array.isArray(c.aud) ? c.aud : [c.aud];
     if (!audiences.includes(aud)) return null;
-    if (typeof c.exp !== "number" || c.exp <= now) return null;
-    if (c.nbf !== undefined && (typeof c.nbf !== "number" || c.nbf > now)) return null;
+    if (typeof c.exp !== "number" || !Number.isFinite(c.exp) || c.exp <= now) return null;
+    if (
+      c.nbf !== undefined &&
+      (typeof c.nbf !== "number" || !Number.isFinite(c.nbf) || c.nbf > now)
+    )
+      return null;
     const email = typeof c.email === "string" ? c.email.toLowerCase() : "";
     return allowed.includes(email) ? email : null;
   } catch {
