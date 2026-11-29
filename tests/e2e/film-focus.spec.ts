@@ -45,3 +45,73 @@ test("explicit film playback transfers focus and restores it on failure", async 
   await expect(nextVideo).toBeFocused();
   await expect(nextVideo).toHaveJSProperty("controls", true);
 });
+
+test("explicit films recover from native errors without stealing focus or interrupting retry", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  const films = page.locator("[data-film]");
+  await expect(films.first().locator("[data-film-play]")).toBeVisible();
+  const results = await page.evaluate(async () => {
+    const cards = document.querySelectorAll<HTMLElement>("[data-film]");
+    const video = cards[0]!.querySelector<HTMLVideoElement>("video")!;
+    const button = cards[0]!.querySelector<HTMLButtonElement>("[data-film-play]")!;
+    const other = cards[1]!.querySelector<HTMLButtonElement>("[data-film-play]")!;
+    const requests: Array<{ resolve: () => void; reject: (error: Error) => void }> = [];
+    let failed = false;
+    let loads = 0;
+    Object.defineProperty(video, "error", {
+      get: () => (failed ? { code: 2 } : null),
+    });
+    video.load = () => {
+      loads++;
+      failed = false;
+    };
+    video.play = () =>
+      new Promise<void>((resolve, reject) => {
+        requests.push({ resolve, reject });
+      });
+    video.pause = () => {};
+    const start = () => {
+      button.focus();
+      button.click();
+    };
+    const error = () => {
+      failed = true;
+      video.dispatchEvent(new Event("error"));
+    };
+    const recovered = () => !button.hidden && !video.controls;
+
+    start();
+    error();
+    const pendingErrorRecovered = recovered() && document.activeElement === button;
+    if (!pendingErrorRecovered) return { pendingErrorRecovered };
+    start();
+    requests[0]!.reject(new Error("Superseded play request"));
+    await Promise.resolve();
+    const staleFailureIgnored = button.hidden && video.controls && document.activeElement === video;
+    const resourceRetried = loads === 1 && requests.length === 2;
+    requests[1]!.resolve();
+    await Promise.resolve();
+    video.dispatchEvent(new Event("pause"));
+    const nativePauseKeepsControls = button.hidden && video.controls;
+    other.focus();
+    error();
+    const settledErrorRecovered = recovered() && document.activeElement === other;
+    return {
+      pendingErrorRecovered,
+      staleFailureIgnored,
+      resourceRetried,
+      nativePauseKeepsControls,
+      settledErrorRecovered,
+    };
+  });
+  expect(results).toEqual({
+    pendingErrorRecovered: true,
+    staleFailureIgnored: true,
+    resourceRetried: true,
+    nativePauseKeepsControls: true,
+    settledErrorRecovered: true,
+  });
+});
