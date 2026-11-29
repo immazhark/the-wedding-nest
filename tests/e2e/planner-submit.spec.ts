@@ -112,7 +112,7 @@ for (const failure of ["uuid", "form-data"] as const) {
         });
       } else {
         window.FormData = new Proxy(window.FormData, {
-          construct(target, args, newTarget) {
+          construct(target) {
             window.FormData = target;
             throw new Error("Test form read failure");
           },
