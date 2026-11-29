@@ -1,0 +1,7 @@
+# Service card caption spacing — 29 November 2026
+
+Main `7faf8a2` includes the measured transport image improvement. Preserve all approved labels, photographs, jewel tones, grid and Fraunces typography. This is a responsive layout refinement, not a new creative direction.
+
+The isolated Chromium layout fixture reproduced the existing service grid, exact current service labels, responsive section paddings, and CI-provenance Latin Fraunces/Instrument Sans assets. It omits photography and the rest of the application. Baseline minimum text-to-arrow rectangle separation fell below 8px at 360px (2.38px), 1024px (0.36px) and 1280px (2.84px). A bounded text track, 12px column gap and named container query place the arrow above the caption on cards no wider than 16rem. All ten sampled widths (320, 360, 390, 640, 768, 1024, 1280, 1440, 1920 and 3840px) then had at least 15.16px separation in that fixture. Direct before/after fixture screenshots at 1024px show improved caption breathing room while preserving the editorial layout. Not full-site or cross-browser acceptance.
+
+The actual application regression checks visible text geometry, clipping and arrow separation at the same widths in the existing browser review suite. Require exact-head hosted checks and actual rendered card review before integration. Preserve the single anchor and decorative arrow semantics, media behavior, reduced motion and focus ring. No dependencies, new assets, font changes or release settings.

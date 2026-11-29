@@ -9,6 +9,52 @@ test.describe("responsive design review", () => {
     "Visual captures run once against the local built preview",
   );
 
+  test("service captions remain clear of their arrows from 320px through 4K", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/", { waitUntil: "networkidle" });
+    const cards = page.locator(".service-doors .door");
+    await expect(cards).toHaveCount(9);
+
+    for (const width of [320, 360, 390, 640, 768, 1024, 1280, 1440, 1920, 3840]) {
+      await page.setViewportSize({ width, height: 900 });
+      const measurements = await cards.evaluateAll(async (elements) => {
+        await document.fonts.ready;
+        await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+        return elements.map((card) => {
+          const name = card.querySelector(".door-name")!;
+          const arrow = card.querySelector(".door-arrow")!.getBoundingClientRect();
+          const bounds = card.getBoundingClientRect();
+          const range = document.createRange();
+          range.selectNodeContents(name);
+          const rects = Array.from(range.getClientRects());
+          const gap = Math.min(
+            ...rects.map((r) =>
+              Math.max(
+                arrow.left - r.right,
+                r.left - arrow.right,
+                arrow.top - r.bottom,
+                r.top - arrow.bottom,
+              ),
+            ),
+          );
+          const contained = [arrow, ...rects].every(
+            (r) =>
+              r.left >= bounds.left - 1 &&
+              r.right <= bounds.right + 1 &&
+              r.top >= bounds.top - 1 &&
+              r.bottom <= bounds.bottom + 1,
+          );
+          return { label: name.textContent, gap, contained, textRects: rects.length };
+        });
+      });
+      for (const { label, gap, contained, textRects } of measurements) {
+        expect(textRects, `${width}px: ${label} must render text`).toBeGreaterThan(0);
+        expect(contained, `${width}px: ${label} must not be clipped`).toBe(true);
+        expect(gap, `${width}px: ${label} must clear the arrow`).toBeGreaterThanOrEqual(7.5);
+      }
+    }
+  });
+
   for (const [route, label] of [
     ["/", "home"],
     ["/plan-your-event/", "planner"],

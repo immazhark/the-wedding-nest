@@ -650,6 +650,7 @@
 .door {
   --door-bg: var(--color-kohl-soft);
   --door-accent: var(--color-saffron);
+  container: service-door / inline-size;
   position: relative;
   min-height: 9.5rem;
   border-radius: 1.25rem 1.25rem 1.25rem 1.25rem;
@@ -705,8 +706,9 @@
 }
 .door-link {
   display: grid;
-  grid-template-columns: 1fr auto;
+  grid-template-columns: minmax(0, 1fr) auto;
   grid-template-rows: auto 1fr;
+  column-gap: 0.75rem;
   align-items: end;
   height: 100%;
   min-height: inherit;
@@ -739,6 +741,7 @@
   font-weight: 330;
   line-height: 1.08;
   text-wrap: balance;
+  overflow-wrap: anywhere;
   transition: transform 0.6s var(--ease-editorial);
 }
 .door-arrow {
@@ -754,6 +757,25 @@
     transform 0.6s var(--ease-editorial),
     background-color 0.4s var(--ease-editorial),
     color 0.4s var(--ease-editorial);
+}
+/* Let narrow cards use the full caption width instead of crowding their arrow. */
+@container service-door (max-width: 16rem) {
+  .door-link {
+    row-gap: 0.5rem;
+  }
+  .door-index {
+    grid-column: 1;
+    grid-row: 1;
+    align-self: center;
+  }
+  .door-arrow {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .door-name {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
 }
 .door:hover .door-name,
 .door:focus-within .door-name {
