@@ -38,6 +38,7 @@ export interface EnquiryDeps {
 export const MAX_BODY_BYTES = 16 * 1024;
 const SITEVERIFY = "https://challenges.cloudflare.com/turnstile/v0/siteverify";
 const SITEVERIFY_TIMEOUT_MS = 10_000;
+const MAX_SITEVERIFY_RESPONSE_BYTES = 16 * 1024;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** Bound both the network request and response body, even if the transport ignores abort. */
@@ -68,7 +69,10 @@ async function verifyTurnstile(form: FormData, fetcher: typeof fetch): Promise<u
       void response.body?.cancel().catch(() => {});
       throw new Error("verification_http_error");
     }
-    return (await response.json()) as unknown;
+    const raw = await readBody(response, MAX_SITEVERIFY_RESPONSE_BYTES);
+    if (controller.signal.aborted) throw new Error("verification_timeout");
+    if (raw === null) throw new Error("verification_response_too_large");
+    return JSON.parse(raw) as unknown;
   })();
   try {
     return await Promise.race([verification, deadline]);

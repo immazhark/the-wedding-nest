@@ -33,6 +33,8 @@ The Worker entry rejects enabled POST intake on every host except the exact isol
 
 ## Turnstile verification context
 
+The verification response is read with a 16 KiB actual-byte limit, independent of any declared response length. Oversized, malformed or stalled responses cannot authorize storage and return the existing retryable `503 verification_unavailable`. The existing ten-second total deadline, redirect rejection and context checks remain in force. No credential or provider configuration changes are included.
+
 Real provider responses must report success, the exact allowlisted request Origin hostname and the shared planner action `enquiry`. Missing or mismatched values fail before storage. The documented public always-pass dummy secret is accepted only when both Origin and request URL origin equal the isolated staging Worker and the provider reports `success: true`. Dummy response hostname/action are simulated and are not used as real challenge context. A dummy secret on any other host fails configuration before lookup or verification. No live credentials or environment flags are changed by this source phase. See https://developers.cloudflare.com/turnstile/troubleshooting/testing/ and https://developers.cloudflare.com/turnstile/get-started/server-side-validation/.
 
 ## Data
