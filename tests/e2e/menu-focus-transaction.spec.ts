@@ -103,3 +103,36 @@ test("modified and cancelled mobile navigation leaves the original overlay intac
   await expect(main).not.toHaveAttribute("inert");
   await expect(toggle).toBeFocused();
 });
+
+test("mobile brand home link has a real 44px target without enlarging the logo", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  const brand = page.getByRole("link", { name: "The Wedding Nest — home" });
+  await expect(page.locator("[data-site-header]")).toHaveAttribute("data-menu-ready", "");
+  for (const width of [320, 360, 390, 430]) {
+    await page.setViewportSize({ width, height: 650 });
+    const geometry = await brand.evaluate((element) => {
+      const rect = element.getBoundingClientRect();
+      const logo = element.querySelector("svg")!.getBoundingClientRect();
+      const toggle = document.querySelector("[data-menu-toggle]")!.getBoundingClientRect();
+      const x = rect.left + rect.width / 2;
+      const y = rect.top + rect.height / 2;
+      return {
+        width: rect.width,
+        height: rect.height,
+        logoHeight: logo.height,
+        gap: toggle.left - rect.right,
+        hit: [-21, 21].every(
+          (offset) => document.elementFromPoint(x, y + offset)?.closest("a") === element,
+        ),
+        overflow: document.documentElement.scrollWidth > innerWidth,
+      };
+    });
+    expect(geometry.width).toBeGreaterThanOrEqual(44);
+    expect(geometry.height).toBeGreaterThanOrEqual(44);
+    expect(geometry.logoHeight).toBe(36);
+    expect(geometry.gap).toBeGreaterThanOrEqual(8);
+    expect(geometry.hit).toBe(true);
+    expect(geometry.overflow).toBe(false);
+  }
+});
