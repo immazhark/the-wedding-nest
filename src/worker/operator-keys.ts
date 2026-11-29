@@ -40,7 +40,7 @@ export function createAccessKeyReader(fetcher: typeof fetch = fetch) {
         redirect: "error",
         signal: controller.signal,
       });
-      if (controller.signal.aborted || !response.ok) {
+      if (controller.signal.aborted || !response.ok || response.redirected) {
         void response.body?.cancel().catch(() => {});
         throw new Error("Access keys unavailable");
       }

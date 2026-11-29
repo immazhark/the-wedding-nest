@@ -20,6 +20,35 @@ describe("Access signing key retrieval", () => {
     expect(fetcher.mock.calls[1]?.[1]).toMatchObject({ redirect: "error" });
   });
 
+  it("rejects redirected key responses without reading or caching their keys", async () => {
+    const cancel = vi.fn();
+    const redirected = new Response(
+      new ReadableStream<Uint8Array>({
+        start(controller) {
+          controller.enqueue(
+            new TextEncoder().encode(JSON.stringify({ keys: [{ ...KEY, kid: "redirected" }] })),
+          );
+        },
+        pull(controller) {
+          controller.close();
+        },
+        cancel,
+      }),
+    );
+    vi.spyOn(redirected, "redirected", "get").mockReturnValue(true);
+    const fetcher = vi
+      .fn()
+      .mockResolvedValueOnce(redirected)
+      .mockImplementation(async () => success());
+    const read = createAccessKeyReader(fetcher);
+    await expect(read(TEAM)).rejects.toThrow("Access keys unavailable");
+    expect(cancel).toHaveBeenCalledTimes(1);
+    expect(await read(TEAM)).toEqual([KEY]);
+    expect(await read(TEAM)).toEqual([KEY]);
+    expect(fetcher).toHaveBeenCalledTimes(2);
+    expect(fetcher.mock.calls[0]?.[1]).toMatchObject({ redirect: "error" });
+  });
+
   it("does not accept an oversized key response or an unrelated host", async () => {
     const fetcher = vi.fn().mockResolvedValue(new Response("x".repeat(65_537)));
     const read = createAccessKeyReader(fetcher);
