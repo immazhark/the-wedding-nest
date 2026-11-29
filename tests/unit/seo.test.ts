@@ -6,6 +6,7 @@ import {
   robotsContent,
   organizationJsonLd,
   serviceJsonLd,
+  sitePageJsonLd,
 } from "../../src/lib/site/config";
 
 describe("site metadata", () => {
@@ -100,5 +101,47 @@ describe("service structured data", () => {
   });
   it("is safe to embed in an inline script", () => {
     expect(serviceJsonLd({ title: "x </script>", description: "y" }, "/s/")).not.toContain("<");
+  });
+});
+
+describe("website and page structured data", () => {
+  it("links canonical page and website identities to the verified publisher", () => {
+    const doc = JSON.parse(
+      sitePageJsonLd({
+        title: "Plan your event",
+        description: "Plan",
+        path: "/plan-your-event?x=1#form",
+      }),
+    );
+    const [website, page] = doc["@graph"];
+    expect(website).toEqual({
+      "@type": "WebSite",
+      "@id": "https://theweddingnest.in/#website",
+      url: "https://theweddingnest.in/",
+      name: SITE.name,
+      inLanguage: "en-IN",
+      publisher: { "@id": "https://theweddingnest.in/#organization" },
+    });
+    expect(page).toEqual({
+      "@type": "WebPage",
+      "@id": "https://theweddingnest.in/plan-your-event/#webpage",
+      url: "https://theweddingnest.in/plan-your-event/",
+      name: "Plan your event",
+      description: "Plan",
+      inLanguage: "en-IN",
+      isPartOf: { "@id": website["@id"] },
+      publisher: website.publisher,
+    });
+  });
+
+  it("links a service to the page describing it and escapes inline text", () => {
+    const path = "/services/hyderabadi-wedding-catering/";
+    const content = { title: "Catering </script>", description: "Approved menus" };
+    const raw = sitePageJsonLd({ ...content, path });
+    expect(raw).not.toContain("<");
+    const [, page] = JSON.parse(raw)["@graph"];
+    expect(JSON.parse(serviceJsonLd(content, path)).mainEntityOfPage).toEqual({
+      "@id": page["@id"],
+    });
   });
 });
