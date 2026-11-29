@@ -21,7 +21,9 @@ describe("worker entry", () => {
     "enforces intake isolation for %s with %s limiter, enabled=%s, %s",
     async (origin, limiter, enabled, method, status, error) => {
       vi.spyOn(console, "log").mockImplementation(() => {});
-      const fetcher = vi.spyOn(globalThis, "fetch").mockRejectedValue(new Error("Unexpected fetch"));
+      const fetcher = vi
+        .spyOn(globalThis, "fetch")
+        .mockRejectedValue(new Error("Unexpected fetch"));
       const prepare = vi.fn(() => {
         throw new Error("Unexpected database access");
       });
