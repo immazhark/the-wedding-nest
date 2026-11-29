@@ -69,7 +69,7 @@ for (const effectiveType of ["4g", "2g", "slow-2g"]) {
       });
       Object.assign(window, { __motionProbe: {} });
       window.requestIdleCallback = (callback) => {
-        (window as Window & { __motionProbe: MotionProbe }).__motionProbe.release = () =>
+        (window as Window & { __motionProbe?: MotionProbe }).__motionProbe!.release = () =>
           callback({ didTimeout: false, timeRemaining: () => 50 });
         return 1;
       };
@@ -80,7 +80,7 @@ for (const effectiveType of ["4g", "2g", "slow-2g"]) {
     await expect(page.locator(".pin-spacer")).toHaveCount(0);
     expect(
       await page.evaluate(() =>
-        Boolean((window as Window & { __motionProbe: MotionProbe }).__motionProbe.release),
+        Boolean((window as Window & { __motionProbe?: MotionProbe }).__motionProbe!.release),
       ),
     ).toBe(false);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
@@ -96,7 +96,7 @@ test("a connection change before idle releases the optional hero reservation", a
     });
     Object.assign(window, { __motionProbe: {} });
     window.requestIdleCallback = (callback) => {
-      (window as Window & { __motionProbe: MotionProbe }).__motionProbe.release = () =>
+      (window as Window & { __motionProbe?: MotionProbe }).__motionProbe!.release = () =>
         callback({ didTimeout: false, timeRemaining: () => 50 });
       return 1;
     };
@@ -106,7 +106,7 @@ test("a connection change before idle releases the optional hero reservation", a
   await page.evaluate(() => {
     const connection = (navigator as Navigator & { connection: { saveData: boolean } }).connection;
     connection.saveData = true;
-    (window as Window & { __motionProbe: MotionProbe }).__motionProbe.release!();
+    (window as Window & { __motionProbe?: MotionProbe }).__motionProbe!.release!();
   });
   await expect(page.locator("html")).not.toHaveClass(/motion-ok/);
   await expect(page.locator(".grand")).toHaveCSS("padding-bottom", "0px");
