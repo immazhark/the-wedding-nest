@@ -1,3 +1,12 @@
+/** Official Cloudflare dummy site keys; none may represent a live intake. */
+const DUMMY_TURNSTILE_SITE_KEYS = new Set([
+  "1x00000000000000000000AA",
+  "2x00000000000000000000AB",
+  "1x00000000000000000000BB",
+  "2x00000000000000000000BB",
+  "3x00000000000000000000FF",
+]);
+
 /** Presentation only: never enables indexing, enquiry intake or a deployment. */
 export function previewNoticeMode(flags: {
   publicRelease?: string | undefined;
@@ -5,7 +14,10 @@ export function previewNoticeMode(flags: {
   turnstileSiteKey?: string | undefined;
 }): "test" | "design" | null {
   // A public-release flag must never conceal the fictional-data warning.
-  if (flags.enquiriesEnabled === "true" && flags.turnstileSiteKey === "1x00000000000000000000AA") {
+  if (
+    flags.enquiriesEnabled === "true" &&
+    DUMMY_TURNSTILE_SITE_KEYS.has(flags.turnstileSiteKey ?? "")
+  ) {
     return "test";
   }
   return flags.publicRelease === "true" ? null : "design";

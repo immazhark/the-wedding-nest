@@ -29,10 +29,19 @@ describe("rendered release disclosure", () => {
     expect(html).not.toContain('role="note"');
   });
 
-  it("renders the fictional-data warning despite the public-release flag", async () => {
-    const html = await renderNotice("true", "true", "1x00000000000000000000AA");
-    expect(html).toContain("Test environment");
-    expect(html).toContain("Use fictional details only");
-    expect(html).not.toContain("Design preview");
-  });
+  it.each([
+    "1x00000000000000000000AA",
+    "2x00000000000000000000AB",
+    "1x00000000000000000000BB",
+    "2x00000000000000000000BB",
+    "3x00000000000000000000FF",
+  ])(
+    "renders the fictional-data warning despite the public-release flag for %s",
+    async (siteKey) => {
+      const html = await renderNotice("true", "true", siteKey);
+      expect(html).toContain("Test environment");
+      expect(html).toContain("Use fictional details only");
+      expect(html).not.toContain("Design preview");
+    },
+  );
 });
