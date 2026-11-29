@@ -44,10 +44,7 @@ export default {
       now: () => new Date().toISOString(),
       log: (entry) => console.log(JSON.stringify(entry)),
     }).catch(() =>
-      Response.json(
-        { error: "internal_error" },
-        { status: 500, headers: PRIVATE_HEADERS },
-      ),
+      Response.json({ error: "internal_error" }, { status: 500, headers: PRIVATE_HEADERS }),
     );
     if (operatorResponse) return privateResponse(operatorResponse);
     if (pathname === "/api/enquiry") {
@@ -90,10 +87,7 @@ export default {
       }
     }
     if (pathname.startsWith("/api/")) {
-      return Response.json(
-        { error: "not_found" },
-        { status: 404, headers: PRIVATE_HEADERS },
-      );
+      return Response.json({ error: "not_found" }, { status: 404, headers: PRIVATE_HEADERS });
     }
     return env.ASSETS.fetch(request);
   },
