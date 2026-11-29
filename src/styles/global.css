@@ -77,7 +77,7 @@
 
   ::selection {
     background: var(--color-brass);
-    color: var(--color-paper);
+    color: var(--color-ink);
   }
 
   :focus-visible {
