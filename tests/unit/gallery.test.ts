@@ -1,6 +1,17 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-async function setup(supported = true) {
+async function setup(
+  supported = true,
+  options: {
+    missingPicture?: boolean;
+    missingImage?: boolean;
+    missingStage?: boolean;
+    missingCaption?: boolean;
+    modalThrows?: boolean;
+    download?: boolean;
+    target?: string;
+  } = {},
+) {
   vi.resetModules();
   let activate: (event: MouseEvent) => void = () => {};
   const image = {
@@ -9,23 +20,28 @@ async function setup(supported = true) {
     removeAttribute: vi.fn(),
     className: "",
   };
-  const clone = { querySelectorAll: () => [], querySelector: () => image };
+  const clone = {
+    querySelectorAll: () => [],
+    querySelector: () => (options.missingImage ? null : image),
+  };
   const tile = {
-    querySelector: () => ({ cloneNode: () => clone }),
+    querySelector: () => (options.missingPicture ? null : { cloneNode: () => clone }),
     addEventListener: (event: string, callback: typeof activate) => {
       if (event === "click") activate = callback;
     },
-    hasAttribute: () => false,
-    target: "",
+    hasAttribute: (name: string) => name === "download" && options.download === true,
+    target: options.target ?? "",
   };
-  const showModal = vi.fn();
+  const showModal = vi.fn(() => {
+    if (options.modalThrows) throw new Error("Modal unavailable");
+  });
   const stage = { replaceChildren: vi.fn() };
   const caption = { textContent: "" };
   const dialog = {
     showModal: supported ? showModal : undefined,
     querySelector: (selector: string) => {
-      if (selector === "[data-lightbox-stage]") return stage;
-      if (selector === "[data-lightbox-caption]") return caption;
+      if (selector === "[data-lightbox-stage]") return options.missingStage ? null : stage;
+      if (selector === "[data-lightbox-caption]") return options.missingCaption ? null : caption;
       return null;
     },
     addEventListener: vi.fn(),
@@ -79,6 +95,24 @@ describe("progressive service gallery", () => {
     expect(gallery.showModal).not.toHaveBeenCalled();
     expect(event.preventDefault).not.toHaveBeenCalled();
   });
+
+  it.each([
+    { missingPicture: true },
+    { missingImage: true },
+    { missingStage: true },
+    { missingCaption: true },
+    { modalThrows: true },
+    { download: true },
+    { target: "_blank" },
+  ])(
+    "preserves the native photograph link when enhancement is unavailable: %j",
+    async (options) => {
+      const gallery = await setup(true, options);
+      const event = gallery.click();
+      expect(event.preventDefault).not.toHaveBeenCalled();
+      if (!("modalThrows" in options)) expect(gallery.showModal).not.toHaveBeenCalled();
+    },
+  );
 
   it("leaves the link usable when modal dialogs are unsupported", async () => {
     const gallery = await setup(false);
