@@ -65,7 +65,7 @@ test("gallery returns focus to the invoking tile after activation without prior 
   const dialog = page.locator("dialog[data-lightbox]");
   await tiles.first().focus();
   await expect(tiles.first()).toBeFocused();
-  await opener.evaluate((element: HTMLAnchorElement) => element.click());
+  await opener.evaluate((element) => (element as HTMLAnchorElement).click());
   await expect(dialog).toBeVisible();
   await page.keyboard.press("ArrowLeft");
   await expect(dialog.locator("[data-lightbox-caption]")).toContainText("1 of ");
@@ -74,7 +74,7 @@ test("gallery returns focus to the invoking tile after activation without prior 
   await expect(opener).toBeFocused();
 
   await tiles.first().focus();
-  await opener.evaluate((element: HTMLAnchorElement) => element.click());
+  await opener.evaluate((element) => (element as HTMLAnchorElement).click());
   await dialog.locator("[data-lightbox-close]").click();
   await expect(dialog).toBeHidden();
   await expect(opener).toBeFocused();
