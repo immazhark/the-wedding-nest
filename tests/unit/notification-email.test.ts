@@ -95,7 +95,9 @@ describe("dormant operator email adapter", () => {
         {
           pull(controller) {
             controller.enqueue(
-              new TextEncoder().encode(JSON.stringify({ id: "aaaaaaaa-1234-1234-1234-123456789abc" })),
+              new TextEncoder().encode(
+                JSON.stringify({ id: "aaaaaaaa-1234-1234-1234-123456789abc" }),
+              ),
             );
             controller.close();
           },
