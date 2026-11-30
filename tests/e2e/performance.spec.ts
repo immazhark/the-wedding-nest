@@ -286,7 +286,10 @@ test("venue service photograph reduces the measured encoded payload by at least 
   page,
   isMobile,
 }, testInfo) => {
+  // Static review evidence must not depend on scroll-linked animation timing.
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
+  await page.evaluate(() => document.fonts.ready);
   const card = page.locator(".door-4");
   const photo = card.locator("img.door-photo");
   await photo.scrollIntoViewIfNeeded();
@@ -313,6 +316,13 @@ test("venue service photograph reduces the measured encoded payload by at least 
   await testInfo.attach("venue-image-payload", {
     body: JSON.stringify(resource, null, 2),
     contentType: "application/json",
+  });
+  await expect(photo).toBeVisible();
+  await photo.evaluate(async (element) => {
+    await (element as HTMLImageElement).decode();
+    await new Promise<void>((resolve) => {
+      requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
+    });
   });
   await testInfo.attach("venue-service-card", {
     body: await card.screenshot({ animations: "disabled" }),
