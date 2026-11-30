@@ -334,3 +334,51 @@ test("venue service photograph reduces the measured encoded payload by at least 
     contentType: "image/png",
   });
 });
+
+test("makeup service photograph reduces the measured encoded payload by at least 20 percent", async ({
+  page,
+  isMobile,
+}, testInfo) => {
+  // Static review evidence must not depend on scroll-linked animation timing.
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await page.evaluate(() => document.fonts.ready);
+  const card = page.locator(".door-6");
+  const photo = card.locator("img.door-photo");
+  await photo.scrollIntoViewIfNeeded();
+  const resource = await photo.evaluate(async (element) => {
+    const image = element as HTMLImageElement;
+    await image.decode();
+    const selected = image.currentSrc;
+    const entries = performance.getEntriesByName(
+      selected,
+      "resource",
+    ) as PerformanceResourceTiming[];
+    return {
+      selected: new URL(selected).pathname,
+      width: image.naturalWidth,
+      bytes: entries.map((entry) => entry.encodedBodySize),
+    };
+  });
+  expect(resource.selected).toContain("01-mehndi-hands-gathering");
+  expect(resource.width).toBeGreaterThan(0);
+  expect(resource.bytes).toHaveLength(1);
+  expect(resource.bytes[0]).toBeGreaterThan(0);
+  // Actual baseline: desktop 39,351 bytes; mobile 68,401 bytes.
+  expect(resource.bytes[0]).toBeLessThanOrEqual(isMobile ? 54_720 : 31_480);
+  await testInfo.attach("makeup-image-payload", {
+    body: JSON.stringify(resource, null, 2),
+    contentType: "application/json",
+  });
+  await expect(photo).toBeVisible();
+  await photo.evaluate(async (element) => {
+    await (element as HTMLImageElement).decode();
+    await new Promise<void>((resolve) => {
+      requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
+    });
+  });
+  await testInfo.attach("makeup-service-card", {
+    body: await card.screenshot({ animations: "disabled" }),
+    contentType: "image/png",
+  });
+});
