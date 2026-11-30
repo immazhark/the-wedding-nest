@@ -13,6 +13,7 @@ const caption = dialog?.querySelector<HTMLElement>("[data-lightbox-caption]");
 if (root && dialog && stage && caption && typeof dialog.showModal === "function") {
   const tiles = Array.from(root.querySelectorAll<HTMLAnchorElement>("[data-gallery-open]"));
   let current = 0;
+  let opener: HTMLAnchorElement | undefined;
 
   const show = (index: number) => {
     const next = (index + tiles.length) % tiles.length;
@@ -55,9 +56,18 @@ if (root && dialog && stage && caption && typeof dialog.showModal === "function"
       } catch {
         return;
       }
+      opener = tile;
       event.preventDefault();
     }),
   );
+  dialog.addEventListener("close", () => {
+    // A queued close event must not steal focus from a reopened dialog.
+    if (dialog.open) return;
+    const tile = opener;
+    opener = undefined;
+    // Native restoration may return to a different element after non-focus activation.
+    if (tile?.isConnected && document.activeElement !== tile) tile.focus();
+  });
   dialog.querySelector("[data-lightbox-close]")?.addEventListener("click", () => dialog.close());
   dialog.querySelector("[data-lightbox-prev]")?.addEventListener("click", () => show(current - 1));
   dialog.querySelector("[data-lightbox-next]")?.addEventListener("click", () => show(current + 1));
