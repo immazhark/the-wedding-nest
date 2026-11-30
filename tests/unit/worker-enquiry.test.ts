@@ -288,6 +288,48 @@ describe("POST /api/enquiry", () => {
     expect(await res.json()).toEqual({ error: "invalid_body" });
   });
 
+  it("allows only an explicit successful rate-limit decision", async () => {
+    env.ENQUIRY_RATE_LIMITER = { limit: async () => ({ success: true }) };
+    expect((await call(request(ok()))).status).toBe(201);
+    expect(db.enquiries.size).toBe(1);
+  });
+
+  it("rejects an explicit negative rate-limit decision before verification or storage", async () => {
+    env.ENQUIRY_RATE_LIMITER = { limit: async () => ({ success: false }) };
+    const prepare = vi.spyOn(db, "prepare");
+    const res = await call(request(ok()));
+    expect(res.status).toBe(429);
+    expect(res.headers.get("retry-after")).toBe("60");
+    expect(await res.json()).toEqual({ error: "rate_limited" });
+    expect(turnstile).not.toHaveBeenCalled();
+    expect(prepare).not.toHaveBeenCalled();
+  });
+
+  it("fails closed for malformed limiter responses without verification or storage", async () => {
+    const prepare = vi.spyOn(db, "prepare");
+    for (const outcome of [
+      { success: "false" },
+      { success: "true" },
+      { success: 1 },
+      { success: 0 },
+      {},
+      null,
+      undefined,
+      { success: {} },
+    ]) {
+      env.ENQUIRY_RATE_LIMITER = {
+        limit: async () => outcome as unknown as { success: boolean },
+      };
+      const res = await call(request(ok()));
+      expect(res.status).toBe(503);
+      expect(await res.json()).toEqual({ error: "rate_limit_unavailable" });
+      expect(res.headers.get("retry-after")).toBeNull();
+    }
+    expect(turnstile).not.toHaveBeenCalled();
+    expect(prepare).not.toHaveBeenCalled();
+    expect(db.enquiries.size).toBe(0);
+  });
+
   it("returns a retryable response when the rate limiter is unavailable", async () => {
     env.ENQUIRY_RATE_LIMITER = {
       limit: async () => {
