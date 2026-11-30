@@ -32,7 +32,11 @@ for (const path of ["/", "/plan-your-event/", "/services/hyderabadi-wedding-cate
         const style = getComputedStyle(parent);
         if (style.visibility !== "visible" || style.display === "none") continue;
         let transparent = false;
-        for (let ancestor: HTMLElement | null = parent; ancestor; ancestor = ancestor.parentElement) {
+        for (
+          let ancestor: HTMLElement | null = parent;
+          ancestor;
+          ancestor = ancestor.parentElement
+        ) {
           if (Number(getComputedStyle(ancestor).opacity) === 0) {
             transparent = true;
             break;
