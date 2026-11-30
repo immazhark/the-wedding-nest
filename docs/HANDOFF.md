@@ -1,4 +1,18 @@
-# Current handoff — 28 November 2026
+# Current handoff — 30 November 2026
+
+## Phase 3 reconciliation checkpoint — 30 November 2026
+
+Resume from GitHub main, not the older historical checkpoints below. The [War-Footing Engineering Constitution](directives/WAR-FOOTING-ENGINEERING-CONSTITUTION.md), master directive, site rulebook, EXECUTION and DESIGN remain binding and unchanged. This is an evidence checkpoint, not a new authorization.
+
+- Main `1499d8051c691a8fb43696c40b3bd100709984ee`: #247 operator pagination keyboard focus and #248 route CSS isolation integrated after all four exact-head checks, clean mergeability and review checks. Prior combined main `bc263935` passed run 46352150965. Latest combined main verification must be rechecked, not assumed green.
+- #248 exact-head run 46352546278, artifact 15347078153 versus #246 artifact 15343117283: all twelve full-page screenshots byte-identical (home/planner/catering at 360/768/1024/1440). Shared CSS 65,510 decoded bytes. Total raw CSS including inline style tags 75,441 / 75,799 / 66,469 bytes respectively, versus 75,869 / 79,902 / 70,572 before. Raw CSS 60,000-byte target remains unmet. Startup synthetic level-6 JS gzip 50,104 / 11,374 / 2,212 bytes; inline styles 959 / 0 / 959 bytes. Not production wire or field measurements.
+- #249 offscreen film playback: refined runtime uses 1% intersection threshold. Isolated fixture 9/9; hosted run 46352903508 failed the legacy focus-only test twice, while the new offscreen/return regression passed. Latest head `89facd9aeb0fda7d1fb8afefbd18a42c5d9af2c2` explicitly sets up visibility and asserts focus before playback. Runtime unchanged; test-setup hypothesis not confirmed by inspecting the failed viewport trace. Fresh exact-head verification required. Failed artifact 15347630404 downloaded but local inspection runtime returned an error. Do not bypass gate.
+- Previously integrated #223–#246 cover production-off/Turnstile/host gates, private headers, bounded streams, immutable CI action pins, Access token/key validation, notification adapter hardening, responsive focus/contrast, indexed pagination, cross-browser tests and measured image/CSS reductions. Read individual PR QA evidence, not repeat the fixes. Migration 0006 is source-only pending authorized remote application. No real notification sent.
+- Critical-font target still unmet: original three faces 178,916 raw bytes; rejected subset experiments in #221 comment 7260205632 (common Latin 106,128; hero-specific 15,132 with changed text geometry and coverage risks). Keep approved typography and account for italic face. No complete physical-device or field CWV certification.
+- Genuine external/owner gates remain: #64 staging limiter entitlement/cost, repository-specific secret/code-scanning settings and branch protection access, production/domain/release/indexing/live intake, remote migrations, protected receipt/live notification and retention activation, publication/media rights and significant creative acceptance. Existing owner facts must not be requested again. No new paid infrastructure or provider configuration.
+- Independent next work: finish #249 verification, measure further route CSS isolation without cascade regressions, critical-font equivalent optimization and security verification. Never idle on CI; pivot without weakening budgets or approvals.
+
+Historical checkpoints (retained for evidence; statuses below are historical, not current):
 
 ## Private-route discovery guard — 29 November 2026
 
