@@ -48,7 +48,8 @@ async function load(reset) {
   if (!reset && (listLoading || !cursor)) return;
   const request = ++listRequest;
   listLoading = true;
-  $("more").disabled = true;
+  // Keep keyboard focus during pagination; listLoading guards duplicate activation.
+  $("more").setAttribute("aria-disabled", "true");
   if (reset) {
     $("more").hidden = true;
     $("list").replaceChildren();
@@ -64,6 +65,7 @@ async function load(reset) {
     }
     const { enquiries, nextCursor } = await api(`/api/operator/enquiries?${q}`);
     if (request !== listRequest) return;
+    let firstAdded = null;
     for (const e of enquiries) {
       const li = document.createElement("li");
       const b = document.createElement("button");
@@ -80,8 +82,14 @@ async function load(reset) {
       b.addEventListener("click", () => show(e.id));
       li.append(b);
       $("list").append(li);
+      firstAdded ??= b;
     }
     cursor = nextCursor || null;
+    if (!reset && $("detail").hidden && document.activeElement === $("more")) {
+      const target =
+        firstAdded || (!cursor && ($("list").querySelector("li:last-child button") || $("filter")));
+      if (target) target.focus();
+    }
     $("more").hidden = !cursor || !$("detail").hidden;
     if ($("detail").hidden) say($("list").children.length ? "" : "No enquiries.");
   } catch (e) {
@@ -91,7 +99,7 @@ async function load(reset) {
   } finally {
     if (request === listRequest) {
       listLoading = false;
-      $("more").disabled = false;
+      $("more").removeAttribute("aria-disabled");
     }
   }
 }

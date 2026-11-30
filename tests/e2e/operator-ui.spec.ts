@@ -329,17 +329,61 @@ test("operator list ignores superseded filters and blocks duplicate pagination r
   await expect(page.getByRole("button", { name: /Obsolete fixture/ })).toHaveCount(0);
   const more = page.getByRole("button", { name: "Load older" });
   await expect(more).toBeVisible();
-  await more.click();
+  await more.focus();
+  await page.keyboard.press("Enter");
   await expect.poll(count).toBe(3);
   await expect(more).toBeDisabled();
+  await expect(more).toBeFocused();
   await more.evaluate((button) => button.dispatchEvent(new Event("click")));
   expect(await count()).toBe(3);
   await deliver(2, {
     enquiries: [entry(olderId, "Older booked fixture", "booked")],
     nextCursor: null,
   });
-  await expect(page.getByRole("button", { name: /Older booked fixture/ })).toBeVisible();
+  const older = page.getByRole("button", { name: /Older booked fixture/ });
+  await expect(older).toBeVisible();
+  await expect(older).toBeFocused();
   await expect(more).toBeHidden();
+});
+
+test("operator pagination keeps retry focus and respects a later focus move", async ({ page }) => {
+  test.skip(workerd, "static page is gated by the Worker");
+  const createdAt = "2026-12-01T09:00:00.000Z";
+  const initial = { id: ID, createdAt, status: "new", name: "First fixture", occasions: [] };
+  let attempts = 0;
+  let finish!: () => void;
+  await page.route("**/api/operator/enquiries?**", async (route) => {
+    if (!new URL(route.request().url()).searchParams.has("before")) {
+      await route.fulfill({ json: { enquiries: [initial], nextCursor: { createdAt, id: ID } } });
+      return;
+    }
+    attempts++;
+    if (attempts === 1) {
+      await route.fulfill({ status: 503, json: { error: "fixture_unavailable" } });
+      return;
+    }
+    await new Promise<void>((resolve) => (finish = resolve));
+    await route.fulfill({ json: { enquiries: [], nextCursor: null } });
+  });
+
+  await page.goto("/operator/");
+  const more = page.getByRole("button", { name: "Load older" });
+  const filter = page.getByLabel("Show");
+  await expect(more).toBeVisible();
+  await more.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("status")).toContainText("Could not load enquiries");
+  await expect(more).toBeEnabled();
+  await expect(more).toBeFocused();
+
+  await page.keyboard.press("Enter");
+  await expect(more).toBeDisabled();
+  await expect.poll(() => typeof finish).toBe("function");
+  await filter.focus();
+  finish();
+  await expect(more).toBeHidden();
+  await expect(filter).toBeFocused();
+  await expect(page.getByRole("button", { name: /First fixture/ })).toBeVisible();
 });
 
 test("operator navigation ignores late details and status writes from abandoned views", async ({
