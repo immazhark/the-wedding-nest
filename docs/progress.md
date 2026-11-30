@@ -1,5 +1,12 @@
 # Project progress — reconciled 27 November 2026
 
+## Phase 3 checkpoint — 30 November 2026
+
+- #255 retention preview count integrity merged as `762c00ced9e39220788f77008701cf6bf0afe081` after all three CI jobs in 46358454580 and successful exact-head Cloudflare preview evidence; no open review threads. Retention remains dormant.
+- #256 verify stopped at formatting only; applied exact hosted correction `9d99bd19` (blob `02135df`), new run 46359597421 pending. No test assertions weakened.
+- Independent new candidate: [enquiry batch acknowledgement integrity](qa/ENQUIRY-BATCH-ACKNOWLEDGEMENT.md). Isolated reconstructed control-flow harness 3/12 baseline, 12/12 candidate; permanent Worker regressions added, full hosted verification pending. No live data or gate change. #64 remains held.
+- Constitution and stricter project design/performance/publication requirements unchanged. Combined-main acceptance and actual rendered/field performance verification remain outstanding.
+
 ## Forced-colors planner selection checkpoint — 28 November 2026
 
 New phase `fix/planner-forced-colors`: restore visible native checkboxes/radios in forced-colors mode only, hide decorative marks there, and use the system Highlight focus outline. Normal editorial tiles and semantics remain unchanged. MDN forced-colors reference confirms the browser removes shadows and forces colors. Actual isolated Chromium fixture at 360×440: original 2/6, candidate 6/6 (visible native checkbox/radio, decorative marks hidden, keyboard toggle/exclusive selection); normal-color assertions passed for both. Inspected fixture screenshots: original selected/unselected marks visually identical, revised check/dot distinguishable. This is an isolated markup/CSS reproduction, not an Astro render or Windows device certification. Full-page Playwright regression added; hosted checks and actual site acceptance pending. No dependency, creative approval, submission or production gate change.
