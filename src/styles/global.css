@@ -3,6 +3,10 @@
 @import "@fontsource-variable/instrument-sans/index.css";
 /* Only application source produces public utility classes; tests and documentation do not. */
 @import "tailwindcss" source("../");
+/* Worker and request-body modules do not emit public Tailwind markup. */
+@source not "../worker";
+@source not "../lib/http";
+@source not "../lib/site/editorial-fixtures.ts";
 
 /*
  * TWN design tokens — PROPOSED direction, not an approved brand identity.
