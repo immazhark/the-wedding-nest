@@ -230,7 +230,14 @@ describe("submitEnquiry", () => {
       ),
       { status: 201 },
     );
-    expect(await submitEnquiry(state(), "t", KEY, vi.fn(async () => response))).toEqual({
+    expect(
+      await submitEnquiry(
+        state(),
+        "t",
+        KEY,
+        vi.fn(async () => response),
+      ),
+    ).toEqual({
       kind: "retryable",
     });
     expect(cancel).toHaveBeenCalledTimes(1);
