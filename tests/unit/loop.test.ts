@@ -159,6 +159,26 @@ describe("silent service films", () => {
     expect(film.attributes.has("data-playing")).toBe(true);
   });
 
+  it("labels a pending play as pausable without replacing the poster", async () => {
+    const film = await setup();
+    film.intersect(0.8);
+    expect(film.label.textContent).toBe("Pause");
+    expect(film.attributes.has("data-playing")).toBe(false);
+    film.toggle.dispatchEvent(new Event("click"));
+    expect(film.label.textContent).toBe("Play");
+    expect(film.video.paused).toBe(true);
+    film.pending[0]!.resolve();
+    await film.settle();
+    expect(film.attributes.has("data-playing")).toBe(false);
+    film.toggle.dispatchEvent(new Event("click"));
+    expect(film.label.textContent).toBe("Pause");
+    expect(film.attributes.has("data-playing")).toBe(false);
+    film.pending[1]!.resolve();
+    await film.settle();
+    expect(film.attributes.has("data-playing")).toBe(true);
+    expect(film.label.textContent).toBe("Pause");
+  });
+
   it("does not undo a manual pause while play is still pending", async () => {
     const film = await setup();
     film.intersect(0.8);
