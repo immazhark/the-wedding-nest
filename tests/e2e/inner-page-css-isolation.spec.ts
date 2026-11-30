@@ -48,7 +48,7 @@ test("inner routes retain their own layout rules", async ({ page }) => {
   await page.goto("/plan-your-event/");
   await expect(page.locator(".hero-arches-host")).toHaveCSS("position", "relative");
   await expect(page.locator(".planner-stage")).toHaveCSS("background-image", /linear-gradient/);
-  await expect(page.locator(".planner-stage")).toHaveCSS("background-size", "52px 52px");
+  await expect(page.locator(".planner-stage")).toHaveCSS("background-size", "52px 52px, 52px 52px");
   await page.goto("/services/hyderabadi-wedding-catering/");
   await expect(page.locator(".svc-panel").first()).toHaveCSS("display", "grid");
   await expect(page.locator(".loop-frame")).toHaveCSS("position", "relative");
