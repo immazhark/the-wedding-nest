@@ -2,6 +2,7 @@
  * Browser-side enquiry submission. A result of "accepted" only follows a 2xx response that
  * carries the stored enquiry id (the Worker returns that only after D1 accepted the row).
  */
+import { readBody } from "../http/read-body.ts";
 import type { EnquiryState, StageId } from "./schema";
 import type { ErrorCode } from "./validate";
 
@@ -14,6 +15,7 @@ export type SubmitResult =
   | { kind: "rejected" };
 
 export const SUBMIT_TIMEOUT_MS = 15_000;
+const MAX_RESPONSE_BYTES = 16 * 1024;
 const ERROR_CODES: readonly ErrorCode[] = [
   "required",
   "invalid",
@@ -58,7 +60,9 @@ export async function submitEnquiry(
       }
       let body: unknown;
       try {
-        body = await res.json();
+        const raw = await readBody(res, MAX_RESPONSE_BYTES, controller.signal);
+        if (raw === null) return { kind: "retryable" };
+        body = JSON.parse(raw);
       } catch {
         return { kind: "retryable" };
       }
