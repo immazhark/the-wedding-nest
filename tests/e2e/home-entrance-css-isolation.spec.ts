@@ -27,7 +27,8 @@ for (const [path, baseline] of [
       return {
         external,
         inlineBytes,
-        hasHomeEntrance: /\.grand-stage\b|\.kitchen-arch\b|\.menu-rail-link\b|\.threshold-arch\b/.test(css),
+        hasHomeEntrance:
+          /\.grand-stage\b|\.kitchen-arch\b|\.menu-rail-link\b|\.threshold-arch\b/.test(css),
         hasSharedArch: /\.arch-over\b/.test(css),
       };
     });
