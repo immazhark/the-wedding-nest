@@ -1,5 +1,11 @@
 # Current handoff — 30 November 2026
 
+## Phase 3 CSS and deployed acceptance checkpoint — 30 November 2026
+
+- #267 Access workflow pinning and #268 deployed catering media regression merged as `8e6d0c9786fd3e49dd60bee70d9d9fc0705f7d1b` and `507a514b6d43628a3f90296c74eb510005a60778`; each passed all four exact-head jobs and Cloudflare preview, no unresolved reviews. Combined main `507a514` passed 46378381688. #268 live desktop/mobile 2/2 and screenshot artifact 15356654123 verified earlier. No field or physical-device claim.
+- #269 merged as `934de71fc70f93f4e63c85b645b89da3552cf936` after exact-head CI 46378285127, successful branch preview, no review threads and nonoverlapping base changes. See PR acceptance comment. Actual decoded CSS (baseline #251 artifact 15348568753 vs candidate 15357074050): shared 61,355 -> 56,672; home 71,286 -> 66,603; planner 71,644 -> 66,961; catering 65,822 -> 65,304 bytes. Both profiles agree. 18 responsive PNGs byte-identical. Editorial artifacts 15347634266 vs 15358160073: 10 same dimensions, 5 byte-identical, 3 tiny 15-pixel logo edge differences, 2 larger differences inspected (previously blank lazy-loaded tiles now populated). Total route CSS budget 60 KB still outstanding; no field metric claim.
+- Next candidate makes editorial fixture screenshots await fonts and decode all existing image elements, using the already accepted responsive-review technique. Only fixture test and handoff change; no production loading or publication behavior change. Require exact-head CI and screenshot inspection. Next continue measured font/CSS optimization. Combined-main verification after #269 remains pending, local checkout DNS previously blocked. #64 remains held; all release, privacy, intake, retention, notification and spending gates remain unchanged.
+
 ## Phase 3 resume checkpoint — 30 November 2026
 
 - #265 (`3b8e39d`) and #266 (`90a8592`) passed all three exact-head Actions jobs each, successful Cloudflare branch previews and clean review/mergeability gates. Squash-merged as `f1f0144f5624e889c1cd062872b6b435d161d670` and `67e8d4b2026b57901226142f62f7695ac560a926`; main confirmed at the latter. Combined-main verification for this new revision remains pending. #266 pins four receipt action references without changing protected dispatch conditions or sending email.
