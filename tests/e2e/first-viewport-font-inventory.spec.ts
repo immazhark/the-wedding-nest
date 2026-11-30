@@ -89,17 +89,43 @@ for (const path of ["/", "/plan-your-event/", "/services/hyderabadi-wedding-cate
             weight,
             unicodeRange,
           })),
+        paint: performance.getEntriesByType("paint").map(({ name, startTime }) => ({
+          name,
+          startTime,
+        })),
         fontRequests: (performance.getEntriesByType("resource") as PerformanceResourceTiming[])
           .filter((entry) => /\.woff2$/.test(new URL(entry.name).pathname))
           .map((entry) => ({
             pathname: new URL(entry.name).pathname,
             encodedBytes: entry.encodedBodySize,
             transferBytes: entry.transferSize,
+            startTime: entry.startTime,
+            responseEnd: entry.responseEnd,
           })),
       };
     });
+    // Chromium reports the platform fonts actually used for heading glyphs, including fallback.
+    // Parent and descendant counts overlap; these are samples, not additive glyph totals.
+    const cdp = await page.context().newCDPSession(page);
+    const headingFonts = [];
+    try {
+      await cdp.send("DOM.enable");
+      await cdp.send("CSS.enable");
+      const { root } = await cdp.send("DOM.getDocument", { depth: 0 });
+      const { nodeIds } = await cdp.send("DOM.querySelectorAll", {
+        nodeId: root.nodeId,
+        selector: "h1, h1 span, h1 em",
+      });
+      for (const nodeId of nodeIds) {
+        const { fonts } = await cdp.send("CSS.getPlatformFontsForNode", { nodeId });
+        headingFonts.push(fonts);
+      }
+    } finally {
+      await cdp.detach();
+    }
+    expect(headingFonts.flat().some((font) => font.isCustomFont && font.glyphCount > 0)).toBe(true);
     await testInfo.attach("first-viewport-font-inventory", {
-      body: JSON.stringify({ path, ...snapshot }, null, 2),
+      body: JSON.stringify({ path, ...snapshot, headingFonts }, null, 2),
       contentType: "application/json",
     });
     expect(snapshot.typography.length).toBeGreaterThan(0);
