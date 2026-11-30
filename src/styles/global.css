@@ -378,20 +378,6 @@
  * Round 3: the same royal register in every section and on every page.
  * ========================================================================== */
 
-/* Inner pages open on the same dark chapter, and the next sequence rises over it in an arch. */
-.page-hero {
-  background:
-    radial-gradient(
-      70% 90% at 85% 0%,
-      color-mix(in srgb, var(--color-garnet) 70%, transparent),
-      transparent 70%
-    ),
-    linear-gradient(to bottom, var(--color-kohl), var(--color-garnet-deep));
-}
-.planner-stage {
-  background: var(--color-ivory);
-}
-
 /* Closing invitation in the footer. */
 .footer-invite-title {
   font-family: var(--font-display);
@@ -404,58 +390,6 @@
 }
 footer.on-dark {
   background: linear-gradient(to bottom, var(--color-garnet-deep), var(--color-kohl) 38%);
-}
-
-.svc-panels {
-  border-top: 1px solid color-mix(in srgb, var(--color-ivory) 20%, transparent);
-}
-.svc-panel {
-  position: relative;
-  display: grid;
-  gap: 1rem 2rem;
-  padding: 2.25rem 0;
-  border-bottom: 1px solid color-mix(in srgb, var(--color-ivory) 20%, transparent);
-}
-.svc-numeral {
-  font-family: var(--font-display);
-  font-size: clamp(2.5rem, 2rem + 3vw, 5rem);
-  line-height: 1;
-  color: transparent;
-  -webkit-text-stroke: 1px var(--color-saffron);
-}
-.svc-panel-title {
-  font-family: var(--font-display);
-  font-size: var(--text-title);
-  font-weight: 330;
-  color: var(--color-ivory);
-}
-.svc-panel-body {
-  max-width: 40rem;
-  color: var(--color-stone);
-}
-@media (min-width: 48rem) {
-  .svc-panel {
-    grid-template-columns: 7rem minmax(0, 4fr) minmax(0, 7fr);
-    align-items: baseline;
-  }
-}
-.svc-strip {
-  display: grid;
-  gap: 1rem;
-  padding: 2.5rem 0;
-  border-bottom: 1px solid color-mix(in srgb, var(--color-ivory) 20%, transparent);
-}
-@media (min-width: 48rem) {
-  .svc-strip {
-    grid-template-columns: 1.1fr 0.9fr 1.1fr;
-    align-items: start;
-  }
-  .svc-strip-1 {
-    margin-top: 3.5rem;
-  }
-}
-.svc-close {
-  background: linear-gradient(to bottom, var(--color-kohl), var(--color-garnet-deep));
 }
 
 /* A guard for every on-dark section: links and focus stay clearly visible. */
@@ -473,38 +407,6 @@ footer.on-dark {
 ::view-transition-old(site-header),
 ::view-transition-new(site-header) {
   animation: none;
-}
-
-/* Inner pages: panels and photographs land as they enter view (progressive, motion-safe). */
-@media (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: view()) {
-    .svc-panel,
-    .svc-strip > *,
-    .story-gallery > * {
-      animation: land linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 55%;
-    }
-    .svc-numeral {
-      animation: numeral-fill linear both;
-      animation-timeline: view();
-      animation-range: entry 10% cover 45%;
-    }
-    @keyframes land {
-      from {
-        opacity: 0;
-        transform: translateY(2.25rem);
-      }
-    }
-    @keyframes numeral-fill {
-      from {
-        color: transparent;
-      }
-      to {
-        color: color-mix(in srgb, var(--color-saffron) 85%, transparent);
-      }
-    }
-  }
 }
 
 /* The films: a cinema frame and a portrait arch, each a gold hairline held off the picture. */
@@ -772,19 +674,6 @@ footer.on-dark {
   color: var(--color-kohl);
 }
 
-/* Plan page hero: the nested-arch ornament, held to the right and clipped inside the hero. */
-.hero-arches-host {
-  position: relative;
-  isolation: isolate;
-  overflow: clip;
-}
-.hero-arches-host .footer-arches {
-  right: clamp(1rem, 8vw, 8rem);
-  bottom: 0;
-  width: clamp(12rem, 28vw, 24rem);
-  opacity: 0.8;
-}
-
 /* Footer links: retain compact desktop rhythm, give mobile links real 44px targets. */
 .footer-links a {
   position: relative;
@@ -813,35 +702,7 @@ footer.on-dark {
  * Service pages, art-directed: split hero, paired menu photographs, kitchen film, dessert arch.
  * ========================================================================== */
 
-/* The kitchen film: a tall frame, poster until visible, a real pause control. */
-.loop-frame {
-  position: relative;
-  aspect-ratio: 3 / 4;
-  width: 100%;
-  max-width: 28rem;
-  margin-inline: auto;
-  overflow: hidden;
-  border-radius: 1rem;
-  border: 1px solid color-mix(in srgb, var(--color-saffron) 55%, transparent);
-  outline: 1px solid color-mix(in srgb, var(--color-saffron) 25%, transparent);
-  outline-offset: 0.6rem;
-  background: var(--color-kohl-soft);
-}
-.loop-poster,
-.loop-video {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-.loop-video {
-  opacity: 0;
-  transition: opacity 0.6s var(--ease-editorial);
-}
-.loop-frame[data-playing] .loop-video {
-  opacity: 1;
-}
+/* Shared pause control: homepage kitchen and service films. */
 .loop-toggle {
   position: absolute;
   right: 0.75rem;
