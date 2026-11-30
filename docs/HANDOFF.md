@@ -1,5 +1,11 @@
 # Current handoff — 30 November 2026
 
+## Phase 3 resume checkpoint — 30 November 2026
+
+- #265 (`3b8e39d`) and #266 (`90a8592`) passed all three exact-head Actions jobs each, successful Cloudflare branch previews and clean review/mergeability gates. Squash-merged as `f1f0144f5624e889c1cd062872b6b435d161d670` and `67e8d4b2026b57901226142f62f7695ac560a926`; main confirmed at the latter. Combined-main verification for this new revision remains pending. #266 pins four receipt action references without changing protected dispatch conditions or sending email.
+- Independent candidate `security/pin-staging-access-actions` pins the two mutable actions in the existing read-only Access workflow using the previously verified revisions from #235. Reverse substitution reconstructs the original workflow byte for byte. Its PR-triggered smoke tests use GET, manual redirects and fictional forged assertions only; no submission or credential use. Require exact-head hosted CI, Access smoke and preview before integration. The separate submission-writing staging workflow is unchanged.
+- Fresh local DNS probes fail for GitHub and the main preview. Actual deployed constrained-network browser acceptance and field performance remain unverified. #64 remains held; production, publication, indexing, intake, notification and retention gates unchanged. Next: reconcile the candidate checks, then resume deployed media acceptance in a network-enabled browser environment.
+
 ## Resume checkpoint after PR #264 — 30 November 2026
 
 - Main `52c0a1610bb4347827b63b81263b1b8fb86b2592` includes #261, #262, #263 and #264. The first three supersede pending entries below.
