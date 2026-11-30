@@ -4,7 +4,7 @@ test("lightbox photos fit the available stage without obscuring wrapped captions
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  // No gallery service is published yet. Exercise the built stylesheet without publishing one.
+  // Exercise the service-route stylesheet without publishing a gallery service.
   await page.route("**/__lightbox-test-*.svg", async (route) => {
     const portrait = route.request().url().endsWith("portrait.svg");
     const [width, height] = portrait ? [600, 1000] : [1200, 600];
@@ -13,7 +13,7 @@ test("lightbox photos fit the available stage without obscuring wrapped captions
       body: `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"><rect width="100%" height="100%" fill="#ac8650"/></svg>`,
     });
   });
-  await page.goto("/");
+  await page.goto("/services/hyderabadi-wedding-catering/");
   await page.evaluate(() => {
     document.body.insertAdjacentHTML(
       "beforeend",
