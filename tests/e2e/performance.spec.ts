@@ -160,6 +160,11 @@ for (const path of ["/", "/plan-your-event/", "/services/hyderabadi-wedding-cate
         contentType: "application/json",
       });
       expect(jsGzipBytes, "D2 startup JavaScript gzip payload").toBeLessThanOrEqual(90_000);
+      // #271 achieved the raw CSS budget on catering in both built-preview profiles.
+      // Keep the other routes diagnostic until their measured payloads also meet the target.
+      if (path === "/services/hyderabadi-wedding-catering/") {
+        expect(cssRawBytes, "D2 catering startup CSS raw payload").toBeLessThanOrEqual(60_000);
+      }
     }
     // Generous synthetic ceiling, not a claim about production LCP/INP/CLS at p75.
     expect(resources.javascriptBytes).toBeLessThan(180 * 1024);
