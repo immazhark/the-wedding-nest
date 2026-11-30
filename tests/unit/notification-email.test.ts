@@ -170,6 +170,33 @@ describe("dormant operator email adapter", () => {
     }
   });
 
+  it("cancels a stalled email body at the total deadline after a slow fetch", async () => {
+    vi.useFakeTimers();
+    try {
+      let complete!: (response: Response) => void;
+      const cancel = vi.fn(() => new Promise<void>(() => {}));
+      const fetcher = vi.fn(() => new Promise<Response>((resolve) => (complete = resolve)));
+      const attempt = sendOperatorEmail(config, event, now, fetcher);
+      await vi.advanceTimersByTimeAsync(7_000);
+      complete(
+        new Response(
+          new ReadableStream<Uint8Array>({
+            pull: () => new Promise<void>(() => {}),
+            cancel,
+          }),
+        ),
+      );
+      await vi.advanceTimersByTimeAsync(0);
+      await vi.advanceTimersByTimeAsync(3_000);
+      expect(await attempt).toEqual({ status: "retry", reason: "network" });
+      expect(cancel).toHaveBeenCalledTimes(1);
+      expect(vi.getTimerCount()).toBe(0);
+      expect(fetcher).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("includes response parsing in the same total deadline", async () => {
     vi.useFakeTimers();
     try {

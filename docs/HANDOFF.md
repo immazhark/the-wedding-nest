@@ -2,6 +2,12 @@
 
 ## Phase 3 integration checkpoint — 30 November 2026 (latest)
 
+- #259 constrained-network decorative media merged as `62a4958e7a50b30aed0a66dea1d8de0b1ef501e4` after all three exact-head CI jobs, successful Cloudflare preview and review/mergeability reconciliation. #260 completed hero bitmap release merged as `ac25971fbd4d6367f50bfe41192b4e666d150b57` after the same gates. Combined-main runtime verification not inferred.
+- #261 explicit limiter decisions and #262 Access-key total stream deadline pending exact-head verification at this checkpoint. #64 remains held.
+- New scoped candidate: [remaining provider response deadlines](qa/REMAINING-PROVIDER-RESPONSE-DEADLINES.md). Isolated actual Node stream fixtures: 12/16 original, 16/16 revised; strict standalone compilation passed. Hosted full verification pending. No live network calls or notification activation. Constitution, creative design, data and publication/production approval gates unchanged.
+
+## Phase 3 integration checkpoint — 30 November 2026 (latest)
+
 - #256 bounded browser acknowledgement merged as `c905c05713ab4b8e30d773320a1d6947fdbbb437` after exact-head verify, cross-browser-layout, editorial-fixtures and successful Cloudflare preview, with clean review/mergeability. Combined-main acceptance not inferred.
 - #257 formatter corrected at `5c41bab`, refreshed CI 46360071575; #258 invoker focus at `fa784d1`, CI 46360365731. Recheck both before integration. #64 remains held.
 - New independent phase: [decorative service film constrained networks](qa/DOOR-FILM-CONSTRAINED-NETWORKS.md). Exact-source isolated VM 3/12 baseline, 12/12 revised; actual reduced Chromium fixture verified state/assignment transitions. Full hosted checks and actual page acceptance pending. Preserve all design budgets and independent production/privacy/publication gates.

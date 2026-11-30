@@ -69,7 +69,7 @@ async function verifyTurnstile(form: FormData, fetcher: typeof fetch): Promise<u
       void response.body?.cancel().catch(() => {});
       throw new Error("verification_http_error");
     }
-    const raw = await readBody(response, MAX_SITEVERIFY_RESPONSE_BYTES);
+    const raw = await readBody(response, MAX_SITEVERIFY_RESPONSE_BYTES, controller.signal);
     if (controller.signal.aborted) throw new Error("verification_timeout");
     if (raw === null) throw new Error("verification_response_too_large");
     return JSON.parse(raw) as unknown;

@@ -120,7 +120,7 @@ export async function sendOperatorEmail(
     // Hold for review; never change keys to circumvent a provider conflict.
     if (!response.ok) return { status: "blocked", reason: "provider" };
     try {
-      const raw = await readBody(response, MAX_EMAIL_RESPONSE_BYTES);
+      const raw = await readBody(response, MAX_EMAIL_RESPONSE_BYTES, controller.signal);
       if (raw === null || controller.signal.aborted) return { status: "retry", reason: "response" };
       const data: unknown = JSON.parse(raw);
       if (
