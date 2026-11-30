@@ -48,8 +48,14 @@ export async function submitEnquiry(
         headers: { "content-type": "application/json", "idempotency-key": idempotencyKey },
         body: JSON.stringify({ turnstileToken, enquiry }),
         credentials: "same-origin",
+        redirect: "error",
         signal: controller.signal,
       });
+      // An enquiry contains personal details; never accept a redirected acknowledgement.
+      if (res.redirected || controller.signal.aborted) {
+        void res.body?.cancel().catch(() => {});
+        return { kind: "retryable" };
+      }
       let body: unknown;
       try {
         body = await res.json();
