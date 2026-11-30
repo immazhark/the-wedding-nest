@@ -208,7 +208,7 @@ export async function handleEnquiry(
   const id = crypto.randomUUID();
   const now = new Date().toISOString();
   try {
-    const [inserted] = await db.batch([
+    const results = await db.batch([
       db
         .prepare(
           "INSERT INTO enquiries (id, idempotency_key, created_at, payload_json, consent_at, marketing_consent) " +
@@ -222,7 +222,20 @@ export async function handleEnquiry(
         )
         .bind(crypto.randomUUID(), id, now),
     ]);
-    if (!inserted || inserted.meta.changes === 0) {
+    // Both statements must agree: a new enquiry queues exactly one event;
+    // a lost idempotency race changes neither row. Never acknowledge an
+    // incomplete or inconsistent adapter result as a successful write.
+    const [inserted, queued] = results;
+    const enquiryChanges = inserted?.meta?.changes;
+    const outboxChanges = queued?.meta?.changes;
+    if (
+      results.length !== 2 ||
+      (enquiryChanges !== 0 && enquiryChanges !== 1) ||
+      outboxChanges !== enquiryChanges
+    ) {
+      return fail(503, "storage_unavailable");
+    }
+    if (enquiryChanges === 0) {
       // Lost a race with a concurrent request using the same key.
       const row = await db
         .prepare("SELECT id, payload_json FROM enquiries WHERE idempotency_key = ?1")

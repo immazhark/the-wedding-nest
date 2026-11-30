@@ -301,11 +301,44 @@ describe("POST /api/enquiry", () => {
   });
 
   it("never acknowledges an insert conflict if the stored row cannot be found", async () => {
-    db.batch = async () => [{ meta: { changes: 0 } }];
+    db.batch = async () => [{ meta: { changes: 0 } }, { meta: { changes: 0 } }];
     const res = await call(request(ok()));
     expect(res.status).toBe(503);
     expect(await res.json()).toEqual({ error: "storage_unavailable" });
     expect(db.enquiries.size).toBe(0);
+  });
+
+  it.each([
+    [1, 0],
+    [0, 1],
+    [1],
+    [],
+    [1, 1, 1],
+    [2, 1],
+    [1, -1],
+    [Number.NaN, 1],
+    [1, Number.NaN],
+  ].map((counts) => ({ counts })))(
+    "rejects inconsistent enquiry/outbox batch counts: $counts",
+    async ({ counts }) => {
+      db.batch = async () => counts.map((changes) => ({ meta: { changes } }));
+      const res = await call(request(ok()));
+      expect(res.status).toBe(503);
+      expect(await res.json()).toEqual({ error: "storage_unavailable" });
+    },
+  );
+
+  it("never acknowledges a missing batch result even if a retry row appears", async () => {
+    db.batch = async () => {
+      db.enquiries.set(KEY, {
+        id: "f11e8989-1a22-4e2f-bc91-609acc25ef0e",
+        payload: JSON.stringify(validEnquiry),
+      });
+      return [];
+    };
+    const res = await call(request(ok()));
+    expect(res.status).toBe(503);
+    expect(await res.json()).toEqual({ error: "storage_unavailable" });
   });
 
   it("stores a valid enquiry and its outbox event atomically, returning 201 with an id only", async () => {
