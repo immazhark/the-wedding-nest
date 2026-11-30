@@ -4,8 +4,13 @@
  * poster. Without JavaScript the poster stays.
  */
 const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
-const connection = (navigator as Navigator & { connection?: EventTarget & { saveData?: boolean } })
-  .connection;
+type ConnectionHints = EventTarget & { saveData?: boolean; effectiveType?: string };
+const connection = (navigator as Navigator & { connection?: ConnectionHints }).connection;
+const constrained = () =>
+  connection?.saveData === true ||
+  connection?.effectiveType === "slow-2g" ||
+  connection?.effectiveType === "2g" ||
+  !navigator.onLine;
 
 document.querySelectorAll<HTMLElement>("[data-loop]").forEach((frame) => {
   const video = frame.querySelector<HTMLVideoElement>("[data-loop-video]");
@@ -20,7 +25,7 @@ document.querySelectorAll<HTMLElement>("[data-loop]").forEach((frame) => {
     visible &&
     document.visibilityState === "visible" &&
     !calm.matches &&
-    !connection?.saveData &&
+    !constrained() &&
     !userPaused;
   const show = (playing: boolean) => {
     frame.toggleAttribute("data-playing", playing);
@@ -62,12 +67,12 @@ document.querySelectorAll<HTMLElement>("[data-loop]").forEach((frame) => {
     );
   };
   const sync = () => {
-    toggle.hidden = calm.matches || connection?.saveData === true;
+    toggle.hidden = calm.matches || constrained();
     if (allowed()) start();
     else stop();
   };
   show(false);
-  toggle.hidden = calm.matches || connection?.saveData === true;
+  toggle.hidden = calm.matches || constrained();
   toggle.addEventListener("click", () => {
     userPaused = pending || !video.paused;
     sync();
@@ -79,7 +84,9 @@ document.querySelectorAll<HTMLElement>("[data-loop]").forEach((frame) => {
   video.addEventListener("error", stop);
   calm.addEventListener("change", sync);
   document.addEventListener("visibilitychange", sync);
-  connection?.addEventListener("change", sync);
+  connection?.addEventListener?.("change", sync);
+  window.addEventListener("online", sync);
+  window.addEventListener("offline", sync);
   new IntersectionObserver(
     ([entry]) => {
       if (!entry) return;
