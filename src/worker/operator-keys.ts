@@ -25,7 +25,12 @@ export function createAccessKeyReader(fetcher: typeof fetch = fetch) {
   let cache: { team: string; at: number; keys: AccessKey[] } | undefined;
   return async (team: string): Promise<AccessKey[]> => {
     if (!TEAM_DOMAIN.test(team)) throw new Error("Invalid Access team");
-    if (cache?.team === team && Date.now() - cache.at < KEY_TTL_MS) return cache.keys;
+    if (cache?.team === team) {
+      const age = Date.now() - cache.at;
+      if (age >= 0 && age < KEY_TTL_MS) return cache.keys;
+      // Never resurrect an invalidated cache after a failed refresh or clock rollback.
+      cache = undefined;
+    }
 
     const controller = new AbortController();
     let timer: ReturnType<typeof setTimeout> | undefined;

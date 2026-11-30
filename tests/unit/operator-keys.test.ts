@@ -20,6 +20,59 @@ describe("Access signing key retrieval", () => {
     expect(fetcher.mock.calls[1]?.[1]).toMatchObject({ redirect: "error" });
   });
 
+  it("refreshes at the exact cache lifetime and when the clock predates the cached keys", async () => {
+    vi.useFakeTimers();
+    try {
+      const start = 1_800_000_000_000;
+      vi.setSystemTime(start);
+      const rotated = { ...KEY, kid: "rotated" };
+      const fetcher = vi
+        .fn()
+        .mockResolvedValueOnce(success())
+        .mockImplementation(async () => Response.json({ keys: [rotated] }));
+      const read = createAccessKeyReader(fetcher);
+      expect(await read(TEAM)).toEqual([KEY]);
+      vi.setSystemTime(start + 599_999);
+      expect(await read(TEAM)).toEqual([KEY]);
+      expect(fetcher).toHaveBeenCalledTimes(1);
+      vi.setSystemTime(start + 600_000);
+      expect(await read(TEAM)).toEqual([rotated]);
+      vi.setSystemTime(start - 1);
+      expect(await read(TEAM)).toEqual([rotated]);
+      expect(fetcher).toHaveBeenCalledTimes(3);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it.each([600_000, -1])(
+    "does not resurrect invalidated keys after failed refresh (%s ms)",
+    async (offset) => {
+      vi.useFakeTimers();
+      try {
+        const start = 1_800_000_000_000;
+        vi.setSystemTime(start);
+        const rotated = { ...KEY, kid: "rotated" };
+        const fetcher = vi
+          .fn()
+          .mockResolvedValueOnce(success())
+          .mockRejectedValueOnce(new Error("fixture unavailable"))
+          .mockRejectedValueOnce(new Error("fixture unavailable"))
+          .mockImplementation(async () => Response.json({ keys: [rotated] }));
+        const read = createAccessKeyReader(fetcher);
+        expect(await read(TEAM)).toEqual([KEY]);
+        vi.setSystemTime(start + offset);
+        await expect(read(TEAM)).rejects.toThrow();
+        vi.setSystemTime(start + 1);
+        await expect(read(TEAM)).rejects.toThrow();
+        expect(await read(TEAM)).toEqual([rotated]);
+        expect(fetcher).toHaveBeenCalledTimes(4);
+      } finally {
+        vi.useRealTimers();
+      }
+    },
+  );
+
   it("rejects redirected key responses without reading or caching their keys", async () => {
     const cancel = vi.fn();
     const redirected = new Response(
