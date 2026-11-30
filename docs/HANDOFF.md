@@ -1,5 +1,11 @@
 # Current handoff — 30 November 2026
 
+## Resume checkpoint after PR #264 — 30 November 2026
+
+- Main `52c0a1610bb4347827b63b81263b1b8fb86b2592` includes #261, #262, #263 and #264. The first three supersede pending entries below.
+- Kitchen and service films now pause optional playback on constrained connections. PR #264 head `3d7fdc8` passed verify, cross-browser-layout and editorial-fixtures in [CI run 46364195390](https://github.com/immazhark/the-wedding-nest/actions/runs/46364195390). Cloudflare reported a successful branch preview. No deployment of the merge revision has been verified in this checkpoint.
+- Next verify the main preview and isolated staging deployment revision against `52c0a161` and inspect playback on the catering page with constrained connectivity. No field-performance measurement recorded. #64 stays draft pending account-specific binding entitlement and pricing. Existing publication, intake, notification and production gates apply.
+
 ## Phase 3 integration checkpoint — 30 November 2026 (latest)
 
 - #259 constrained-network decorative media merged as `62a4958e7a50b30aed0a66dea1d8de0b1ef501e4` after all three exact-head CI jobs, successful Cloudflare preview and review/mergeability reconciliation. #260 completed hero bitmap release merged as `ac25971fbd4d6367f50bfe41192b4e666d150b57` after the same gates. Combined-main runtime verification not inferred.
