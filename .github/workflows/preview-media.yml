@@ -1,0 +1,40 @@
+name: Deployed preview media verification
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "tests/e2e/catering-constrained-network.spec.ts"
+      - ".github/workflows/preview-media.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  preview-media:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Read-only desktop and mobile catering preview acceptance
+        env:
+          PLAYWRIGHT_BASE_URL: https://the-wedding-nest.mazharkhan-it.workers.dev
+        run: >-
+          npm run test:e2e -- tests/e2e/catering-constrained-network.spec.ts
+          --project=desktop --project=mobile
+      - name: Preserve rendered poster evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: deployed-preview-media
+          path: playwright-report/
+          retention-days: 7
+          if-no-files-found: warn
