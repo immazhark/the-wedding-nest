@@ -23,10 +23,15 @@ test.describe("living service doors", () => {
     await expect(door).not.toHaveAttribute("data-film-on", "");
   });
 
-  test("keyboard focus wakes a door film too", async ({ page }) => {
+  test("keyboard focus wakes a visible door film too", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "no-preference" });
     await page.goto("/");
     const door = page.locator(".door:has([data-door-film])").first();
-    await door.locator("a.door-link").focus();
+    await door.scrollIntoViewIfNeeded();
+    await expect(door).toBeInViewport({ ratio: 0.01 });
+    const link = door.locator("a.door-link");
+    await link.focus();
+    await expect(link).toBeFocused();
     await expect(door).toHaveAttribute("data-film-on", "");
   });
 
