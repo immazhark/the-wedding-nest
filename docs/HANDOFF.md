@@ -3,8 +3,9 @@
 ## Resume checkpoint after PR #264 — 30 November 2026
 
 - Main `52c0a1610bb4347827b63b81263b1b8fb86b2592` includes #261, #262, #263 and #264. The first three supersede pending entries below.
-- Kitchen and service films now pause optional playback on constrained connections. PR #264 head `3d7fdc8` passed verify, cross-browser-layout and editorial-fixtures in [CI run 46364195390](https://github.com/immazhark/the-wedding-nest/actions/runs/46364195390). Cloudflare reported a successful branch preview. No deployment of the merge revision has been verified in this checkpoint.
-- Next verify the main preview and isolated staging deployment revision against `52c0a161` and inspect playback on the catering page with constrained connectivity. No field-performance measurement recorded. #64 stays draft pending account-specific binding entitlement and pricing. Existing publication, intake, notification and production gates apply.
+- Kitchen and service films now pause optional playback on constrained connections. PR #264 head `3d7fdc8` passed verify, cross-browser-layout and editorial-fixtures in [CI run 46364195390](https://github.com/immazhark/the-wedding-nest/actions/runs/46364195390). Cloudflare reported a successful branch preview.
+- Read-only Cloudflare deployment and Builds API reconciliation on 30 November: both active deployments allocate 100% to successful main-push builds of exact commit `52c0a1610bb4347827b63b81263b1b8fb86b2592`. Main preview version 249 (`9b52254a-d795-45b5-b0d8-77fabe5602f8`), build `ed45bde6-e359-437a-b6f6-ac95e798fe5b`, deployed 07:19:59 UTC; isolated staging version 198 (`36a189bb-90a1-4f64-a9e4-50b699615a8d`), build `70ee9f93-9560-4fde-87f3-c6ba3a92b83f`, deployed 07:21:05 UTC. This proves revision provenance, not browser or physical-device acceptance.
+- Next inspect catering playback on representative narrow/wide viewports with constrained connectivity and verify deployed behavior; full combined-main checks and field performance remain separate acceptance gates. Local repository checkout is unavailable (sandbox GitHub DNS resolution failed); GitHub and Cloudflare connector reads succeeded. #64 stays draft pending account-specific binding entitlement and pricing. Existing publication, intake, notification and production gates apply.
 
 ## Phase 3 integration checkpoint — 30 November 2026 (latest)
 
