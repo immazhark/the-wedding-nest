@@ -654,6 +654,33 @@ describe("POST /api/enquiry", () => {
       expect(vi.getTimerCount()).toBe(0);
     });
 
+    it("cancels a stalled verification body at the total deadline after a slow fetch", async () => {
+      let complete!: (response: Response) => void;
+      const cancel = vi.fn(() => new Promise<void>(() => {}));
+      turnstile.mockImplementationOnce(
+        () => new Promise<Response>((resolve) => (complete = resolve)),
+      );
+      const pending = call(request(ok()));
+      await vi.advanceTimersByTimeAsync(7_000);
+      complete(
+        new Response(
+          new ReadableStream<Uint8Array>({
+            pull: () => new Promise<void>(() => {}),
+            cancel,
+          }),
+        ),
+      );
+      await vi.advanceTimersByTimeAsync(0);
+      await vi.advanceTimersByTimeAsync(3_000);
+      const response = await pending;
+      expect(response.status).toBe(503);
+      expect(await response.json()).toEqual({ error: "verification_unavailable" });
+      expect(cancel).toHaveBeenCalledTimes(1);
+      expect(vi.getTimerCount()).toBe(0);
+      expect(db.enquiries.size).toBe(0);
+      expect(db.outbox).toHaveLength(0);
+    });
+
     it("bounds and cancels a stalled verification response stream", async () => {
       const cancel = vi.fn();
       let signal: AbortSignal | undefined;
