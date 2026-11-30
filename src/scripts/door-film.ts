@@ -1,4 +1,5 @@
 /** Decorative service films: preserve the poster unless current interaction permits playback. */
+const MIN_VISIBLE_RATIO = 0.01;
 const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
 const canHover = window.matchMedia("(hover: hover) and (pointer: fine)");
 const connection = (navigator as Navigator & { connection?: EventTarget & { saveData?: boolean } })
@@ -12,7 +13,9 @@ document.querySelectorAll<HTMLElement>(".door:has([data-door-film])").forEach((d
   let pending = false;
   let playing = false;
   let generation = 0;
+  let visible = false;
   const allowed = () =>
+    visible &&
     (hovered || focused) &&
     canHover.matches &&
     !calm.matches &&
@@ -58,6 +61,17 @@ document.querySelectorAll<HTMLElement>(".door:has([data-door-film])").forEach((d
       },
     );
   };
+  // A focused card can remain focused while scrolled offscreen. Keep the still
+  // photograph and stop decorative playback until at least 1% is visible.
+  if (typeof IntersectionObserver === "undefined") return;
+  const observer = new IntersectionObserver(
+    ([entry]) => {
+      visible = Boolean(entry?.isIntersecting && entry.intersectionRatio >= MIN_VISIBLE_RATIO);
+      sync();
+    },
+    { threshold: MIN_VISIBLE_RATIO },
+  );
+  observer.observe(door);
   door.addEventListener("pointerenter", () => {
     hovered = true;
     sync();
