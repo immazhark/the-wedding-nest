@@ -67,7 +67,9 @@ export async function previewRetentionImpact(
     !row ||
     ![row.candidate_count, row.non_new_count, row.pending_outbox_count].every(
       (count) => Number.isSafeInteger(count) && count >= 0,
-    )
+    ) ||
+    row.non_new_count > row.candidate_count ||
+    row.pending_outbox_count > row.candidate_count
   ) {
     throw new Error("Invalid retention preview data");
   }
