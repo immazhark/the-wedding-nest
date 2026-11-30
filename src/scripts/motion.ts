@@ -58,6 +58,7 @@ function startDust(): void {
   let expiry: ReturnType<typeof setTimeout>;
 
   const resize = () => {
+    if (finished) return;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     w = stage.clientWidth;
     h = stage.clientHeight;
@@ -75,6 +76,9 @@ function startDust(): void {
     document.removeEventListener("visibilitychange", run);
     calm.removeEventListener("change", run);
     ctx.clearRect(0, 0, w, h);
+    // Release the backing bitmap; CSS preserves the decorative canvas box.
+    canvas.width = 0;
+    canvas.height = 0;
   };
   const frame = (t: number) => {
     if (finished) return;
