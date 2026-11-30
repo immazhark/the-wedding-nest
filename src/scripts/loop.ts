@@ -40,6 +40,8 @@ document.querySelectorAll<HTMLElement>("[data-loop]").forEach((frame) => {
     }
     const request = ++generation;
     pending = true;
+    // A pending play can be canceled; keep the poster until playback begins.
+    label.textContent = "Pause";
     void video.play().then(
       () => {
         // A play promise may settle after a scroll, explicit pause or preference change.
@@ -67,7 +69,7 @@ document.querySelectorAll<HTMLElement>("[data-loop]").forEach((frame) => {
   show(false);
   toggle.hidden = calm.matches || connection?.saveData === true;
   toggle.addEventListener("click", () => {
-    userPaused = !video.paused;
+    userPaused = pending || !video.paused;
     sync();
   });
   // The browser can pause or fail playback independently of the controller.
