@@ -30,6 +30,26 @@ test.describe("living service doors", () => {
     await expect(door).toHaveAttribute("data-film-on", "");
   });
 
+  test("focused service film pauses offscreen and resumes on return", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.goto("/");
+    const door = page.locator(".door:has([data-door-film])").first();
+    const link = door.locator("a.door-link");
+    await door.scrollIntoViewIfNeeded();
+    await link.focus();
+    await expect(door).toHaveAttribute("data-film-on", "");
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await expect(door).not.toBeInViewport();
+    await expect(door).not.toHaveAttribute("data-film-on", "");
+    await expect(link).toBeFocused();
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await expect(door).not.toHaveAttribute("data-film-on", "");
+    await door.scrollIntoViewIfNeeded();
+    await expect(door).toHaveAttribute("data-film-on", "");
+    await expect(link).toBeFocused();
+  });
+
   test("reduced motion never starts a door film", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/");

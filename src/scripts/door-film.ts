@@ -12,7 +12,9 @@ document.querySelectorAll<HTMLElement>(".door:has([data-door-film])").forEach((d
   let pending = false;
   let playing = false;
   let generation = 0;
+  let visible = false;
   const allowed = () =>
+    visible &&
     (hovered || focused) &&
     canHover.matches &&
     !calm.matches &&
@@ -58,6 +60,14 @@ document.querySelectorAll<HTMLElement>(".door:has([data-door-film])").forEach((d
       },
     );
   };
+  // A focused card can remain focused while scrolled offscreen. Keep the still
+  // photograph and stop decorative playback until it intersects the viewport.
+  if (typeof IntersectionObserver === "undefined") return;
+  const observer = new IntersectionObserver(([entry]) => {
+    visible = Boolean(entry?.isIntersecting && entry.intersectionRatio > 0);
+    sync();
+  });
+  observer.observe(door);
   door.addEventListener("pointerenter", () => {
     hovered = true;
     sync();

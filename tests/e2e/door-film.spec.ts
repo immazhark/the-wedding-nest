@@ -1,4 +1,20 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Locator } from "@playwright/test";
+
+async function revealDoor(door: Locator) {
+  await door.scrollIntoViewIfNeeded();
+  await door.evaluate(
+    (element) =>
+      new Promise<void>((resolve) => {
+        const observer = new IntersectionObserver(([entry]) => {
+          if (entry?.isIntersecting && entry.intersectionRatio > 0) {
+            observer.disconnect();
+            resolve();
+          }
+        });
+        observer.observe(element);
+      }),
+  );
+}
 
 test("decorative service film ignores stale playback and live reduced motion", async ({
   page,
@@ -42,6 +58,7 @@ test("decorative service film ignores stale playback and live reduced motion", a
   await page.route(/\/media\/.*\.mp4$/, (route) => route.abort());
   await page.goto("/");
   const door = page.locator(".door:has([data-door-film])").first();
+  await revealDoor(door);
   const film = door.locator("[data-door-film]");
   const resolve = (index: number) =>
     film.evaluate((video, i) => {
@@ -76,6 +93,7 @@ test("native service-door interruptions restore the photograph and permit retry"
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/");
   const door = page.locator(".door:has([data-door-film])").first();
+  await revealDoor(door);
   const results = await door.evaluate(async (element) => {
     const video = element.querySelector<HTMLVideoElement>("[data-door-film]")!;
     const requests: Array<() => void> = [];
