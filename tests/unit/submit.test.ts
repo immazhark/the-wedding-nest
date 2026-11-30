@@ -74,14 +74,20 @@ describe("submitEnquiry", () => {
   it("keeps the timeout active while reading a stalled response body", async () => {
     vi.useFakeTimers();
     try {
-      const stalledBody = vi.fn(async (_url: string, init: RequestInit) => ({
-        json: () =>
-          new Promise((_resolve, reject) => {
-            init.signal!.addEventListener("abort", () =>
-              reject(new DOMException("Timed out", "AbortError")),
-            );
-          }),
-      }));
+      const stalledBody = vi.fn(
+        async (_url: string, init: RequestInit) =>
+          new Response(
+            new ReadableStream<Uint8Array>({
+              start(controller) {
+                init.signal!.addEventListener(
+                  "abort",
+                  () => controller.error(new DOMException("Timed out", "AbortError")),
+                  { once: true },
+                );
+              },
+            }),
+          ),
+      );
       const pending = submitEnquiry(state(), "t", KEY, stalledBody as never);
       await vi.advanceTimersByTimeAsync(SUBMIT_TIMEOUT_MS);
       expect(await pending).toEqual({ kind: "retryable" });
@@ -115,24 +121,31 @@ describe("submitEnquiry", () => {
     }
   });
 
-  it("returns after the deadline even when response-body decoding ignores abort", async () => {
+  it("returns after the deadline even when response-body cancellation never settles", async () => {
     vi.useFakeTimers();
     try {
       let signal: AbortSignal | undefined;
-      let finishBody: ((body: unknown) => void) | undefined;
+      let finishBody: (() => void) | undefined;
+      const cancel = vi.fn(() => new Promise<void>(() => {}));
       const stuckBody = vi.fn(async (_url: string, init: RequestInit) => {
         signal = init.signal as AbortSignal;
-        return {
-          status: 201,
-          ok: true,
-          json: () => new Promise((resolve) => (finishBody = resolve)),
-        };
+        return new Response(
+          new ReadableStream<Uint8Array>(
+            {
+              pull: () => new Promise<void>((resolve) => (finishBody = resolve)),
+              cancel,
+            },
+            { highWaterMark: 0 },
+          ),
+          { status: 201 },
+        );
       });
       const pending = submitEnquiry(state(), "t", KEY, stuckBody as never);
       await vi.advanceTimersByTimeAsync(SUBMIT_TIMEOUT_MS);
       expect(await pending).toEqual({ kind: "retryable" });
       expect(signal?.aborted).toBe(true);
-      finishBody!({ id: "too-late" });
+      expect(cancel).toHaveBeenCalledTimes(1);
+      finishBody!();
       await vi.advanceTimersByTimeAsync(0);
       expect(vi.getTimerCount()).toBe(0);
     } finally {
@@ -179,6 +192,56 @@ describe("submitEnquiry", () => {
     expect(fetcher.mock.calls[0]![1].headers).toEqual(fetcher.mock.calls[1]![1].headers);
     expect(fetcher.mock.calls[0]![1].body).toBe(fetcher.mock.calls[1]![1].body);
     expect(fetcher.mock.calls[0]![1].redirect).toBe("error");
+  });
+
+  it("accepts the exact response byte limit but rejects a larger acknowledgement", async () => {
+    const json = JSON.stringify({ id: STORED_ID });
+    const exact = json.padEnd(16 * 1024, " ");
+    const fetcher = vi
+      .fn()
+      .mockResolvedValueOnce(new Response(exact, { status: 201 }))
+      .mockResolvedValueOnce(new Response(exact + " ", { status: 201 }));
+    expect(await submitEnquiry(state(), "t", KEY, fetcher)).toEqual({
+      kind: "accepted",
+      id: STORED_ID,
+    });
+    expect(await submitEnquiry(state(), "t", KEY, fetcher)).toEqual({ kind: "retryable" });
+  });
+
+  it("cancels a fragmented oversized acknowledgement before consuming the rest", async () => {
+    const encode = new TextEncoder();
+    const chunks = [
+      encode.encode(JSON.stringify({ id: STORED_ID })),
+      encode.encode(" ".repeat(16 * 1024)),
+      encode.encode(" "),
+    ];
+    let offset = 0;
+    const cancel = vi.fn(() => new Promise<void>(() => {}));
+    const response = new Response(
+      new ReadableStream<Uint8Array>(
+        {
+          pull(controller) {
+            if (offset < chunks.length) controller.enqueue(chunks[offset++]!);
+            else controller.close();
+          },
+          cancel,
+        },
+        { highWaterMark: 0 },
+      ),
+      { status: 201 },
+    );
+    expect(
+      await submitEnquiry(
+        state(),
+        "t",
+        KEY,
+        vi.fn(async () => response),
+      ),
+    ).toEqual({
+      kind: "retryable",
+    });
+    expect(cancel).toHaveBeenCalledTimes(1);
+    expect(offset).toBe(2);
   });
 
   it("treats 201 and 200 (safe retry) as accepted, with the id", async () => {

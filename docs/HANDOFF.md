@@ -1,5 +1,12 @@
 # Current handoff — 30 November 2026
 
+## Phase 3 integration checkpoint — 30 November 2026 (later)
+
+- Main at `41abb98abccf99d41605af8ca52a249ec158d014`: #254 browser enquiry redirect boundary (`31c44d10`) and #253 pending service-film control label integrated by squash merge after their exact-head CI verify, cross-browser-layout, editorial-fixtures, successful Cloudflare preview reports and clean review/mergeability checks. Combined-main acceptance is not inferred. #253 was briefly non-mergeable and subsequently returned mergeable before integration.
+- #255 retention count integrity initial verify stopped at formatting, with dependency audit green and subsequent type/build/unit/runtime steps skipped. Applied the exact hosted formatter correction (blob `2d248bd`, head `70647652`); run 46358454580 requires fresh results. #64 remains a held draft. No remote retention or rate limit activation.
+- New independent candidate: bounded browser acknowledgement; see [QA evidence](qa/BOUNDED-BROWSER-ACKNOWLEDGEMENT.md). Source-only local results, full hosted acceptance outstanding. No publication, production, live notification, retention activation or major creative gate changed.
+- Preserve the binding constitution, existing design budgets and operator/business approval gates. The older checkpoint below is retained as history.
+
 ## Phase 3 reconciliation checkpoint — 30 November 2026
 
 Resume from GitHub main, not the older historical checkpoints below. The [War-Footing Engineering Constitution](directives/WAR-FOOTING-ENGINEERING-CONSTITUTION.md), master directive, site rulebook, EXECUTION and DESIGN remain binding and unchanged. This is an evidence checkpoint, not a new authorization.
