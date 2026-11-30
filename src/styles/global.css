@@ -702,6 +702,26 @@ footer.on-dark {
  * Service pages, art-directed: split hero, paired menu photographs, kitchen film, dessert arch.
  * ========================================================================== */
 
+/* Shared pause control: homepage kitchen and service films. */
+.loop-toggle {
+  position: absolute;
+  right: 0.75rem;
+  bottom: 0.75rem;
+  min-height: 2.75rem;
+  padding: 0.4rem 1rem;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--color-ivory) 45%, transparent);
+  background: rgb(11 17 14 / 0.72);
+  color: var(--color-ivory);
+  font-size: 0.8125rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.loop-toggle:hover,
+.loop-toggle:focus-visible {
+  border-color: var(--color-saffron);
+}
+
 /* Testimonials: restrained editorial pull quote (only rendered when approved records exist). */
 .testimonial-quote p {
   font-family: var(--font-display);
