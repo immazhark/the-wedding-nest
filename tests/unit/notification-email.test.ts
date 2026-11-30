@@ -88,6 +88,45 @@ describe("dormant operator email adapter", () => {
       ).toEqual({ status: "blocked", reason: "provider" });
     },
   );
+  it("does not acknowledge redirected success and preserves the retry key", async () => {
+    const cancel = vi.fn();
+    const response = new Response(
+      new ReadableStream<Uint8Array>(
+        {
+          pull(controller) {
+            controller.enqueue(
+              new TextEncoder().encode(
+                JSON.stringify({ id: "aaaaaaaa-1234-1234-1234-123456789abc" }),
+              ),
+            );
+            controller.close();
+          },
+          cancel,
+        },
+        { highWaterMark: 0 },
+      ),
+    );
+    vi.spyOn(response, "redirected", "get").mockReturnValue(true);
+    const reader = vi.spyOn(response.body!, "getReader");
+    const fetcher = vi
+      .fn()
+      .mockResolvedValueOnce(response)
+      .mockImplementation(async () => accepted());
+    expect(await sendOperatorEmail(config, event, now, fetcher)).toEqual({
+      status: "retry",
+      reason: "response",
+    });
+    expect(reader).not.toHaveBeenCalled();
+    expect(cancel).toHaveBeenCalledTimes(1);
+    expect((await sendOperatorEmail(config, event, now, fetcher)).status).toBe("accepted");
+    expect(fetcher).toHaveBeenCalledTimes(2);
+    const first = fetcher.mock.calls[0]![1];
+    const second = fetcher.mock.calls[1]![1];
+    expect(first.headers["Idempotency-Key"]).toBe(second.headers["Idempotency-Key"]);
+    expect(first.body).toBe(second.body);
+    expect(first.redirect).toBe("error");
+  });
+
   it("returns retry on network failure without exposing exception content", async () => {
     expect(
       await sendOperatorEmail(config, event, now, vi.fn().mockRejectedValue(new Error("secret"))),
