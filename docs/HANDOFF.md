@@ -1,5 +1,11 @@
 # Current handoff — 30 November 2026
 
+## Phase 3 integrated route budgets — 30 November 2026
+
+- #272 merged `95c659ebbc4438627e8a4c6263f08d540f02a21f`; exact-head CI 46384773776 and preview successful; artifact 15361170025: 6 viewport font inventories, 178,916 encoded bytes each. Home/planner use normal Fraunces 330 and italic 300 in first viewport; catering uses normal 330 there but downloads italic elsewhere. All 20 responsive and 10 editorial PNGs byte-identical. Computed styles are conservative, not per-glyph fallback proof. Do not change typefaces or glyph coverage.
+- #274 merged `185bec3a9c4b4324165cdc46c92a0c2e80b9b4ed` after exact-head CI 46385350965, preview and verified catering 59,698 raw CSS bytes in both profiles. All 20 responsive PNGs identical. Combined main CI 46427151020 passed all 3.
+- #273 merged `076262d6f9ecbcce6eadcbac7f1428dec2fb0167` after exact-head CI 46427252263, Cloudflare build b914ff75-fec8-41d5-85bb-fcc464c2dae0 success (exact revision 272b9ea), clean review and compatible base changes. Artifact 15384280715: home 63,425 / planner 58,797 / catering 59,470 raw CSS bytes both profiles. 19/20 responsive PNGs identical including all 12 full pages; remaining mobile venue crop visually retains photo/composition; desktop blank crop no longer reproduced after test capture refinement. 10/10 editorial PNGs identical (15383090672 vs 15358438550). Read-back confirms both #274 budget and #273 capture refinement present in main. Combined-main verification pending. New candidate extends measured budget gate to planner; homepage remains diagnostic. Next: measured homepage CSS and first-viewport typography feasibility; no unverified font replacement. #64 held; production/publication/privacy/notification/retention/spending gates unchanged.
+
 ## Phase 3 entrance CSS and typography checkpoint — 30 November 2026
 
 - #270 merged `eb3b7011691569b58ab04decfbf3592ede69a0d8` after exact-head run 46381495894, successful preview, clean reviews and actual paired editorial screenshot inspection. #271 merged `d0f3cc9e65078d50791c21d64c3379c640ee8c87` after all exact-head jobs 46382422659, successful preview, clean review/mergeability, and nonoverlapping base changes. Combined-main verification of the latter remains pending. #269 combined-main run 46381381690 passed all three jobs.
