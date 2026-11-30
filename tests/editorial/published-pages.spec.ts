@@ -56,6 +56,30 @@ test("service gallery opens a keyboard-operable lightbox with described photogra
   await expect(tiles.first()).toBeFocused();
 });
 
+test("gallery returns focus to the invoking tile after activation without prior focus", async ({
+  page,
+}) => {
+  await page.goto(SERVICE);
+  const tiles = page.locator("[data-gallery-open]");
+  const opener = tiles.nth(1);
+  const dialog = page.locator("dialog[data-lightbox]");
+  await tiles.first().focus();
+  await expect(tiles.first()).toBeFocused();
+  await opener.evaluate((element: HTMLAnchorElement) => element.click());
+  await expect(dialog).toBeVisible();
+  await page.keyboard.press("ArrowLeft");
+  await expect(dialog.locator("[data-lightbox-caption]")).toContainText("1 of ");
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  await expect(opener).toBeFocused();
+
+  await tiles.first().focus();
+  await opener.evaluate((element: HTMLAnchorElement) => element.click());
+  await dialog.locator("[data-lightbox-close]").click();
+  await expect(dialog).toBeHidden();
+  await expect(opener).toBeFocused();
+});
+
 test.describe("service gallery without JavaScript", () => {
   test.use({ javaScriptEnabled: false });
 
