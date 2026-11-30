@@ -133,6 +133,38 @@ describe("Access signing key retrieval", () => {
     }
   });
 
+  it("cancels a stalled body at the total deadline even after a slow fetch", async () => {
+    vi.useFakeTimers();
+    try {
+      let complete!: (response: Response) => void;
+      const cancel = vi.fn(() => new Promise<void>(() => {}));
+      const fetcher = vi
+        .fn()
+        .mockImplementationOnce(() => new Promise<Response>((resolve) => (complete = resolve)))
+        .mockImplementation(async () => success());
+      const read = createAccessKeyReader(fetcher);
+      const rejected = expect(read(TEAM)).rejects.toThrow("Access key deadline");
+      await vi.advanceTimersByTimeAsync(7_000);
+      complete(
+        new Response(
+          new ReadableStream<Uint8Array>({
+            pull: () => new Promise<void>(() => {}),
+            cancel,
+          }),
+        ),
+      );
+      await vi.advanceTimersByTimeAsync(0);
+      await vi.advanceTimersByTimeAsync(3_000);
+      await rejected;
+      expect(cancel).toHaveBeenCalledTimes(1);
+      expect(vi.getTimerCount()).toBe(0);
+      expect(await read(TEAM)).toEqual([KEY]);
+      expect(fetcher).toHaveBeenCalledTimes(2);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("bounds a stalled response body within the same deadline", async () => {
     vi.useFakeTimers();
     try {

@@ -49,7 +49,7 @@ export function createAccessKeyReader(fetcher: typeof fetch = fetch) {
         void response.body?.cancel().catch(() => {});
         throw new Error("Access keys unavailable");
       }
-      const text = await readBody(response, MAX_KEY_BYTES);
+      const text = await readBody(response, MAX_KEY_BYTES, controller.signal);
       if (text === null) throw new Error("Access keys too large");
       const data: unknown = JSON.parse(text);
       const keys = data && typeof data === "object" && "keys" in data ? data.keys : null;
