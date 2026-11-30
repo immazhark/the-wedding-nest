@@ -151,3 +151,67 @@ test("native service-door interruptions restore the photograph and permit retry"
     ignoredInterruptedRequest: true,
   });
 });
+
+test("decorative service films honor live constrained network hints", async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, "Service-door films are restricted to fine-pointer hover devices");
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.addInitScript(() => {
+    const connection = Object.assign(new EventTarget(), { effectiveType: "2g", saveData: false });
+    Object.defineProperty(navigator, "connection", { configurable: true, value: connection });
+    Object.defineProperty(navigator, "onLine", { configurable: true, value: true });
+    const source = Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype, "src")!;
+    Object.defineProperty(HTMLMediaElement.prototype, "src", {
+      ...source,
+      set(this: HTMLMediaElement, value: string) {
+        if (this.hasAttribute("data-door-film")) this.dataset["testSource"] = "assigned";
+        else source.set!.call(this, value);
+      },
+    });
+    const play = HTMLMediaElement.prototype.play;
+    const pause = HTMLMediaElement.prototype.pause;
+    HTMLMediaElement.prototype.play = function () {
+      if (!this.hasAttribute("data-door-film")) return play.call(this);
+      this.dataset["testPlays"] = String(Number(this.dataset["testPlays"] ?? 0) + 1);
+      return Promise.resolve();
+    };
+    HTMLMediaElement.prototype.pause = function () {
+      if (!this.hasAttribute("data-door-film")) pause.call(this);
+    };
+  });
+  await page.goto("/");
+  const door = page.locator(".door:has([data-door-film])").first();
+  await revealDoor(door);
+  const film = door.locator("[data-door-film]");
+  const changeNetwork = (effectiveType: string) =>
+    page.evaluate((type) => {
+      const connection = (
+        navigator as Navigator & { connection: EventTarget & { effectiveType: string } }
+      ).connection;
+      connection.effectiveType = type;
+      connection.dispatchEvent(new Event("change"));
+    }, effectiveType);
+  await door.dispatchEvent("pointerenter");
+  await expect(film).not.toHaveAttribute("data-test-source", "assigned");
+  await expect(door).not.toHaveAttribute("data-film-on", "");
+  await changeNetwork("4g");
+  await expect(film).toHaveAttribute("data-test-plays", "1");
+  await expect(door).toHaveAttribute("data-film-on", "");
+  await changeNetwork("slow-2g");
+  await expect(door).not.toHaveAttribute("data-film-on", "");
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, "onLine", { configurable: true, value: false });
+    window.dispatchEvent(new Event("offline"));
+  });
+  await changeNetwork("4g");
+  await expect(film).toHaveAttribute("data-test-plays", "1");
+  await expect(door).not.toHaveAttribute("data-film-on", "");
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, "onLine", { configurable: true, value: true });
+    window.dispatchEvent(new Event("online"));
+  });
+  await expect(film).toHaveAttribute("data-test-plays", "2");
+  await expect(door).toHaveAttribute("data-film-on", "");
+});

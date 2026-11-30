@@ -1,5 +1,11 @@
 # Current handoff — 30 November 2026
 
+## Phase 3 integration checkpoint — 30 November 2026 (latest)
+
+- #256 bounded browser acknowledgement merged as `c905c05713ab4b8e30d773320a1d6947fdbbb437` after exact-head verify, cross-browser-layout, editorial-fixtures and successful Cloudflare preview, with clean review/mergeability. Combined-main acceptance not inferred.
+- #257 formatter corrected at `5c41bab`, refreshed CI 46360071575; #258 invoker focus at `fa784d1`, CI 46360365731. Recheck both before integration. #64 remains held.
+- New independent phase: [decorative service film constrained networks](qa/DOOR-FILM-CONSTRAINED-NETWORKS.md). Exact-source isolated VM 3/12 baseline, 12/12 revised; actual reduced Chromium fixture verified state/assignment transitions. Full hosted checks and actual page acceptance pending. Preserve all design budgets and independent production/privacy/publication gates.
+
 ## Phase 3 integration checkpoint — 30 November 2026 (later)
 
 - Main at `41abb98abccf99d41605af8ca52a249ec158d014`: #254 browser enquiry redirect boundary (`31c44d10`) and #253 pending service-film control label integrated by squash merge after their exact-head CI verify, cross-browser-layout, editorial-fixtures, successful Cloudflare preview reports and clean review/mergeability checks. Combined-main acceptance is not inferred. #253 was briefly non-mergeable and subsequently returned mergeable before integration.

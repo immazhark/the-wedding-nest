@@ -2,8 +2,8 @@
 const MIN_VISIBLE_RATIO = 0.01;
 const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
 const canHover = window.matchMedia("(hover: hover) and (pointer: fine)");
-const connection = (navigator as Navigator & { connection?: EventTarget & { saveData?: boolean } })
-  .connection;
+type ConnectionHints = EventTarget & { saveData?: boolean; effectiveType?: string };
+const connection = (navigator as Navigator & { connection?: ConnectionHints }).connection;
 
 document.querySelectorAll<HTMLElement>(".door:has([data-door-film])").forEach((door) => {
   const film = door.querySelector<HTMLVideoElement>("[data-door-film]");
@@ -20,6 +20,9 @@ document.querySelectorAll<HTMLElement>(".door:has([data-door-film])").forEach((d
     canHover.matches &&
     !calm.matches &&
     !connection?.saveData &&
+    connection?.effectiveType !== "slow-2g" &&
+    connection?.effectiveType !== "2g" &&
+    navigator.onLine &&
     document.visibilityState === "visible";
   const stop = () => {
     generation++;
@@ -99,6 +102,8 @@ document.querySelectorAll<HTMLElement>(".door:has([data-door-film])").forEach((d
   calm.addEventListener("change", sync);
   canHover.addEventListener("change", sync);
   connection?.addEventListener?.("change", sync);
+  window.addEventListener("online", sync);
+  window.addEventListener("offline", sync);
   document.addEventListener("visibilitychange", sync);
 });
 
