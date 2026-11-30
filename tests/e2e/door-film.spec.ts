@@ -152,7 +152,10 @@ test("native service-door interruptions restore the photograph and permit retry"
   });
 });
 
-test("decorative service films honor live constrained network hints", async ({ page, isMobile }) => {
+test("decorative service films honor live constrained network hints", async ({
+  page,
+  isMobile,
+}) => {
   test.skip(isMobile, "Service-door films are restricted to fine-pointer hover devices");
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.addInitScript(() => {
