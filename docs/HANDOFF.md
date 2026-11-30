@@ -1,5 +1,10 @@
 # Current handoff — 30 November 2026
 
+## Phase 3 accepted inner-page CSS and makeup image — 30 November 2026
+
+- #277 merged `ab2926639eeb5b55c552448cbd20ca42de95223f` after exact-head 46464261604, Cloudflare build 49bb23ba-3c4b-49e4-a3de-2012b0b451b3, visual and payload verification. Actual makeup AVIF 39,351 -> 23,796 desktop / 68,401 -> 41,459 mobile bytes; 4 home full-page differences confined to intended card, 8 planner/catering captures and 10 editorial PNGs identical. Combined-main 46466086159 all three passed.
+- #276 merged `ff8ecd023186c4cb3e2d2b94cd1202a8fb060cd2` after exact-head 46466000629 and preview build 44fc29c0-38a9-4a93-844c-3c9b6635948a. Final head fac04b9 resolves kitchen pause and two-layer jaali cascade, with exact computed size assertion. Artifact 15402290439 vs 15383298847: all 22 PNG attachment entries byte-identical; 10/10 editorial PNGs identical (15400543602 vs 15358438550). Actual CSS both profiles: home 60,300 / planner 58,128 / catering 58,801 bytes. Combined-main verification pending. Home 300 bytes above budget; font target unresolved. Candidate excludes only backend Worker, HTTP helper and isolated editorial fixture guard from Tailwind source scanning, leaving all UI/script/data sources eligible. No candidate saving or visual acceptance claimed until measured. #64 and owner gates unchanged.
+
 ## Phase 3 CSS regression correction and photo candidate — 30 November 2026
 
 - #275 merged `bf1519b1c131a9ab3606c89ab90b7b3068ef5a7b` after exact-head run 46430275569 and preview success; combined-main CI 46460023483 passed all three jobs. Planner and catering raw CSS <=60 KB enforced. Baseline #273 home 63,425 / planner 58,797 / catering 59,470 bytes.
