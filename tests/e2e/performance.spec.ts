@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { gzipSync } from "node:zlib";
 import { summarizeStartupResources } from "../../src/lib/site/resource-budget";
 
 for (const path of ["/", "/plan-your-event/", "/services/hyderabadi-wedding-catering/"]) {
@@ -92,6 +93,71 @@ for (const path of ["/", "/plan-your-event/", "/services/hyderabadi-wedding-cate
       const encodedBytes = matching[0]!.encodedBodySize;
       expect(encodedBytes, "Missing image payload is not budget compliance").toBeGreaterThan(0);
       expect(encodedBytes, `${path} selected hero image payload`).toBeLessThanOrEqual(90_000);
+    }
+    expect(snapshot.inlineStyleBytes, "D2 inline style-tag payload").toBeLessThanOrEqual(14_000);
+
+    // Measure the exact built startup resources, not a presumed HTTP compression.
+    // Restrict this independent measurement to the local built preview.
+    if (!process.env["E2E_TARGET"] && !process.env["PLAYWRIGHT_BASE_URL"]) {
+      const assets = snapshot.entries.filter((entry) =>
+        /\.(?:m?js|cjs|css)$/i.test(entry.pathname),
+      );
+      const measured = [];
+      for (const entry of assets) {
+        expect(entry.decodedBodySize, `Missing decoded bytes: ${entry.pathname}`).toBeGreaterThan(0);
+        const url = new URL(entry.pathname, expectedOrigin);
+        expect(url.origin).toBe(expectedOrigin);
+        const response = await page.request.get(url.href, { maxRedirects: 0 });
+        try {
+          expect(response.ok(), entry.pathname).toBe(true);
+          const bytes = await response.body();
+          expect(bytes.length, entry.pathname).toBe(entry.decodedBodySize);
+          measured.push({
+            pathname: entry.pathname,
+            rawBytes: bytes.length,
+            gzipBytes: gzipSync(bytes, { level: 6 }).length,
+          });
+        } finally {
+          await response.dispose();
+        }
+      }
+      const inline = await page.evaluate(() => ({
+        javascript: Array.from(document.querySelectorAll<HTMLScriptElement>("script:not([src])"))
+          .filter((script) => !["application/ld+json", "application/json"].includes(script.type))
+          .map((script) => script.textContent ?? "")
+          .filter(Boolean),
+        css: Array.from(document.querySelectorAll("style"), (style) => style.textContent ?? ""),
+      }));
+      const gzipBytes = (sources: string[]) =>
+        sources.reduce((total, source) => total + gzipSync(source, { level: 6 }).length, 0);
+      const js = measured.filter((entry) => !entry.pathname.endsWith(".css"));
+      const css = measured.filter((entry) => entry.pathname.endsWith(".css"));
+      expect(js.length, "Startup JS resources must be measured").toBeGreaterThan(0);
+      expect(css.length, "Startup CSS resources must be measured").toBeGreaterThan(0);
+      const jsGzipBytes =
+        js.reduce((total, entry) => total + entry.gzipBytes, 0) + gzipBytes(inline.javascript);
+      const cssRawBytes =
+        css.reduce((total, entry) => total + entry.rawBytes, 0) + snapshot.inlineStyleBytes;
+      const cssGzipBytes =
+        css.reduce((total, entry) => total + entry.gzipBytes, 0) + gzipBytes(inline.css);
+      await test.info().attach("startup-code-budget", {
+        body: JSON.stringify(
+          {
+            path,
+            measurement: "local built-preview bodies; gzip level 6 per resource and inline block",
+            measured,
+            jsGzipBytes,
+            cssRawBytes,
+            cssGzipBytes,
+            inlineStyleBytes: snapshot.inlineStyleBytes,
+            cssRawTargetExceeded: cssRawBytes > 60_000,
+          },
+          null,
+          2,
+        ),
+        contentType: "application/json",
+      });
+      expect(jsGzipBytes, "D2 startup JavaScript gzip payload").toBeLessThanOrEqual(90_000);
     }
     // Generous synthetic ceiling, not a claim about production LCP/INP/CLS at p75.
     expect(resources.javascriptBytes).toBeLessThan(180 * 1024);
