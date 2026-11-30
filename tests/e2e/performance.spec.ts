@@ -104,7 +104,9 @@ for (const path of ["/", "/plan-your-event/", "/services/hyderabadi-wedding-cate
       );
       const measured = [];
       for (const entry of assets) {
-        expect(entry.decodedBodySize, `Missing decoded bytes: ${entry.pathname}`).toBeGreaterThan(0);
+        expect(entry.decodedBodySize, `Missing decoded bytes: ${entry.pathname}`).toBeGreaterThan(
+          0,
+        );
         const url = new URL(entry.pathname, expectedOrigin);
         expect(url.origin).toBe(expectedOrigin);
         const response = await page.request.get(url.href, { maxRedirects: 0 });
