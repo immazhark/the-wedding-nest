@@ -146,11 +146,39 @@ describe("submitEnquiry", () => {
     const [url, init] = fetch.mock.calls[0] as unknown as [string, RequestInit];
     expect(url).toBe("/api/enquiry");
     expect(init.method).toBe("POST");
+    expect(init.redirect).toBe("error");
+    expect(init.credentials).toBe("same-origin");
     expect((init.headers as Record<string, string>)["idempotency-key"]).toBe(KEY);
     expect((init.headers as Record<string, string>)["content-type"]).toBe("application/json");
     const body = JSON.parse(String(init.body));
     expect(body.turnstileToken).toBe("tok");
     expect(body.enquiry.name).toBe("Sample");
+  });
+
+  it("rejects redirected acknowledgements without reading the body and retains the retry key", async () => {
+    const cancel = vi.fn();
+    const pull = vi.fn((controller: ReadableStreamDefaultController<Uint8Array>) => {
+      controller.enqueue(new TextEncoder().encode(JSON.stringify({ id: STORED_ID })));
+      controller.close();
+    });
+    const response = new Response(new ReadableStream({ pull, cancel }, { highWaterMark: 0 }), {
+      status: 201,
+    });
+    vi.spyOn(response, "redirected", "get").mockReturnValue(true);
+    const fetcher = vi
+      .fn()
+      .mockResolvedValueOnce(response)
+      .mockImplementation(async () => Response.json({ id: STORED_ID }, { status: 201 }));
+    expect(await submitEnquiry(state(), "t", KEY, fetcher)).toEqual({ kind: "retryable" });
+    expect(pull).not.toHaveBeenCalled();
+    expect(cancel).toHaveBeenCalledTimes(1);
+    expect(await submitEnquiry(state(), "t", KEY, fetcher)).toEqual({
+      kind: "accepted",
+      id: STORED_ID,
+    });
+    expect(fetcher.mock.calls[0]![1].headers).toEqual(fetcher.mock.calls[1]![1].headers);
+    expect(fetcher.mock.calls[0]![1].body).toBe(fetcher.mock.calls[1]![1].body);
+    expect(fetcher.mock.calls[0]![1].redirect).toBe("error");
   });
 
   it("treats 201 and 200 (safe retry) as accepted, with the id", async () => {
