@@ -20,22 +20,21 @@ describe("retention preview count integrity", () => {
     [0, 0, 0],
     [2, 2, 2],
     [5, 2, 3],
-  ])("accepts valid totals including overlapping warning counts (%s, %s, %s)", async (
-    candidateCount,
-    nonNewCount,
-    pendingOutboxCount,
-  ) => {
-    const db = fixture({
-      candidate_count: candidateCount,
-      non_new_count: nonNewCount,
-      pending_outbox_count: pendingOutboxCount,
-    });
-    expect(await previewRetentionImpact(db, CUTOFF)).toEqual({
-      candidateCount,
-      nonNewCount,
-      pendingOutboxCount,
-    });
-  });
+  ])(
+    "accepts valid totals including overlapping warning counts (%s, %s, %s)",
+    async (candidateCount, nonNewCount, pendingOutboxCount) => {
+      const db = fixture({
+        candidate_count: candidateCount,
+        non_new_count: nonNewCount,
+        pending_outbox_count: pendingOutboxCount,
+      });
+      expect(await previewRetentionImpact(db, CUTOFF)).toEqual({
+        candidateCount,
+        nonNewCount,
+        pendingOutboxCount,
+      });
+    },
+  );
 
   it.each([
     [1, 2, 0],
@@ -43,16 +42,15 @@ describe("retention preview count integrity", () => {
     [2, -1, 0],
     [2, 1.5, 0],
     [Number.MAX_SAFE_INTEGER + 1, 0, 0],
-  ])("rejects inconsistent or invalid counts (%s, %s, %s)", async (
-    candidate_count,
-    non_new_count,
-    pending_outbox_count,
-  ) => {
-    const db = fixture({ candidate_count, non_new_count, pending_outbox_count });
-    await expect(previewRetentionImpact(db, CUTOFF)).rejects.toThrow(
-      "Invalid retention preview data",
-    );
-  });
+  ])(
+    "rejects inconsistent or invalid counts (%s, %s, %s)",
+    async (candidate_count, non_new_count, pending_outbox_count) => {
+      const db = fixture({ candidate_count, non_new_count, pending_outbox_count });
+      await expect(previewRetentionImpact(db, CUTOFF)).rejects.toThrow(
+        "Invalid retention preview data",
+      );
+    },
+  );
 
   it("rejects a missing aggregate row", async () => {
     await expect(previewRetentionImpact(fixture(null), CUTOFF)).rejects.toThrow(
