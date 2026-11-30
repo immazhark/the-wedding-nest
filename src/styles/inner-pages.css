@@ -9,7 +9,7 @@
     linear-gradient(to bottom, var(--color-kohl), var(--color-garnet-deep));
 }
 .planner-stage {
-  background: var(--color-ivory);
+  background-color: var(--color-ivory);
 }
 
 .svc-panels {
