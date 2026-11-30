@@ -68,7 +68,6 @@
   }
 }
 
-
 /* Menu jump bar: the menus at a glance, each linking to its card (no script). */
 .svc-panel[id^="menu-"] {
   scroll-margin-top: 6rem;
@@ -173,7 +172,6 @@
     max-width: none;
   }
 }
-
 
 /* Desserts: one close photograph in an arch, the approved dessert names set as a quiet list. */
 .svc-dessert {
