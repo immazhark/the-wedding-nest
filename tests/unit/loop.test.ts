@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-async function setup(reducedMotion = false, saveData = false) {
+async function setup(reducedMotion = false, saveData = false, effectiveType = "4g") {
   vi.resetModules();
   const motion = new EventTarget() as EventTarget & { matches: boolean };
   motion.matches = reducedMotion;
@@ -41,15 +41,20 @@ async function setup(reducedMotion = false, saveData = false) {
     }
     observe() {}
   }
-  vi.stubGlobal("window", { matchMedia: () => motion, IntersectionObserver: Observer });
+  const windowState = Object.assign(new EventTarget(), {
+    matchMedia: () => motion,
+    IntersectionObserver: Observer,
+  });
+  vi.stubGlobal("window", windowState);
   vi.stubGlobal("IntersectionObserver", Observer);
   const documentState = Object.assign(new EventTarget(), {
     querySelectorAll: () => [frame],
     visibilityState: "visible",
   });
-  const connection = Object.assign(new EventTarget(), { saveData });
+  const connection = Object.assign(new EventTarget(), { saveData, effectiveType });
+  const navigatorState = { connection, onLine: true };
   vi.stubGlobal("document", documentState);
-  vi.stubGlobal("navigator", { connection });
+  vi.stubGlobal("navigator", navigatorState);
   await import("../../src/scripts/loop");
   return {
     video,
@@ -70,6 +75,14 @@ async function setup(reducedMotion = false, saveData = false) {
       connection.saveData = enabled;
       connection.dispatchEvent(new Event("change"));
     },
+    network: (type: string) => {
+      connection.effectiveType = type;
+      connection.dispatchEvent(new Event("change"));
+    },
+    online: (online: boolean) => {
+      navigatorState.onLine = online;
+      windowState.dispatchEvent(new Event(online ? "online" : "offline"));
+    },
     settle: async () => {
       await Promise.resolve();
       await Promise.resolve();
@@ -80,6 +93,48 @@ async function setup(reducedMotion = false, saveData = false) {
 afterEach(() => vi.unstubAllGlobals());
 
 describe("silent service films", () => {
+  it("keeps the poster on constrained networks and cancels pending playback on downgrade", async () => {
+    const film = await setup(false, false, "2g");
+    film.intersect(0.8);
+    expect(film.video.play).not.toHaveBeenCalled();
+    expect(film.toggle.hidden).toBe(true);
+    film.network("4g");
+    expect(film.video.play).toHaveBeenCalledTimes(1);
+    film.network("slow-2g");
+    film.pending[0]!.resolve();
+    await film.settle();
+    expect(film.video.paused).toBe(true);
+    expect(film.attributes.has("data-playing")).toBe(false);
+    expect(film.toggle.hidden).toBe(true);
+    film.online(false);
+    film.network("4g");
+    expect(film.video.play).toHaveBeenCalledTimes(1);
+    film.online(true);
+    expect(film.video.play).toHaveBeenCalledTimes(2);
+    film.pending[1]!.resolve();
+    await film.settle();
+    expect(film.attributes.has("data-playing")).toBe(true);
+    expect(film.toggle.hidden).toBe(false);
+  });
+
+  it("preserves manual pause across network downgrades and reconnection", async () => {
+    const film = await setup();
+    film.intersect(0.8);
+    film.pending[0]!.resolve();
+    await film.settle();
+    film.toggle.dispatchEvent(new Event("click"));
+    film.online(false);
+    film.network("2g");
+    film.online(true);
+    film.network("4g");
+    expect(film.video.play).toHaveBeenCalledTimes(1);
+    expect(film.video.paused).toBe(true);
+    expect(film.label.textContent).toBe("Play");
+    expect(film.toggle.hidden).toBe(false);
+    film.toggle.dispatchEvent(new Event("click"));
+    expect(film.video.play).toHaveBeenCalledTimes(2);
+  });
+
   it("pauses when the document hides and ignores its late play completion", async () => {
     const film = await setup();
     film.intersect(0.8);

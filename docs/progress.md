@@ -2,6 +2,12 @@
 
 ## Phase 3 checkpoint — 30 November 2026 (latest)
 
+- #263 unified Turnstile and dormant email stream deadlines merged as `d6f6e191a30f11f5330446597fdc5435bbbf36f9` after exact-head verification 46362869741, Cloudflare preview and review/mergeability reconciliation. Combined-main acceptance not inferred.
+- New candidate: [loop-film constrained network policy](qa/LOOP-FILM-CONSTRAINED-NETWORKS.md). Isolated event harness 6/12 original, 12/12 candidate; exact source TypeScript compile and actual reduced Chromium fixture passed. Full hosted acceptance required. #64 remains held; constitution and all publication/privacy/production gates unchanged.
+
+
+## Phase 3 checkpoint — 30 November 2026 (latest)
+
 - #257 enquiry/outbox acknowledgement integrity merged as `5132d71a065a12409566ee12b524bcad785a1b06` after exact-head CI 46360071575, successful Cloudflare preview and clean reviews/mergeability. Combined-main acceptance not inferred.
 - #259 exact formatter correction pushed as `3d12757`; #258 remains pending exact-head verification. #64 stays held.
 - Independent candidate: [opening dust bitmap lifetime](qa/DUST-BITMAP-LIFETIME.md). Actual isolated Chromium mobile/desktop bitmap and lifecycle assertions 8/12 baseline, 12/12 candidate; full application verification pending. No measured memory or speed claim. Existing constitution, design and publication/privacy/production gates intact.
