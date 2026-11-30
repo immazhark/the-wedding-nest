@@ -1,0 +1,133 @@
+/* Service detail pages. */
+.svc-hero {
+  position: relative;
+  overflow: hidden;
+  min-height: min(82svh, 52rem);
+  display: grid;
+  align-items: end;
+  background: linear-gradient(to bottom, var(--color-kohl), var(--color-garnet-deep));
+}
+.svc-hero-photo {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+}
+.svc-hero-scrim {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(
+      to top,
+      rgb(11 17 14 / 0.94) 0%,
+      rgb(11 17 14 / 0.7) 45%,
+      rgb(11 17 14 / 0.25) 85%
+    ),
+    linear-gradient(to right, rgb(11 17 14 / 0.55) 0%, transparent 65%);
+}
+.svc-hero-copy {
+  position: relative;
+  width: 100%;
+  padding-bottom: 6.5rem;
+}
+.svc-details {
+  background: linear-gradient(to bottom, var(--color-garnet-deep), var(--color-kohl));
+}
+
+/* Catering team band: sits between the menus and the closing invitation. */
+.svc-team {
+  background: var(--color-kohl);
+}
+.svc-team-photo > :first-child {
+  border-radius: 1.25rem;
+  outline: 1px solid color-mix(in srgb, var(--color-saffron) 45%, transparent);
+  outline-offset: 0.6rem;
+}
+
+/* Opening: copy on the dark chapter, the photograph crisp beside it (never scrimmed or blurred). */
+.svc-hero-split {
+  display: grid;
+  min-height: 0;
+  align-items: stretch;
+  padding-bottom: 4.5rem; /* the details section rises over this edge in an arch */
+}
+.svc-hero-split .svc-hero-copy {
+  order: 2;
+  padding-block: 2.5rem 1rem;
+}
+.svc-hero-split .svc-hero-figure {
+  order: 1;
+}
+.svc-hero-split .svc-hero-figure {
+  position: relative;
+}
+.svc-hero-split .svc-hero-figure > :first-child {
+  border-radius: 0;
+}
+@media (min-width: 64rem) {
+  /* A soft edge where the photograph meets the dark chapter: no hard seam, and the picture stays crisp. */
+  .svc-hero-split .svc-hero-figure::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 9rem;
+    z-index: 1;
+    pointer-events: none;
+    background: linear-gradient(to right, var(--color-kohl), transparent);
+  }
+}
+.svc-hero-split .svc-hero-copy h1 {
+  font-size: clamp(2.5rem, 1.5rem + 3vw, 4.25rem);
+  max-width: 16ch;
+}
+@media (min-width: 64rem) {
+  .svc-hero-split {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    min-height: clamp(32rem, calc(100svh - 7rem), 46rem);
+    padding-bottom: 0;
+  }
+  .svc-hero-split .svc-hero-copy {
+    order: 1;
+    align-self: center;
+    padding-block: 5rem 8rem;
+    padding-right: 2rem;
+    /* the copy column starts at the page gutter even though the grid spans the viewport */
+    padding-left: max(3rem, calc((100vw - 90rem) / 2 + 3rem));
+    max-width: none;
+    margin: 0;
+  }
+  .svc-hero-split .svc-hero-figure {
+    order: 2;
+    height: 100%;
+  }
+  .svc-hero-split .svc-hero-figure > :first-child {
+    height: 100%;
+  }
+}
+
+.svc-reel {
+  background: linear-gradient(to bottom, var(--color-kohl), var(--color-garnet-deep));
+}
+
+.svc-more {
+  background: var(--color-kohl);
+}
+.svc-panels-more {
+  border-top: 1px solid color-mix(in srgb, var(--color-ivory) 20%, transparent);
+}
+
+.svc-hero-full {
+  min-height: min(88svh, 56rem);
+}
+.svc-hero-full .svc-hero-copy {
+  z-index: 1;
+}
+/* A full-bleed opening keeps the photograph luminous: dark where the words sit, open elsewhere. */
+.svc-hero-full .svc-hero-scrim {
+  background:
+    linear-gradient(to top, rgb(11 17 14 / 0.78) 0%, rgb(11 17 14 / 0.25) 42%, transparent 70%),
+    linear-gradient(to right, rgb(11 17 14 / 0.82) 0%, rgb(11 17 14 / 0.45) 50%, transparent 78%);
+}
+.svc-hero-full .svc-hero-copy p,
+.svc-hero-full .svc-hero-copy a:not(.btn-grand) {
+  text-shadow: 0 1px 14px rgb(0 0 0 / 0.65);
+}
