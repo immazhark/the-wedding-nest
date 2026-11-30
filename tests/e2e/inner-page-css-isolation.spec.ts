@@ -26,6 +26,7 @@ for (const [path, baseline] of [["/", 63_425]] as const) {
         inlineBytes,
         hasInnerPages: /\.svc-panel\b|\.page-hero\b|\.loop-frame\b/.test(css),
         hasSharedArch: /\.arch-over\b/.test(css),
+        hasSharedLoopToggle: /\.loop-toggle\b/.test(css),
       };
     });
     const total =
@@ -38,6 +39,7 @@ for (const [path, baseline] of [["/", 63_425]] as const) {
     expect(snapshot.external.every((entry) => entry.decodedBytes > 0)).toBe(true);
     expect(snapshot.hasInnerPages).toBe(false);
     expect(snapshot.hasSharedArch).toBe(true);
+    expect(snapshot.hasSharedLoopToggle).toBe(true);
     expect(total).toBeLessThanOrEqual(baseline - 2_000);
   });
 }
