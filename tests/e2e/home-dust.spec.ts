@@ -31,12 +31,21 @@ test("decorative opening particles settle and do not restart", async ({ page }) 
     });
   await expect.poll(async () => (await state()).draws).toBeGreaterThan(0);
   await expect.poll(async () => (await state()).visible, { timeout: 6000 }).toBe(false);
+  const canvas = page.locator("[data-dust]");
+  await expect(canvas).toHaveAttribute("width", "0");
+  await expect(canvas).toHaveAttribute("height", "0");
+  await expect(canvas).toHaveCSS("pointer-events", "none");
+  const box = await canvas.boundingBox();
+  expect(box?.width).toBeGreaterThan(0);
+  expect(box?.height).toBeGreaterThan(0);
   const settled = await state();
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.emulateMedia({ reducedMotion: "no-preference" });
   // Sample across multiple animation frames to catch a restarted loop.
   await page.waitForTimeout(250);
   expect(await state()).toEqual(settled);
+  await expect(canvas).toHaveAttribute("width", "0");
+  await expect(canvas).toHaveAttribute("height", "0");
 });
 
 test("Data Saver leaves decorative canvas uninitialized", async ({ page }) => {

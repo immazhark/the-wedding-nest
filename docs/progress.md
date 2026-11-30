@@ -1,5 +1,11 @@
 # Project progress — reconciled 27 November 2026
 
+## Phase 3 checkpoint — 30 November 2026 (latest)
+
+- #257 enquiry/outbox acknowledgement integrity merged as `5132d71a065a12409566ee12b524bcad785a1b06` after exact-head CI 46360071575, successful Cloudflare preview and clean reviews/mergeability. Combined-main acceptance not inferred.
+- #259 exact formatter correction pushed as `3d12757`; #258 remains pending exact-head verification. #64 stays held.
+- Independent candidate: [opening dust bitmap lifetime](qa/DUST-BITMAP-LIFETIME.md). Actual isolated Chromium mobile/desktop bitmap and lifecycle assertions 8/12 baseline, 12/12 candidate; full application verification pending. No measured memory or speed claim. Existing constitution, design and publication/privacy/production gates intact.
+
 ## Phase 3 checkpoint — 30 November 2026
 
 - #255 retention preview count integrity merged as `762c00ced9e39220788f77008701cf6bf0afe081` after all three CI jobs in 46358454580 and successful exact-head Cloudflare preview evidence; no open review threads. Retention remains dormant.
