@@ -1,5 +1,11 @@
 # Current handoff — 30 November 2026
 
+## Phase 3 typography evidence and retired CSS candidate — 1 December 2026 (IST)
+
+- #277 merged ab29266; exact-head CI 46464261604, preview build 49bb23ba-3c4b-49e4-a3de-2012b0b451b3 and actual makeup AVIF 39,351 -> 23,796 desktop / 68,401 -> 41,459 mobile bytes verified. Combined-main 46466086159 passed. #276 merged ff8ecd0 after exact-head 46466000629, Cloudflare build 44fc29c0-38a9-4a93-844c-3c9b6635948a, 22 responsive PNG entries and 10 editorial PNGs byte-identical. Home 60,300 / planner 58,128 / catering 58,801 raw CSS bytes. Combined-main 46474366644 all three passed.
+- #278 closed unmerged: CI 46474661922 green but actual artifact 15404579930 has identical hashed CSS paths and raw/gzip bytes to unchanged #279 and #276. No benefit from backend Tailwind exclusion. No branch deletion. #279 merged 2542cb49127f45177a6422728f2ae945abcaf937 after exact-head 46475071224 and preview 4fc741b8-a953-4cb7-9d56-d76ee7cca444, clean reviews. Artifact 15406305955 six Chromium heading samples confirm custom Fraunces-Regular/Italic home/planner, Regular only catering, no fallback in sampled nonempty nodes. Three fonts 30,092 / 67,304 / 81,520 bytes, all complete before local FCP 124–264ms; not field data. 22 PNG entries identical to #278; editorial 9/10 identical with remaining 7x7 logo edge. Combined-main verification pending.
+- New candidate removes only three obsolete scoped CSS rules for service-row/service-title in index.astro; targeted repository search finds selectors only in their own declarations, no consumers. Retain service-index, actual service doors, motion, all approved content and typography. Measure actual compiled CSS and compare full-page/editorial captures; if no reduction, retire candidate. No claimed home budget compliance yet. #64 and release gates unchanged.
+
 ## Phase 3 CSS regression correction and photo candidate — 30 November 2026
 
 - #275 merged `bf1519b1c131a9ab3606c89ab90b7b3068ef5a7b` after exact-head run 46430275569 and preview success; combined-main CI 46460023483 passed all three jobs. Planner and catering raw CSS <=60 KB enforced. Baseline #273 home 63,425 / planner 58,797 / catering 59,470 bytes.
