@@ -146,7 +146,8 @@ export async function handleEnquiry(
   if (env.ENQUIRY_RATE_LIMITER) {
     try {
       const { success } = await env.ENQUIRY_RATE_LIMITER.limit({ key: ip || "unknown" });
-      if (!success) return fail(429, "rate_limited", { "retry-after": "60" });
+      if (success === false) return fail(429, "rate_limited", { "retry-after": "60" });
+      if (success !== true) return fail(503, "rate_limit_unavailable");
     } catch {
       return fail(503, "rate_limit_unavailable");
     }
