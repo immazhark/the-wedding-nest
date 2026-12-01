@@ -266,7 +266,9 @@ describe("owner-approved unsuccessful-enquiry retention", () => {
   const id = "11111111-2222-4333-8444-111111111111";
   function setup() {
     const { d1, db } = sqliteD1();
+    db.exec(readFileSync("migrations/0002_outbox_leases.sql", "utf8"));
     db.exec(readFileSync("migrations/0003_unsuccessful_retention.sql", "utf8"));
+    db.exec(readFileSync("migrations/0004_email_delivery_state.sql", "utf8"));
     const add = (key: string, status = "new", closed: string | null = null) => {
       db.prepare(
         "INSERT INTO enquiries (id,idempotency_key,created_at,payload_json,consent_at,marketing_consent,status,unsuccessful_at) " +
@@ -400,13 +402,60 @@ describe("owner-approved unsuccessful-enquiry retention", () => {
     });
   });
 
+  it("protects legacy unconfirmed acceptance and inconsistent held, leased or retry records", async () => {
+    const { d1, db, add } = setup();
+    const provider = "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee";
+    const ids = ["legacy", "held", "leased", "retry", "accepted", "no-outbox"];
+    for (const key of ids) add(key, "unsuccessful", cutoff);
+    for (const key of ids.slice(0, -1)) {
+      db.prepare(
+        "INSERT INTO outbox (id,enquiry_id,kind,created_at,delivered_at,accepted_provider_id) " +
+          "VALUES (?1,?1,'enquiry.created',?2,?2,?3)",
+      ).run(key, cutoff, key === "legacy" ? null : provider);
+    }
+    db.prepare("UPDATE outbox SET held_reason = 'provider' WHERE id = 'held'").run();
+    db.prepare("UPDATE outbox SET claim_token = 'token', lease_until = ?1 WHERE id = 'leased'").run(
+      now,
+    );
+    db.prepare("UPDATE outbox SET next_attempt_at = ?1 WHERE id = 'retry'").run(now);
+
+    expect(await previewUnsuccessfulRetention(d1, now)).toEqual({
+      eligibleCount: 2,
+      pendingDeliveryCount: 4,
+    });
+    expect(await deleteExpiredUnsuccessfulEnquiries(d1, now)).toBe(2);
+    expect(db.prepare("SELECT id FROM enquiries ORDER BY id").all()).toEqual([
+      { id: "held" },
+      { id: "leased" },
+      { id: "legacy" },
+      { id: "retry" },
+    ]);
+  });
+
+  it("rechecks acceptance evidence when deleting after a stale preview", async () => {
+    const { d1, db, add } = setup();
+    add(id, "unsuccessful", cutoff);
+    db.prepare(
+      "INSERT INTO outbox (id,enquiry_id,kind,created_at,delivered_at,accepted_provider_id) " +
+        "VALUES ('done',?1,'enquiry.created',?2,?2,?3)",
+    ).run(id, cutoff, "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee");
+    expect((await previewUnsuccessfulRetention(d1, now)).eligibleCount).toBe(1);
+    db.prepare("UPDATE outbox SET accepted_provider_id = NULL").run();
+    expect(await deleteExpiredUnsuccessfulEnquiries(d1, now)).toBe(0);
+    expect(await previewUnsuccessfulRetention(d1, now)).toEqual({
+      eligibleCount: 0,
+      pendingDeliveryCount: 1,
+    });
+  });
+
   it("bounds a deletion batch and cascades delivered events without returning identifiers", async () => {
     const { d1, db, add } = setup();
     add(id, "unsuccessful", cutoff);
     add("second", "unsuccessful", cutoff);
     db.prepare(
-      "INSERT INTO outbox (id,enquiry_id,kind,created_at,delivered_at) VALUES ('done',?1,'enquiry.created',?2,?2)",
-    ).run(id, cutoff);
+      "INSERT INTO outbox (id,enquiry_id,kind,created_at,delivered_at,accepted_provider_id) " +
+        "VALUES ('done',?1,'enquiry.created',?2,?2,?3)",
+    ).run(id, cutoff, "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee");
     expect(await deleteExpiredUnsuccessfulEnquiries(d1, now, 1)).toBe(1);
     expect(db.prepare("SELECT COUNT(*) AS c FROM outbox").get()).toEqual({ c: 0 });
     expect(db.prepare("SELECT COUNT(*) AS c FROM enquiries").get()).toEqual({ c: 1 });
@@ -445,7 +494,9 @@ describe("owner-approved unsuccessful-enquiry retention", () => {
       "INSERT INTO enquiries (id,idempotency_key,created_at,payload_json,consent_at,status) " +
         "VALUES (?1,?1,'2026-01-01T00:00:00.000Z','{}','2026-01-01T00:00:00.000Z','unsuccessful')",
     ).run(id);
+    db.exec(readFileSync("migrations/0002_outbox_leases.sql", "utf8"));
     db.exec(readFileSync("migrations/0003_unsuccessful_retention.sql", "utf8"));
+    db.exec(readFileSync("migrations/0004_email_delivery_state.sql", "utf8"));
     expect(await deleteExpiredUnsuccessfulEnquiries(d1, now)).toBe(0);
     expect(() => db.prepare("UPDATE enquiries SET unsuccessful_at = 'not-a-time'").run()).toThrow();
     expect(() =>
