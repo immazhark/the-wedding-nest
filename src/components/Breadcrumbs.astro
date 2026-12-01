@@ -3,11 +3,12 @@ import type { BreadcrumbItem } from "../lib/site/breadcrumbs";
 
 interface Props {
   items: readonly BreadcrumbItem[];
+  onImage?: boolean;
 }
-const { items } = Astro.props;
+const { items, onImage = false } = Astro.props;
 ---
 
-<nav aria-label="Breadcrumb" class="breadcrumbs">
+<nav aria-label="Breadcrumb" class="breadcrumbs" data-on-image={onImage || undefined}>
   <ol role="list">
     {items.map((item, index) => (
       <li>
@@ -27,6 +28,12 @@ const { items } = Astro.props;
     color: var(--color-sand);
     font-size: 0.875rem;
     line-height: 1.5;
+  }
+  .breadcrumbs[data-on-image] {
+    width: fit-content;
+    max-width: 100%;
+    padding: 0.25rem 0.75rem;
+    background: var(--color-kohl);
   }
   ol {
     display: flex;

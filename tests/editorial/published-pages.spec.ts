@@ -221,6 +221,13 @@ for (const { slug, layout, hero } of SERVICE_LOOKS) {
     const response = await page.goto(`/services/${slug}/`, { waitUntil: "networkidle" });
     expect(response?.status()).toBe(200);
     await expect(page.locator(`.svc-hero-${hero}`)).toBeVisible();
+    if (hero === "full") {
+      // An image can be bright behind text even when axe cannot sample that background.
+      const breadcrumb = page.getByRole("navigation", { name: "Breadcrumb", exact: true });
+      await expect(breadcrumb).toHaveAttribute("data-on-image", "true");
+      await expect(breadcrumb).toHaveCSS("background-color", "rgb(22, 32, 28)");
+      await expect(breadcrumb).toHaveCSS("color", "rgb(205, 191, 166)");
+    }
     await expect(page.locator(`[data-gallery].gallery-${layout}`)).toBeVisible();
     const axe = await new AxeBuilder({ page })
       .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])

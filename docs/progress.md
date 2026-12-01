@@ -2,9 +2,9 @@
 
 ## Current execution state — 1 December 2026 (IST)
 
-Main is `47db9c7` after #295's held-notification keyboard-focus fix. Exact-head CI 46612513690 and Cloudflare preview build passed; hosted report 435 expected / 47 skipped, zero unexpected/flaky. Independent source review completed. Combined-main CI 46654935169 still running when recorded.
+Main is `47db9c7` after #295's held-notification keyboard-focus fix. Exact-head CI 46612513690 and Cloudflare preview build passed; hosted report 435 expected / 47 skipped, zero unexpected/flaky. Independent source review completed. Combined-main CI 46654935169 subsequently passed all three jobs.
 
-Active branch `feat/editorial-breadcrumbs` adds real-page navigation and matching BreadcrumbList data to existing service/story templates. Full local 493-unit suite, Astro check, formatting and both builds passed before the last CSS-only target refinement; hosted browser/visual acceptance pending. Local Chromium binary is absent and its download is blocked (403), so local E2E is not a PASS. See the current [handoff](HANDOFF.md) for exact evidence/limitations and next action.
+Active branch `feat/editorial-breadcrumbs` adds real-page navigation and matching BreadcrumbList data to existing service/story templates. Full local 493-unit suite, Astro check, formatting and both builds passed before the last CSS-only target refinement; hosted browser/visual acceptance pending after an image-background breadcrumb correction identified in the first editorial screenshots. Local Chromium binary is absent and its download is blocked (403), so local E2E is not a PASS. See the current [handoff](HANDOFF.md) for exact evidence/limitations and next action.
 
 Only catering has a published service record; story/testimonial frameworks have no published records. Other service drafts and gallery variants already exist: preserve and refine them rather than rebuild. Notification sending and cleanup remain dormant; #64 stays held. No production/publication/privacy/notification gate changed.
 
