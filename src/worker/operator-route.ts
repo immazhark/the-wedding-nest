@@ -1,6 +1,7 @@
 /** Routes /operator (UI) and /api/operator/* behind operator authentication. */
 import { handleOperatorApi, type OperatorD1 } from "./operator-api";
 import type { FetcherLike } from "./types";
+import { routeHeldResolution, type HeldResolutionEnv } from "./held-resolution-api";
 import {
   readDeliveryOverview,
   readHeldDeliveries,
@@ -8,9 +9,8 @@ import {
   type DeliveryD1,
 } from "./operator-delivery";
 
-export interface OperatorRouteEnv {
+export interface OperatorRouteEnv extends HeldResolutionEnv {
   ASSETS: FetcherLike;
-  DB?: unknown;
 }
 export interface OperatorRouteDeps {
   /** Resolves the verified operator email or null. */
@@ -44,6 +44,8 @@ export async function routeOperator(
   if (!operator) return Response.json({ error: "not_found" }, { status: 404, headers: BASE });
 
   if (isApi(pathname)) {
+    const resolution = await routeHeldResolution(request, env, { operator, ...deps });
+    if (resolution) return resolution;
     if (!env.DB) return Response.json({ error: "not_configured" }, { status: 503, headers: BASE });
     if (pathname === "/api/operator/delivery-overview") {
       if (request.method !== "GET") {
