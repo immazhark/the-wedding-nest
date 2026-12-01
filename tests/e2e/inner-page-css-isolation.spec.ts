@@ -53,3 +53,17 @@ test("inner routes retain their own layout rules", async ({ page }) => {
   await expect(page.locator(".svc-panel").first()).toHaveCSS("display", "grid");
   await expect(page.locator(".loop-frame")).toHaveCSS("position", "relative");
 });
+
+for (const path of ["/plan-your-event/", "/privacy/"]) {
+  test(`${path} excludes service-only panel and film styles`, async ({ page }) => {
+    await page.goto(path);
+    const css = await page.evaluate(() =>
+      Array.from(document.styleSheets)
+        .flatMap((sheet) => Array.from(sheet.cssRules, (rule) => rule.cssText))
+        .join("\n"),
+    );
+    expect(css).not.toMatch(/\.svc-panel\b|\.svc-numeral\b|\.loop-frame\b/);
+    expect(css).toMatch(/\.page-hero\b/);
+    expect(css).toMatch(/\.loop-toggle\b/);
+  });
+}
