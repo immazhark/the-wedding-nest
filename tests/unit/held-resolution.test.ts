@@ -84,17 +84,14 @@ describe("dormant held delivery resolution record", () => {
     const { db, d1 } = setup();
     await recordHeldResolution(d1, review, OPERATOR, NOW);
     expect(
-      await recordHeldResolution(
-        d1,
-        { ...review, disposition: "handled_manually" },
-        OPERATOR,
-        NOW,
-      ),
+      await recordHeldResolution(d1, { ...review, disposition: "handled_manually" }, OPERATOR, NOW),
     ).toEqual({ status: "conflict" });
     expect(db.prepare("SELECT COUNT(*) AS n FROM notification_hold_resolution").get()).toEqual({
       n: 1,
     });
-    expect(() => db.prepare("UPDATE notification_hold_resolution SET operator = 'x'").run()).toThrow();
+    expect(() =>
+      db.prepare("UPDATE notification_hold_resolution SET operator = 'x'").run(),
+    ).toThrow();
   });
 
   it("matches the current hold reason, creation time and reviewed attempts", async () => {
@@ -117,7 +114,9 @@ describe("dormant held delivery resolution record", () => {
     expect(await recordHeldResolution(d1, { ...review, attempts: 1 }, OPERATOR, NOW)).toEqual({
       status: "conflict",
     });
-    db.prepare("UPDATE outbox SET held_reason = 'provider', attempts = 8, accepted_provider_id = 'ref'").run();
+    db.prepare(
+      "UPDATE outbox SET held_reason = 'provider', attempts = 8, accepted_provider_id = 'ref'",
+    ).run();
     expect(await recordHeldResolution(d1, review, OPERATOR, NOW)).toEqual({
       status: "conflict",
     });
