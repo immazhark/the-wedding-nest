@@ -57,6 +57,43 @@ describe("routeOperator", () => {
     const post = new Request(`https://twn.test${path}`, { method: "POST" });
     expect((await routeOperator(post, configured, deps("owner@example.com")))?.status).toBe(405);
   });
+  it("reports enquiry read storage failures without exposing private details", async () => {
+    const logs: unknown[] = [];
+    const db = {
+      prepare: () => {
+        throw new Error("synthetic private storage detail");
+      },
+    };
+    const configured = { ...env, DB: db };
+    const operator = { ...deps("owner@example.com"), log: (entry: unknown) => logs.push(entry) };
+    for (const path of [
+      "/api/operator/enquiries",
+      "/api/operator/enquiries/aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+    ]) {
+      const response = await routeOperator(get(path), configured, operator);
+      expect(response?.status).toBe(503);
+      expect(await response?.json()).toEqual({ error: "storage_unavailable" });
+      expect(response?.headers.get("cache-control")).toBe("no-store");
+      expect(response?.headers.get("x-robots-tag")).toContain("noindex");
+    }
+    expect(logs).toEqual([
+      { event: "operator", action: "enquiry_read", outcome: "unavailable" },
+      { event: "operator", action: "enquiry_read", outcome: "unavailable" },
+    ]);
+    const invalid = await routeOperator(
+      get("/api/operator/enquiries?status=invalid"),
+      configured,
+      operator,
+    );
+    expect(invalid?.status).toBe(400);
+    const unauthenticated = await routeOperator(
+      get("/api/operator/enquiries"),
+      configured,
+      deps(null),
+    );
+    expect(unauthenticated?.status).toBe(404);
+    expect(logs).toHaveLength(2);
+  });
   it("returns 503 for an authenticated API call when no database is bound", async () => {
     const r = await routeOperator(get("/api/operator/enquiries"), env, deps("owner@example.com"));
     expect(r?.status).toBe(503);
