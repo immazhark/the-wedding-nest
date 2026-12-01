@@ -155,9 +155,7 @@ describe("default-off held resolution API", () => {
       8,
     );
     expect(f.run).toHaveBeenCalledTimes(1);
-    expect(f.logs).toEqual([
-      { event: "operator", action: "held_resolution", outcome: "recorded" },
-    ]);
+    expect(f.logs).toEqual([{ event: "operator", action: "held_resolution", outcome: "recorded" }]);
   });
 
   it("distinguishes conflict from uncertain writes and never retries the latter", async () => {
