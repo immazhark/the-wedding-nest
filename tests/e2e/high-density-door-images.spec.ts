@@ -5,7 +5,7 @@ import { expect, test } from "@playwright/test";
 // (which browsers can density-correct for responsive images).
 for (const width of [768, 1440]) {
   test.describe(`service cards at ${width}px and DPR2`, () => {
-    test.use({ viewport: { width, height: 900 }, deviceScaleFactor: 2 });
+    test.use({ viewport: { width, height: 1200 }, deviceScaleFactor: 2 });
     test("selects sufficient image width for the optimized slots", async ({
       page,
       browserName,
@@ -63,6 +63,27 @@ for (const width of [768, 1440]) {
         body: JSON.stringify({ width, ...inventory }, null, 2),
         contentType: "application/json",
       });
+      // Load the non-target photographs too, after recording the measured subset.
+      // Center the full grid with clearance for the sticky header and footer.
+      const capture = await grid.evaluate(async (element) => {
+        const images = Array.from(element.querySelectorAll<HTMLImageElement>("img.door-photo"));
+        for (const image of images) image.loading = "eager";
+        await Promise.all(images.map((image) => image.decode()));
+        element.scrollIntoView({ block: "center", behavior: "instant" });
+        await new Promise<void>((resolve) => {
+          requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
+        });
+        const rect = element.getBoundingClientRect();
+        return {
+          decoded: images.filter((image) => image.naturalWidth > 0).length,
+          top: rect.top,
+          bottom: rect.bottom,
+          viewportHeight: innerHeight,
+        };
+      });
+      expect(capture.decoded).toBe(8);
+      expect(capture.top).toBeGreaterThanOrEqual(100);
+      expect(capture.bottom).toBeLessThanOrEqual(capture.viewportHeight - 100);
       // Capture the complete grid at actual device scale, before enforcing the
       // width floor so a failing profile also has review evidence.
       await testInfo.attach("high-density-service-grid", {
