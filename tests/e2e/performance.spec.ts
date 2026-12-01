@@ -314,7 +314,8 @@ test("venue service photograph reduces the measured encoded payload by at least 
   expect(resource.bytes).toHaveLength(1);
   expect(resource.bytes[0]).toBeGreaterThan(0);
   // Actual baseline: desktop 31,267 bytes; mobile 64,965 bytes.
-  expect(resource.bytes[0]).toBeLessThanOrEqual(isMobile ? 51_972 : 25_013);
+  // #286 measured 17,709 desktop bytes; require another 20% desktop saving.
+  expect(resource.bytes[0]).toBeLessThanOrEqual(isMobile ? 51_972 : 14_167);
   await testInfo.attach("venue-image-payload", {
     body: JSON.stringify(resource, null, 2),
     contentType: "application/json",
@@ -362,7 +363,8 @@ test("makeup service photograph reduces the measured encoded payload by at least
   expect(resource.bytes).toHaveLength(1);
   expect(resource.bytes[0]).toBeGreaterThan(0);
   // Actual baseline: desktop 39,351 bytes; mobile 68,401 bytes.
-  expect(resource.bytes[0]).toBeLessThanOrEqual(isMobile ? 54_720 : 31_480);
+  // #286 measured 23,796 desktop bytes; require another 20% desktop saving.
+  expect(resource.bytes[0]).toBeLessThanOrEqual(isMobile ? 54_720 : 19_036);
   await testInfo.attach("makeup-image-payload", {
     body: JSON.stringify(resource, null, 2),
     contentType: "application/json",
