@@ -968,9 +968,9 @@ test("held resolution UI requires authority and reconciles an uncertain write wi
   await expect(submit).toBeDisabled();
   await choice.selectOption("closed_without_replay");
   await expect(submit).toBeEnabled();
-  await page.screenshot({
-    path: `playwright-report/operator-resolution-${testInfo.project.name}.png`,
-    fullPage: true,
+  await testInfo.attach(`operator-resolution-${testInfo.project.name}`, {
+    body: await page.screenshot({ fullPage: true }),
+    contentType: "image/png",
   });
   page.once("dialog", (dialog) => dialog.dismiss());
   await submit.click();
