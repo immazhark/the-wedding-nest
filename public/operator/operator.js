@@ -268,7 +268,8 @@ async function loadDeliveryOverview() {
   if (deliveryLoading) return;
   deliveryLoading = true;
   const refresh = $("delivery-refresh");
-  refresh.disabled = true;
+  // Keep keyboard focus; deliveryLoading already guards repeated activation.
+  refresh.setAttribute("aria-disabled", "true");
   $("delivery-message").textContent = "Loading delivery overview…";
   for (const key of DELIVERY_KEYS) $(`delivery-${key}`).textContent = "—";
   try {
@@ -286,7 +287,7 @@ async function loadDeliveryOverview() {
     $("delivery-message").textContent = "Delivery overview unavailable. Refresh to try again.";
   } finally {
     deliveryLoading = false;
-    refresh.disabled = false;
+    refresh.removeAttribute("aria-disabled");
   }
 }
 
