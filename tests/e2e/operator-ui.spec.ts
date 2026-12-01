@@ -197,6 +197,96 @@ test("operator status confirmation requires an explicit successful acknowledgeme
   expect(posts).toBe(4);
 });
 
+for (const phase of ["headers", "body"] as const) {
+  test(`operator status deadline recovers from stalled ${phase} without retrying writes`, async ({
+    page,
+  }) => {
+    test.skip(workerd, "static page is gated by the Worker");
+    const entry = {
+      id: ID,
+      name: "Deadline fixture",
+      createdAt: "2026-12-01T09:00:00.000Z",
+      status: "new",
+      occasions: [],
+    };
+    await page.route("**/api/operator/enquiries?**", (route) =>
+      route.fulfill({ json: { enquiries: [entry], nextCursor: null } }),
+    );
+    let detailReads = 0;
+    await page.route(`**/api/operator/enquiries/${ID}`, (route) => {
+      detailReads++;
+      return route.fulfill({
+        json: { history: [], enquiry: { ...entry, payload: { name: entry.name } } },
+      });
+    });
+    await page.clock.install();
+    // An intentionally non-cooperative transport proves that abort alone is not a deadline.
+    await page.addInitScript((stage) => {
+      const original = window.fetch.bind(window);
+      const fixture: { posts: number; signal?: AbortSignal; release?: () => void } = { posts: 0 };
+      Object.assign(window, { operatorDeadlineFixture: fixture });
+      window.fetch = (input, init) => {
+        if (init?.method !== "POST" || !String(input).endsWith("/status"))
+          return original(input, init);
+        fixture.posts++;
+        if (init.signal) fixture.signal = init.signal;
+        const response = Response.json({ ok: true });
+        if (stage === "headers") {
+          return new Promise<Response>((resolve) => {
+            fixture.release = () => resolve(response);
+          });
+        }
+        Object.defineProperty(response, "json", {
+          value: () =>
+            new Promise((resolve) => {
+              fixture.release = () => resolve({ ok: true });
+            }),
+        });
+        return Promise.resolve(response);
+      };
+    }, phase);
+
+    await page.goto("/operator/");
+    await page.getByRole("button", { name: /Deadline fixture/ }).click();
+    const action = page.getByRole("button", { name: "Mark contacted" });
+    await action.click();
+    await expect(action).toBeDisabled();
+    type Fixture = { posts: number; signal?: AbortSignal; release?: () => void };
+    const fixtureState = () =>
+      page.evaluate(() => {
+        const fixture = (window as unknown as { operatorDeadlineFixture: Fixture })
+          .operatorDeadlineFixture;
+        return {
+          posts: fixture.posts,
+          waiting: typeof fixture.release === "function",
+          aborted: fixture.signal?.aborted ?? false,
+        };
+      });
+    await expect.poll(fixtureState).toEqual({ posts: 1, waiting: true, aborted: false });
+    await page.clock.fastForward(15_001);
+    await expect(page.getByRole("status")).toHaveText(
+      "Update could not be confirmed. Showing the latest.",
+    );
+    await expect(action).toBeEnabled();
+    expect(detailReads).toBe(2);
+    expect(await fixtureState()).toEqual({ posts: 1, waiting: true, aborted: true });
+
+    // A late positive response must not overwrite the authoritative reread.
+    await page.evaluate(async () => {
+      const fixture = (window as unknown as { operatorDeadlineFixture: Fixture })
+        .operatorDeadlineFixture;
+      fixture.release?.();
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+    await expect(page.getByRole("status")).toHaveText(
+      "Update could not be confirmed. Showing the latest.",
+    );
+    expect((await fixtureState()).posts).toBe(1);
+    expect(detailReads).toBe(2);
+  });
+}
+
 for (const theme of ["light", "dark"] as const) {
   test(`operator controls meet contrast targets in ${theme} mode`, async ({ page }, testInfo) => {
     test.skip(workerd, "static page is gated by the Worker");
