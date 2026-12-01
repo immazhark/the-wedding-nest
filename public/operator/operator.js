@@ -346,7 +346,10 @@ function attachResolution(li, event) {
   const label = document.createElement("label");
   label.textContent = "Administrative disposition";
   const select = document.createElement("select");
-  for (const [value, text] of [["", "Choose a disposition"], ...Object.entries(RESOLUTION_LABELS)]) {
+  for (const [value, text] of [
+    ["", "Choose a disposition"],
+    ...Object.entries(RESOLUTION_LABELS),
+  ]) {
     const option = document.createElement("option");
     option.value = value;
     option.textContent = text;
@@ -387,7 +390,8 @@ function attachResolution(li, event) {
         message.textContent =
           "No resolution confirmed. Do not repeat the write in this session; review the event and contact the responsible operator.";
       } else {
-        message.textContent = "No recorded resolution. Review the event before choosing a disposition.";
+        message.textContent =
+          "No recorded resolution. Review the event before choosing a disposition.";
         reviewed = true;
         select.value = "";
         fields.hidden = false;
@@ -411,7 +415,8 @@ function attachResolution(li, event) {
       const data = await api(path);
       if (current()) renderResolution(data, attempted());
     } catch {
-      if (current()) message.textContent = "Resolution unavailable. Review again to check its status.";
+      if (current())
+        message.textContent = "Resolution unavailable. Review again to check its status.";
     } finally {
       finish();
     }
