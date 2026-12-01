@@ -1,6 +1,8 @@
 ---
 import type { GetStaticPaths } from "astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
+import Breadcrumbs from "../../components/Breadcrumbs.astro";
+import { editorialBreadcrumbs } from "../../lib/site/breadcrumbs";
 import "../../styles/inner-pages.css";
 import Frame from "../../components/media/Frame.astro";
 import { publishedStories, type ApprovedStory } from "../../lib/stories/publication";
@@ -19,9 +21,10 @@ interface Props {
 const { story } = Astro.props;
 const [hero, ...gallery] = story.photos;
 const plannerHref = storyPlannerHref(story.occasion);
+const breadcrumbs = editorialBreadcrumbs({ title: story.title, path: `/stories/${story.slug}/` });
 ---
 
-<BaseLayout title={story.title} description={story.introduction}>
+<BaseLayout title={story.title} description={story.introduction} jsonLd={[breadcrumbs.jsonLd]}>
   <article>
     <div class="page-hero hero-arches-host on-dark">
       <div class="relative">
@@ -32,6 +35,7 @@ const plannerHref = storyPlannerHref(story.occasion);
           <span></span>
         </div>
         <header class="mx-auto max-w-[90rem] px-4 sm:px-8 lg:px-12 pt-10 pb-12 md:pt-24 md:pb-16">
+          <Breadcrumbs items={breadcrumbs.items} />
           <div class="grid gap-8 md:grid-cols-12 md:items-end">
             <div class="md:col-span-8">
               <p class="eyebrow text-saffron fade-in [--i:1]">An event story · {story.occasion}</p>

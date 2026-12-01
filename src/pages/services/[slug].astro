@@ -1,6 +1,8 @@
 ---
 import type { GetStaticPaths } from "astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
+import Breadcrumbs from "../../components/Breadcrumbs.astro";
+import { editorialBreadcrumbs } from "../../lib/site/breadcrumbs";
 import "../../styles/inner-pages.css";
 import "../../styles/service-panels.css";
 import "../../styles/service-menus.css";
@@ -26,6 +28,7 @@ interface Props {
   page: ApprovedServicePage;
 }
 const { page } = Astro.props;
+const breadcrumbs = editorialBreadcrumbs({ title: page.title, path: `/services/${page.slug}/` });
 const plannerHref = `/plan-your-event/?service=${page.plannerService}`;
 const photos = servicePhotos(page.slug);
 const answers = cateringAnswers(page);
@@ -66,7 +69,7 @@ const cta =
   title={page.title}
   description={page.description}
   invite={false}
-  jsonLd={[serviceJsonLd(page, `/services/${page.slug}/`)]}
+  jsonLd={[serviceJsonLd(page, `/services/${page.slug}/`), breadcrumbs.jsonLd]}
 >
   <article>
     <header class:list={["svc-hero on-dark", split && "svc-hero-split", full && "svc-hero-full"]}>
@@ -77,6 +80,7 @@ const cta =
           full && "md:pt-56",
         ]}
       >
+        <Breadcrumbs items={breadcrumbs.items} onImage={full} />
         <p class="eyebrow text-saffron fade-in [--i:1]">Explore an event service</p>
         <h1 class="mt-6 text-[length:var(--text-display)] max-w-[14ch] text-ivory">
           <span class="line-mask">
