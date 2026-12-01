@@ -326,7 +326,7 @@ const RESOLUTION_LABELS = {
   handled_manually: "Handled manually",
 };
 
-function attachResolution(li, event, request) {
+function attachResolution(li, event) {
   if (event.reason === "unknown" || event.window === "invalid_clock") return;
   const path = `/api/operator/delivery-held/${event.id}/resolution`;
   const review = document.createElement("button");
@@ -361,7 +361,7 @@ function attachResolution(li, event, request) {
   li.append(review, message, fields);
   let busy = false;
   let reviewed = false;
-  const current = () => request === heldRequest && li.isConnected && $("held-events").open;
+  const current = () => li.isConnected && $("held-events").open;
   const attempted = () => resolutionAttempts.has(event.id);
   const updateSubmit = () => {
     submit.disabled =
@@ -520,7 +520,7 @@ async function loadHeld(reset) {
       field(dl, "Hold", HELD_REASONS[event.reason]);
       field(dl, "Age check", HELD_WINDOWS[event.window]);
       li.append(ref, dl);
-      if (data.resolutionEnabled === true) attachResolution(li, event, request);
+      if (data.resolutionEnabled === true) attachResolution(li, event);
       $("held-list").append(li);
       firstAdded ??= li;
     }
