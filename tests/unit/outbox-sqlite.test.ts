@@ -15,6 +15,7 @@ function createDb() {
   db.exec("PRAGMA foreign_keys = ON");
   db.exec(readFileSync("migrations/0001_enquiries.sql", "utf8"));
   db.exec(readFileSync("migrations/0002_outbox_leases.sql", "utf8"));
+  db.exec(readFileSync("migrations/0004_email_delivery_state.sql", "utf8"));
   const prepare = (sql: string): D1PreparedLike => {
     let values: unknown[] = [];
     const stmt = {
@@ -166,5 +167,68 @@ describe("dormant outbox lease and retry primitives", () => {
     expect(row.delivered_at).toBeNull();
     db.prepare("UPDATE outbox SET kind = 'unapproved.kind'").run();
     expect(await claimNextOutbox(d1, "2026-11-16T12:05:00.000Z")).toBeNull();
+  });
+
+  it("never claims an explicit hold even when its attempt count is below the cap", async () => {
+    const { db, d1 } = createDb();
+    seed(db);
+    db.prepare("UPDATE outbox SET held_reason = 'provider', attempts = 1").run();
+
+    expect(await claimNextOutbox(d1, NOW)).toBeNull();
+    expect(db.prepare("SELECT attempts, claim_token, held_reason FROM outbox").get()).toEqual({
+      attempts: 1,
+      claim_token: null,
+      held_reason: "provider",
+    });
+  });
+
+  it("rejects a candidate held between selection and lease acquisition", async () => {
+    const { db, d1 } = createDb();
+    seed(db);
+    const racing: D1Like = {
+      ...d1,
+      prepare(sql) {
+        const statement = d1.prepare(sql);
+        if (!sql.startsWith("SELECT id, enquiry_id, kind, attempts")) return statement;
+        const wrapped: D1PreparedLike = {
+          bind(...values) {
+            statement.bind(...values);
+            return wrapped;
+          },
+          async first<T>() {
+            const candidate = await statement.first<T>();
+            if (candidate) db.prepare("UPDATE outbox SET held_reason = 'provider'").run();
+            return candidate;
+          },
+          run: () => statement.run(),
+        };
+        return wrapped;
+      },
+    };
+
+    expect(await claimNextOutbox(racing, NOW)).toBeNull();
+    expect(db.prepare("SELECT attempts, claim_token, held_reason FROM outbox").get()).toEqual({
+      attempts: 0,
+      claim_token: null,
+      held_reason: "provider",
+    });
+  });
+
+  it("does not acknowledge or release a claim after an explicit hold appears", async () => {
+    const { db, d1 } = createDb();
+    seed(db);
+    const claim = await claimNextOutbox(d1, NOW);
+    expect(claim).not.toBeNull();
+    db.prepare("UPDATE outbox SET held_reason = 'provider'").run();
+
+    expect(await completeOutboxClaim(d1, claim!, NOW)).toBe(false);
+    expect(await releaseFailedOutboxClaim(d1, claim!, NOW)).toBe(false);
+    expect(
+      db.prepare("SELECT delivered_at, next_attempt_at, held_reason FROM outbox").get(),
+    ).toEqual({
+      delivered_at: null,
+      next_attempt_at: null,
+      held_reason: "provider",
+    });
   });
 });
