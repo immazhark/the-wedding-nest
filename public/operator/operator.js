@@ -35,11 +35,29 @@ let detailRequest = 0;
 const say = (t) => {
   $("message").textContent = t;
 };
+const OPERATOR_REQUEST_TIMEOUT_MS = 15_000;
+class OperatorRequestTimeout extends Error {}
+
 async function api(path, init) {
-  const r = await fetch(path, { credentials: "same-origin", ...init });
-  const body = await r.json().catch(() => ({}));
-  if (!r.ok) throw Object.assign(new Error(body.error || "error"), { status: r.status });
-  return body;
+  const controller = new AbortController();
+  let timer;
+  const deadline = new Promise((_resolve, reject) => {
+    timer = setTimeout(() => {
+      reject(new OperatorRequestTimeout());
+      controller.abort();
+    }, OPERATOR_REQUEST_TIMEOUT_MS);
+  });
+  const request = async () => {
+    const r = await fetch(path, { credentials: "same-origin", ...init, signal: controller.signal });
+    const body = await r.json().catch(() => ({}));
+    if (!r.ok) throw Object.assign(new Error(body?.error || "error"), { status: r.status });
+    return body;
+  };
+  try {
+    return await Promise.race([request(), deadline]);
+  } finally {
+    clearTimeout(timer);
+  }
 }
 const when = (iso) =>
   new Date(iso).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" });
@@ -217,7 +235,9 @@ function button(text, e, to, state, danger) {
         e.id,
         err.status === 409
           ? "Someone else changed this enquiry. Showing the latest."
-          : "Could not update.",
+          : err instanceof OperatorRequestTimeout
+            ? "Update could not be confirmed. Showing the latest."
+            : "Could not update.",
       );
     }
   });
