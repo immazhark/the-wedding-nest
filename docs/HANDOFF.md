@@ -1,5 +1,9 @@
 # Current handoff — 30 November 2026
 
+## Phase 3 all measured CSS route budgets achieved — 1 December 2026 (IST)
+
+- #280 merged `5980e204d3be1a566c6f58e8d8c79f284a4ddbc5` after exact-head 46490717733, Cloudflare preview ef71092d-242c-4a9e-bddb-3b19c22a9d1b, clean reviews and unchanged base. Prior main 2542cb4 CI 46490454526 all three passed. Artifact 15412891566 vs 15406305955: both profiles home 60,300 -> 59,960 raw CSS bytes (gzip 13,247 -> 13,185), only index CSS changed 13,958 -> 13,618; shared 45,383, planner 58,128, catering 58,801 unchanged. All 22 unique responsive PNGs SHA-256 identical; all 10 editorial PNGs identical to combined-main 15412970294. Home margin only 40 bytes. New test-only candidate enforces <=60,000 on all three actual built route bodies using the same measurement; combined-main and candidate verification pending. Font payload remains 178,916 encoded bytes; no approved typography alteration or field performance claim. Next: achieve safer CSS headroom if measurable, investigate typography while retaining actual glyph and screenshot acceptance. #64 held; production, publication, privacy, notification, retention and spending gates unchanged.
+
 ## Phase 3 typography evidence and retired CSS candidate — 1 December 2026 (IST)
 
 - #277 merged ab29266; exact-head CI 46464261604, preview build 49bb23ba-3c4b-49e4-a3de-2012b0b451b3 and actual makeup AVIF 39,351 -> 23,796 desktop / 68,401 -> 41,459 mobile bytes verified. Combined-main 46466086159 passed. #276 merged ff8ecd0 after exact-head 46466000629, Cloudflare build 44fc29c0-38a9-4a93-844c-3c9b6635948a, 22 responsive PNG entries and 10 editorial PNGs byte-identical. Home 60,300 / planner 58,128 / catering 58,801 raw CSS bytes. Combined-main 46474366644 all three passed.
