@@ -199,6 +199,27 @@ for (const path of [SERVICE, STORY]) {
   }
 }
 
+const GALLERY_COPY = [
+  ["nikah-decoration-hyderabad", "From the doorway to the stage", "Explore décor"],
+  ["mehndi-artist-hyderabad", "The patterns, up close", "Explore henna"],
+  ["trousseau-packing-hyderabad", "The details of each gift", "Explore the details"],
+  ["guest-hospitality-hyderabad", "A place for every guest", "Explore table settings"],
+  ["wedding-photography-videography", "Portraits and ceremony details", "Explore the imagery"],
+] as const;
+
+for (const [slug, heading, action] of GALLERY_COPY) {
+  test(`${slug} presents specific gallery copy without an ownership claim`, async ({ page }) => {
+    await page.goto(`/services/${slug}/`);
+    const gallery = page.getByRole("region", { name: heading, exact: true });
+    await expect(gallery.getByRole("heading", { name: heading, exact: true })).toBeVisible();
+    await expect(gallery).not.toContainText(/our own events|our photography/i);
+    await expect(gallery).toContainText("Select a photograph to view it larger.");
+    const link = page.getByRole("link", { name: action, exact: true });
+    await expect(link).toHaveAttribute("href", "#gallery");
+    await expect(gallery.locator("#gallery")).toHaveCount(1);
+  });
+}
+
 // All category compositions must stay usable before their copy is approved for publication.
 const SERVICE_LOOKS = [
   { slug: "nikah-decoration-hyderabad", layout: "editorial", hero: "full" },
