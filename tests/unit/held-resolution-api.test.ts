@@ -187,3 +187,34 @@ describe("default-off held resolution API", () => {
     ]);
   });
 });
+
+describe("held resolution capability", () => {
+  it("advertises the feature only with explicit verified resolver authority", async () => {
+    const f = fixture();
+    const env = {
+      ...f.env,
+      DB: {
+        prepare: () => ({
+          bind: () => ({
+            all: async () => ({ results: [] }),
+          }),
+        }),
+      },
+    };
+    const request = new Request("https://twn.test/api/operator/delivery-held");
+    const authorized = await routeOperator(request, env, f.deps());
+    expect(await authorized?.json()).toEqual({
+      events: [],
+      nextCursor: null,
+      resolutionEnabled: true,
+    });
+    const ordinary = await routeOperator(request, env, f.deps("ordinary@example.invalid"));
+    expect(await ordinary?.json()).toEqual({ events: [], nextCursor: null });
+    const disabled = await routeOperator(
+      request,
+      { ...env, OPERATOR_HELD_RESOLUTION_ENABLED: "false" },
+      f.deps(),
+    );
+    expect(await disabled?.json()).toEqual({ events: [], nextCursor: null });
+  });
+});
