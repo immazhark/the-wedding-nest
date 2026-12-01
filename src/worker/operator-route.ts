@@ -76,9 +76,12 @@ export async function routeOperator(
           after: query.get("after"),
           afterId: query.get("afterId"),
         });
-        return Response.json(canResolveHeld(env, operator) ? { ...held, resolutionEnabled: true } : held, {
-          headers: BASE,
-        });
+        return Response.json(
+          canResolveHeld(env, operator) ? { ...held, resolutionEnabled: true } : held,
+          {
+            headers: BASE,
+          },
+        );
       } catch (error) {
         if (error instanceof InvalidHeldDeliveryQuery) {
           return Response.json({ error: error.message }, { status: 400, headers: BASE });
