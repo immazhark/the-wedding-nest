@@ -4,6 +4,7 @@
  * No Cron trigger, HTTP endpoint, transport, authorised recipient or automatic
  * task is installed. These are atomic D1 operations for a future owner-approved
  * consumer; no customer payloads are read, logged or returned here.
+ * Requires migration 0004: an explicit hold always overrides claim eligibility.
  *
  * Delivery is AT LEAST ONCE if the provider succeeds but a worker's lease
  * expires before acknowledgement. Future provider adapter must supply stable
@@ -69,7 +70,7 @@ export async function claimNextOutbox(db: D1Like, nowIso: string): Promise<Outbo
     const candidate = await db
       .prepare(
         "SELECT id, enquiry_id, kind, attempts FROM outbox " +
-          "WHERE kind = 'enquiry.created' AND delivered_at IS NULL AND attempts < ?1 " +
+          "WHERE kind = 'enquiry.created' AND delivered_at IS NULL AND held_reason IS NULL AND attempts < ?1 " +
           "AND (next_attempt_at IS NULL OR next_attempt_at <= ?2) " +
           "AND (lease_until IS NULL OR lease_until <= ?2) " +
           "ORDER BY created_at ASC, id ASC LIMIT 1",
@@ -93,7 +94,8 @@ export async function claimNextOutbox(db: D1Like, nowIso: string): Promise<Outbo
       .prepare(
         "UPDATE outbox SET claim_token = ?1, lease_until = ?2, attempts = attempts + 1 " +
           "WHERE id = ?3 AND kind = 'enquiry.created' AND attempts = ?4 " +
-          "AND delivered_at IS NULL AND (next_attempt_at IS NULL OR next_attempt_at <= ?5) " +
+          "AND delivered_at IS NULL AND held_reason IS NULL " +
+          "AND (next_attempt_at IS NULL OR next_attempt_at <= ?5) " +
           "AND (lease_until IS NULL OR lease_until <= ?5)",
       )
       .bind(token, leaseUntil, candidate.id, candidate.attempts, nowIso)
@@ -126,7 +128,7 @@ export async function completeOutboxClaim(
     .prepare(
       "UPDATE outbox SET delivered_at = ?1, claim_token = NULL, lease_until = NULL, " +
         "next_attempt_at = NULL WHERE id = ?2 AND claim_token = ?3 " +
-        "AND delivered_at IS NULL AND lease_until > ?1 AND attempts = ?4",
+        "AND delivered_at IS NULL AND held_reason IS NULL AND lease_until > ?1 AND attempts = ?4",
     )
     .bind(nowIso, claim.id, claim.token, claim.attempt)
     .run();
@@ -146,7 +148,7 @@ export async function releaseFailedOutboxClaim(
   const result = await db
     .prepare(
       "UPDATE outbox SET claim_token = NULL, lease_until = NULL, next_attempt_at = ?1 " +
-        "WHERE id = ?2 AND claim_token = ?3 AND delivered_at IS NULL " +
+        "WHERE id = ?2 AND claim_token = ?3 AND delivered_at IS NULL AND held_reason IS NULL " +
         "AND lease_until > ?4 AND attempts = ?5",
     )
     .bind(nextAttemptAt, claim.id, claim.token, nowIso, claim.attempt)
