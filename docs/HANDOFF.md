@@ -1,5 +1,10 @@
 # Current handoff — 30 November 2026
 
+## Phase 3 inner-route payload isolation — 1 December 2026 (IST)
+
+- #285 merged `2d3fba1dab17c404c9696552abeea9ea4355baf5` after exact-head 46579144579, Cloudflare preview deb136a9-fe1b-44ab-8e19-14ca61486c8d, clean reviews, combined-main predecessor 46578892456 all three passed. Actual artifact 15452919877 vs 15448647234: both profiles home 59,484 unchanged, planner 57,652 -> 55,954 raw (-1,698) and gzip -533, catering 58,325 -> 58,477 raw (+152) and gzip -145. Accept modest raw tradeoff under enforced 60,000 ceiling, all 24 comparable responsive and 10 editorial PNGs identical; six additional fallback crops. Combined-main verification pending.
+- New candidate adjusts only gifting image desktop sizes for actual three-of-twelve grid slot. Grid max 90rem, 3rem horizontal padding per side, 1rem gaps: slot width viewport/4 - 2.25rem; allow 1.12x hover scale, cap 23rem. Preserve original mobile/tablet sizes, width candidates, quality 38, crop and approved source. Verified #285 gifting desktop 40,303 bytes; mobile after scroll 72,896. Require another 20% desktop reduction (<=32,242), preserve mobile and visual quality. Actual candidate savings pending. Typography target remains unresolved, #64 held, no gate changes.
+
 ## Phase 3 gifting and font-failure acceptance — 1 December 2026 (IST)
 
 - #283 merged b501d9480832b4036d28ec0bde9f55756c0a3656 after exact-head 46566566857, preview d5f54c58-2919-4f92-9f30-9172d68f06d0, clean reviews and actual artifact 15448647234. Desktop gifting AVIF 75,048 -> 40,303 bytes (46.3%); mobile after scroll 72,896 bytes, no comparable original mobile baseline. 18 unaffected PNGs byte-identical; four home page differences confined to intended card, paired crops inspected; ten editorial identical. CSS 59,484/57,652/58,325 unchanged. #282 combined-main 46566377437 all three passed.
