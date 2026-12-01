@@ -379,3 +379,52 @@ test("makeup service photograph reduces the measured encoded payload by at least
     contentType: "image/png",
   });
 });
+
+test("gifting photograph meets the desktop payload budget and records both profiles", async ({
+  page,
+  isMobile,
+}, testInfo) => {
+  // Static review evidence must not depend on scroll-linked animation timing.
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await page.evaluate(() => document.fonts.ready);
+  const card = page.locator(".door-9");
+  const photo = card.locator("img.door-photo");
+  await photo.scrollIntoViewIfNeeded();
+  const resource = await photo.evaluate(async (element) => {
+    const image = element as HTMLImageElement;
+    await image.decode();
+    const selected = image.currentSrc;
+    const entries = performance.getEntriesByName(
+      selected,
+      "resource",
+    ) as PerformanceResourceTiming[];
+    return {
+      selected: new URL(selected).pathname,
+      width: image.naturalWidth,
+      bytes: entries.map((entry) => entry.encodedBodySize),
+    };
+  });
+  expect(resource.selected).toContain("01-tulle-wrapped-basket");
+  expect(resource.width).toBeGreaterThan(0);
+  expect(resource.bytes).toHaveLength(1);
+  expect(resource.bytes[0]).toBeGreaterThan(0);
+  // Actual desktop baseline: 75,048 bytes. The mobile lazy image was not requested
+  // in the baseline startup report, so record its payload without inventing a ceiling.
+  if (!isMobile) expect(resource.bytes[0]).toBeLessThanOrEqual(60_038);
+  await testInfo.attach("gifting-image-payload", {
+    body: JSON.stringify(resource, null, 2),
+    contentType: "application/json",
+  });
+  await expect(photo).toBeVisible();
+  await photo.evaluate(async (element) => {
+    await (element as HTMLImageElement).decode();
+    await new Promise<void>((resolve) => {
+      requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
+    });
+  });
+  await testInfo.attach("gifting-service-card", {
+    body: await card.screenshot({ animations: "disabled" }),
+    contentType: "image/png",
+  });
+});
