@@ -132,5 +132,14 @@ for (const path of ["/", "/plan-your-event/", "/services/hyderabadi-wedding-cate
     expect(snapshot.loadedFaces.length).toBeGreaterThan(0);
     expect(snapshot.fontRequests.length).toBeGreaterThan(0);
     expect(snapshot.fontRequests.every((entry) => entry.encodedBytes > 0)).toBe(true);
+    // Interim regression ceiling, not achievement of the 60 KB D2 target.
+    // #288 measured exactly 178,916 encoded bytes across all six profiles.
+    const encodedBytes = snapshot.fontRequests.reduce((sum, entry) => sum + entry.encodedBytes, 0);
+    expect(encodedBytes, "Do not regress the verified startup font baseline").toBeLessThanOrEqual(
+      178_916,
+    );
+    expect(new Set(snapshot.fontRequests.map((entry) => entry.pathname)).size).toBe(
+      snapshot.fontRequests.length,
+    );
   });
 }
