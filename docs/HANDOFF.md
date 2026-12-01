@@ -1,5 +1,10 @@
 # Current handoff — 30 November 2026
 
+## Phase 3 operator timeout acceptance and held pagination accessibility — 1 December 2026 (IST)
+
+- #294 merged c5f2fb208cc300f0ae81aed02b1924f17ff26d7c after exact-head f4e3196 CI 46605550512 and prior main 46605195657 all three each, direct Cloudflare build cd70ca2e-5c78-41b4-9dab-2df6ad4073f2, clean reviews. Verify log 142497293385: four new stalled header/body desktop/mobile regressions passed; 486 unit, 433 browser, 324 Workers passed (47/122 configured skips). Actual 15465702713 vs 15462114715 all 32 PNG files SHA-256 identical, ten editorial identical (15465368364 vs 15461894204). Client deadline no rollback or automatic retry claim. Combined-main verification pending.
+- Independent candidate: held metadata pagination native disabled buttons lose keyboard focus on loading. Isolated local Chromium DOM fixture 1/4 baseline vs 4/4 candidate (pending focus, duplicate guard, failure focus, focus newly appended item); not full Astro render. Replace held controls' native disabling with aria-disabled and existing explicit loading guard; on successful append, move focus only if still on pagination, to first added item or stable refresh at terminal empty page. Keep focus if deliberately moved; no change to read-only metadata, cursors, auth or notification behavior. Permanent mocked browser test and exact CI/render acceptance pending. #64 held, font target unresolved, release gates intact.
+
 ## Phase 3 high-density acceptance and operator acknowledgements — 1 December 2026 (IST)
 
 - #292 merged 9e7733d49a8da3948401adaf643110af83d71e26 after corrected exact-head cbca37f CI 46599380988 and prior main 46597584103 all three each, preview 94eb060d-aad2-4d5c-ab93-f7432f45679d. Actual 15462114715: 8/8 tablet DPR2 800w for 346px, desktop venue/makeup 1200w for 437.328/437.344px and gifting 800w for 324px. Corrected 1408x1618 and 2688x1762 grid captures inspected, all eight photographs loaded, no clipping, invitations intentionally photo-free. All 32 prior named PNG attachments and ten editorial files identical to accepted #289. Horizontal width floor only, not all-DPR/hover coverage.

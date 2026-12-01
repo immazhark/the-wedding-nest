@@ -319,11 +319,11 @@ let heldRequest = 0;
 let heldLoading = false;
 
 async function loadHeld(reset) {
-  if (!reset && (heldLoading || !heldCursor)) return;
+  if (heldLoading || (!reset && !heldCursor)) return;
   const request = ++heldRequest;
   heldLoading = true;
-  $("held-refresh").disabled = true;
-  $("held-more").disabled = true;
+  $("held-refresh").setAttribute("aria-disabled", "true");
+  $("held-more").setAttribute("aria-disabled", "true");
   if (reset) {
     heldCursor = null;
     $("held-list").replaceChildren();
@@ -360,6 +360,7 @@ async function loadHeld(reset) {
     ) {
       throw new Error("Invalid held metadata");
     }
+    let firstAdded = null;
     for (const event of data.events) {
       const li = document.createElement("li");
       const ref = document.createElement("code");
@@ -371,8 +372,16 @@ async function loadHeld(reset) {
       field(dl, "Age check", HELD_WINDOWS[event.window]);
       li.append(ref, dl);
       $("held-list").append(li);
+      firstAdded ??= li;
     }
     heldCursor = data.nextCursor;
+    if (!reset && document.activeElement === $("held-more")) {
+      const target = firstAdded || (!heldCursor && $("held-refresh"));
+      if (target) {
+        if (firstAdded) firstAdded.tabIndex = -1;
+        target.focus();
+      }
+    }
     $("held-more").hidden = !heldCursor;
     const shown = $("held-list").children.length;
     $("held-message").textContent = shown
@@ -384,8 +393,8 @@ async function loadHeld(reset) {
   } finally {
     if (request === heldRequest) {
       heldLoading = false;
-      $("held-refresh").disabled = false;
-      $("held-more").disabled = false;
+      $("held-refresh").removeAttribute("aria-disabled");
+      $("held-more").removeAttribute("aria-disabled");
     }
   }
 }
@@ -394,8 +403,8 @@ $("held-events").addEventListener("toggle", () => {
   else {
     heldRequest++;
     heldLoading = false;
-    $("held-refresh").disabled = false;
-    $("held-more").disabled = false;
+    $("held-refresh").removeAttribute("aria-disabled");
+    $("held-more").removeAttribute("aria-disabled");
   }
 });
 $("held-refresh").addEventListener("click", () => loadHeld(true));

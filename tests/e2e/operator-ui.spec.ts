@@ -754,6 +754,85 @@ test("held notifications load on demand with safe metadata, paging and failure v
   await expect(page.locator("#held-list li")).toHaveCount(0);
 });
 
+test("held notification pagination preserves keyboard focus and respects later focus moves", async ({
+  page,
+}) => {
+  test.skip(workerd, "static page is gated by the Worker");
+  const at = "2026-12-01T09:00:00.000Z";
+  const other = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
+  const entry = (id: string) => ({
+    id,
+    createdAt: at,
+    attempts: 8,
+    reason: "provider",
+    window: "expired",
+  });
+  await page.route("**/api/operator/enquiries?**", (route) =>
+    route.fulfill({ json: { enquiries: [], nextCursor: null } }),
+  );
+  await page.route("**/api/operator/delivery-overview", (route) =>
+    route.fulfill({
+      json: { total: 2, accepted: 0, held: 2, unconfirmed: 0, leased: 0, retry: 0, ready: 0 },
+    }),
+  );
+  let attempts = 0;
+  let finish!: () => void;
+  await page.route("**/api/operator/delivery-held?**", async (route) => {
+    if (!new URL(route.request().url()).searchParams.has("after")) {
+      await route.fulfill({ json: { events: [entry(ID)], nextCursor: { createdAt: at, id: ID } } });
+      return;
+    }
+    attempts++;
+    const attempt = attempts;
+    await new Promise<void>((resolve) => (finish = resolve));
+    if (attempt === 1) {
+      await route.fulfill({ status: 503, json: { error: "storage_unavailable" } });
+    } else {
+      await route.fulfill({
+        json:
+          attempt === 2
+            ? { events: [entry(other)], nextCursor: { createdAt: at, id: other } }
+            : { events: [], nextCursor: null },
+      });
+    }
+  });
+
+  await page.goto("/operator/");
+  await page.getByText("Notification delivery", { exact: true }).click();
+  await page.getByText("Held notifications", { exact: true }).click();
+  const more = page.getByRole("button", { name: "Load more held notifications" });
+  const refresh = page.getByRole("button", { name: "Refresh held notifications" });
+  await expect(more).toBeVisible();
+  await more.focus();
+  await page.keyboard.press("Enter");
+  await expect.poll(() => attempts).toBe(1);
+  await expect(more).toBeDisabled();
+  await expect(more).toBeFocused();
+  await more.evaluate((button) => button.dispatchEvent(new Event("click")));
+  expect(attempts).toBe(1);
+  finish();
+  await expect(page.locator("#held-message")).toContainText("Could not load held notifications");
+  await expect(more).toBeEnabled();
+  await expect(more).toBeFocused();
+
+  await page.keyboard.press("Enter");
+  await expect.poll(() => attempts).toBe(2);
+  finish();
+  const added = page.locator("#held-list li").last();
+  await expect(added).toContainText(other);
+  await expect(added).toBeFocused();
+  await expect(more).toBeEnabled();
+
+  await more.focus();
+  await page.keyboard.press("Enter");
+  await expect.poll(() => attempts).toBe(3);
+  await refresh.focus();
+  finish();
+  await expect(more).toBeHidden();
+  await expect(refresh).toBeFocused();
+  expect(attempts).toBe(3);
+});
+
 test("held notifications reject late views and duplicate pagination requests", async ({ page }) => {
   test.skip(workerd, "static page is gated by the Worker");
   const at = "2026-12-01T09:00:00.000Z";
