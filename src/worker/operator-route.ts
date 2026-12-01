@@ -83,12 +83,20 @@ export async function routeOperator(
         return Response.json({ error: "storage_unavailable" }, { status: 503, headers: BASE });
       }
     }
-    return handleOperatorApi(request, {
-      db: env.DB as OperatorD1,
-      operator,
-      now: deps.now,
-      log: deps.log,
-    });
+    try {
+      return await handleOperatorApi(request, {
+        db: env.DB as OperatorD1,
+        operator,
+        now: deps.now,
+        log: deps.log,
+      });
+    } catch (error) {
+      // Read outages should not masquerade as missing records or expose storage details.
+      // Leave unexpected write failures to the existing outer Worker error boundary.
+      if (request.method !== "GET") throw error;
+      deps.log({ event: "operator", action: "enquiry_read", outcome: "unavailable" });
+      return Response.json({ error: "storage_unavailable" }, { status: 503, headers: BASE });
+    }
   }
 
   if (request.method !== "GET" && request.method !== "HEAD") {
