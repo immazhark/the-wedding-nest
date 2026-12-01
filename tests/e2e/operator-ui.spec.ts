@@ -151,6 +151,52 @@ test("operator page renders hostile text inertly, updates status and survives a 
   expect(overflow).toBeLessThanOrEqual(0);
 });
 
+test("operator status confirmation requires an explicit successful acknowledgement", async ({
+  page,
+}) => {
+  test.skip(workerd, "static page is gated by the Worker");
+  let status = "new";
+  let posts = 0;
+  const entry = {
+    id: ID,
+    name: "Acknowledgement fixture",
+    createdAt: "2026-12-01T09:00:00.000Z",
+    occasions: [],
+  };
+  await page.route("**/api/operator/enquiries?**", (route) =>
+    route.fulfill({ json: { enquiries: [{ ...entry, status }], nextCursor: null } }),
+  );
+  await page.route(`**/api/operator/enquiries/${ID}`, (route) =>
+    route.fulfill({
+      json: { history: [], enquiry: { ...entry, status, payload: { name: entry.name } } },
+    }),
+  );
+  await page.route(`**/api/operator/enquiries/${ID}/status`, (route) => {
+    posts++;
+    if (posts === 1)
+      return route.fulfill({ status: 200, contentType: "text/html", body: "<html>Login</html>" });
+    if (posts === 2) return route.fulfill({ json: { ok: false } });
+    if (posts === 3) return route.fulfill({ json: null });
+    status = "contacted";
+    return route.fulfill({ json: { ok: true } });
+  });
+
+  await page.goto("/operator/");
+  await page.getByRole("button", { name: /Acknowledgement fixture/ }).click();
+  const action = page.getByRole("button", { name: "Mark contacted" });
+  const message = page.getByRole("status");
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    await action.click();
+    await expect(message).toHaveText("Update could not be confirmed. Showing the latest.");
+    await expect(action).toBeEnabled();
+    expect(posts).toBe(attempt);
+  }
+  await action.click();
+  await expect(message).toHaveText("Updated.");
+  await expect(action).toHaveCount(0);
+  expect(posts).toBe(4);
+});
+
 for (const theme of ["light", "dark"] as const) {
   test(`operator controls meet contrast targets in ${theme} mode`, async ({ page }, testInfo) => {
     test.skip(workerd, "static page is gated by the Worker");
