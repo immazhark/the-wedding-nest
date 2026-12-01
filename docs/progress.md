@@ -1,5 +1,15 @@
 # Project progress — reconciled 27 November 2026
 
+## Current execution state — 1 December 2026 (IST)
+
+Main is `47db9c7` after #295's held-notification keyboard-focus fix. Exact-head CI 46612513690 and Cloudflare preview build passed; hosted report 435 expected / 47 skipped, zero unexpected/flaky. Independent source review completed. Combined-main CI 46654935169 still running when recorded.
+
+Active branch `feat/editorial-breadcrumbs` adds real-page navigation and matching BreadcrumbList data to existing service/story templates. Full local 493-unit suite, Astro check, formatting and both builds passed before the last CSS-only target refinement; hosted browser/visual acceptance pending. Local Chromium binary is absent and its download is blocked (403), so local E2E is not a PASS. See the current [handoff](HANDOFF.md) for exact evidence/limitations and next action.
+
+Only catering has a published service record; story/testimonial frameworks have no published records. Other service drafts and gallery variants already exist: preserve and refine them rather than rebuild. Notification sending and cleanup remain dormant; #64 stays held. No production/publication/privacy/notification gate changed.
+
+Historical progress follows; older “latest” headings do not supersede this state.
+
 ## Phase 3 checkpoint — 30 November 2026 (latest)
 
 - #263 unified Turnstile and dormant email stream deadlines merged as `d6f6e191a30f11f5330446597fdc5435bbbf36f9` after exact-head verification 46362869741, Cloudflare preview and review/mergeability reconciliation. Combined-main acceptance not inferred.

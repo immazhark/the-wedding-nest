@@ -1,4 +1,15 @@
-# Current handoff — 30 November 2026
+# Current handoff — 1 December 2026
+
+## Current checkpoint — 1 December 2026 (IST)
+
+- Integration writer: ChatGPT Work. Reconciled main `c5f2fb2`; #295 squash-merged as `47db9c711a04c75e28bc5a5f5e280af0ad46d2fd`. Exact head `d29e8a4`: CI 46612513690, all three Actions jobs and Workers Build `df32d496-ec0f-45a4-a7ad-b3bd67b4b4b6` successful, mergeable with no review threads/submissions. Downloaded responsive artifact 15468318960: report 435 expected / 47 skipped / zero unexpected or flaky; the new desktop/mobile held-focus regressions passed. Representative poster/font-fallback captures inspected; these are not operator-focus screenshots or deployed Access transaction acceptance. Independent source review found no blocker. Combined-main CI 46654935169 was still running at this checkpoint.
+- Active phase `feat/editorial-breadcrumbs`: service/story templates share visible Home → current-page breadcrumbs and matching escaped BreadcrumbList data. No fictional Services/Stories index, new content record, dependency, client JavaScript or release flag. Existing catering copy and contact roles preserved. No-JS target/focus/overflow checks and populated synthetic story checks added; discovery tests included in the focused cross-browser job.
+- Local evidence: baseline breadcrumb unit test failed because the helper was absent; candidate 7/7; full Vitest 493/493; Astro check zero errors/warnings/hints; format check and both normal/submission builds passed before the final nonshrinking-target CSS refinement. Build-source CSS inventory then measured home 59,484 / planner 55,954 / catering 59,180 raw bytes; this is not browser wire/CWV evidence. Fresh exact-head hosted checks, visual review and final payload acceptance remain required.
+- Local browser blocker: `/usr/bin/chromium` points to a missing binary; Playwright browser download returned HTTP 403. Local E2E attempts failed at browser launch, not app assertions. No local browser PASS or visual acceptance is claimed. Font WOFF2 inspection also lacks Python Brotli support; no font/source assets changed and the 60,000-byte font target remains unmet.
+- #64 remains held for entitlement/cost. Production/default intake remains off with no DB binding; release/domain/indexing, publication/media rights, notification/receipt, secret provisioning, retention/deletion and spending gates remain intact. No external send or remote data change.
+- Next: verify the breadcrumb candidate's exact CI/preview, inspect narrow/short catering and synthetic story captures, then integrate only after required acceptance. Continue category-specific review preparation and dormant operations work without inventing approvals.
+
+Historical checkpoints below retain their original evidence and pending wording; use the current checkpoint above for active state.
 
 ## Phase 3 operator timeout acceptance and held pagination accessibility — 1 December 2026 (IST)
 

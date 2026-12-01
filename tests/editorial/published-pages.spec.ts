@@ -136,6 +136,28 @@ test("approved content is discoverable; unrelated unapproved routes remain absen
 });
 
 for (const path of [SERVICE, STORY]) {
+  test(`${path} has a visible breadcrumb matching its canonical structured data`, async ({
+    page,
+  }) => {
+    await page.goto(path);
+    const trail = page.getByRole("navigation", { name: "Breadcrumb", exact: true });
+    await expect(trail.getByRole("link", { name: "Home", exact: true })).toHaveAttribute(
+      "href",
+      "/",
+    );
+    await expect(trail.locator('[aria-current="page"]')).toHaveText(
+      await page.getByRole("heading", { level: 1 }).innerText(),
+    );
+    const docs = await page.locator('script[type="application/ld+json"]').allTextContents();
+    const breadcrumbs = docs
+      .map((doc) => JSON.parse(doc))
+      .find((doc) => doc["@type"] === "BreadcrumbList");
+    expect(breadcrumbs.itemListElement.map((item: { name: string }) => item.name)).toEqual(
+      (await trail.locator("li").allTextContents()).map((text) => text.trim()),
+    );
+    expect(breadcrumbs.itemListElement[1].item).toBe("https://theweddingnest.in" + path);
+  });
+
   test(`${path} respects mobile viewport and has no serious accessibility errors`, async ({
     page,
   }) => {

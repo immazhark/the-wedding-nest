@@ -1,5 +1,11 @@
 # Design and engineering — living implementation matrix
 
+## Current evidence update — 1 December 2026 (IST)
+
+#295 held-pagination focus fix integrated as `47db9c7` after exact-head CI 46612513690 and successful Workers Build; hosted desktop/mobile focus regression passed. These checks do not establish deployed authenticated transaction or physical-device acceptance.
+
+`feat/editorial-breadcrumbs` adds visible, native Home/current-page navigation and matching canonical BreadcrumbList to the existing service/story templates (requirements 09.1, 12.2, 13.4). Scoped component CSS; no new JavaScript, content approvals or public routes. Local 493 unit tests and zero Astro diagnostics; hosted browser, visual and final CSS-budget acceptance pending. Local Chromium launch/download unavailable. [Current handoff](../HANDOFF.md) is authoritative; rows and phase notes below retain historical assessment and are not blanket current failures or completed acceptance.
+
 ## Forced-colors planner selection checkpoint — 28 November 2026
 
 New phase `fix/planner-forced-colors`: restore visible native checkboxes/radios in forced-colors mode only, hide decorative marks there, and use the system Highlight focus outline. Normal editorial tiles and semantics remain unchanged. MDN forced-colors reference confirms the browser removes shadows and forces colors. Actual isolated Chromium fixture at 360×440: original 2/6, candidate 6/6 (visible native checkbox/radio, decorative marks hidden, keyboard toggle/exclusive selection); normal-color assertions passed for both. Inspected fixture screenshots: original selected/unselected marks visually identical, revised check/dot distinguishable. This is an isolated markup/CSS reproduction, not an Astro render or Windows device certification. Full-page Playwright regression added; hosted checks and actual site acceptance pending. No dependency, creative approval, submission or production gate change.

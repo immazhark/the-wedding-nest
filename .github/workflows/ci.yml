@@ -128,6 +128,7 @@ jobs:
           tests/e2e/operator-ui.spec.ts
           tests/e2e/menu-focus-transaction.spec.ts
           tests/e2e/menu-geometry.spec.ts
+          tests/e2e/entity-relationships.spec.ts
           --grep-invert "the kitchen film plays when visible and can be paused"
       - name: Retain cross-browser review evidence
         if: always()
