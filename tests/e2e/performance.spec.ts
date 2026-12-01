@@ -411,7 +411,8 @@ test("gifting photograph meets the desktop payload budget and records both profi
   expect(resource.bytes[0]).toBeGreaterThan(0);
   // Actual desktop baseline: 75,048 bytes. The mobile lazy image was not requested
   // in the baseline startup report, so record its payload without inventing a ceiling.
-  if (!isMobile) expect(resource.bytes[0]).toBeLessThanOrEqual(60_038);
+  // #283 verified 40,303 desktop bytes; the narrower slot should save another 20%.
+  if (!isMobile) expect(resource.bytes[0]).toBeLessThanOrEqual(32_242);
   await testInfo.attach("gifting-image-payload", {
     body: JSON.stringify(resource, null, 2),
     contentType: "application/json",

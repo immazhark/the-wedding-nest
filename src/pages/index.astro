@@ -281,7 +281,11 @@ const thresholdPhoto =
                 alt=""
                 formats={["avif", "webp"]}
                 widths={[480, 800, 1200]}
-                sizes="(min-width: 64rem) 55vw, 90vw"
+                sizes={
+                  s.id === "gifting"
+                    ? "(min-width: 90rem) 23rem, (min-width: 64rem) calc(28vw - 2.5rem), 90vw"
+                    : "(min-width: 64rem) 55vw, 90vw"
+                }
                 {...(s.id === "decor" ||
                 s.id === "transport" ||
                 s.id === "hospitality" ||
