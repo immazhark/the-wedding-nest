@@ -494,7 +494,8 @@ export function initPlanner(form: HTMLFormElement) {
     if (!(input instanceof HTMLInputElement) || input.enterKeyHint !== "next") return;
     const stage = input.closest<HTMLElement>("[data-stage]");
     if (!stage || stage.hidden || stage.dataset["stage"] !== current) return;
-    const nextName = input.name === "guestCount" ? "location" : input.name === "name" ? "phone" : null;
+    const nextName =
+      input.name === "guestCount" ? "location" : input.name === "name" ? "phone" : null;
     const nextInput = nextName ? form.elements.namedItem(nextName) : null;
     if (
       !(nextInput instanceof HTMLInputElement) ||
