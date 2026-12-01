@@ -76,21 +76,24 @@ const galleryCopyBySlug: Record<string, GalleryCopy> = {
   "trousseau-packing-hyderabad": {
     eyebrow: "Gift presentation",
     heading: "The details of each gift",
-    caption: "Trays, wrapped baskets, suitcases and boxes finished with ribbons, tulle and flowers.",
+    caption:
+      "Trays, wrapped baskets, suitcases and boxes finished with ribbons, tulle and flowers.",
     details: "Decide what you want to present",
     action: "Explore the details",
   },
   "guest-hospitality-hyderabad": {
     eyebrow: "At the table",
     heading: "A place for every guest",
-    caption: "Banquet tables, individual place settings and hall layouts, shown from different perspectives.",
+    caption:
+      "Banquet tables, individual place settings and hall layouts, shown from different perspectives.",
     details: "Plan around your guests",
     action: "Explore table settings",
   },
   "wedding-photography-videography": {
     eyebrow: "Wedding imagery",
     heading: "Portraits and ceremony details",
-    caption: "A selection of wedding imagery, presented as visual reference. Photography and film arrangements can be discussed before booking.",
+    caption:
+      "A selection of wedding imagery, presented as visual reference. Photography and film arrangements can be discussed before booking.",
     details: "Discuss coverage and privacy",
     action: "Explore the imagery",
   },
@@ -198,7 +201,8 @@ const cta =
             {galleryCopy.heading}
           </h2>
           <p class:list={["mt-6 max-w-xl", soft]}>
-            {galleryCopy.caption && <>{galleryCopy.caption} </>}Select a photograph to view it larger.
+            {galleryCopy.caption && <>{galleryCopy.caption} </>}Select a photograph to view it
+            larger.
           </p>
           <div class="mt-12 md:mt-16">
             <Gallery
