@@ -42,14 +42,16 @@ const doorTones: Record<string, string> = {
   invitations: "plum",
   gifting: "bronze",
 };
-// Desktop slot sizes include the maximum 1.12x hover enlargement; keep mobile hints.
+// Slot sizes include the maximum 1.12x hover enlargement; keep phone hints.
+const tabletDoorSizes = "(min-width: 40rem) calc(56vw - 2.66rem), 90vw";
 const fourColumnDoorSizes =
-  "(min-width: 90rem) 31rem, (min-width: 64rem) calc(37.34vw - 3rem), 90vw";
+  `(min-width: 90rem) 31rem, (min-width: 64rem) calc(37.34vw - 3rem), ${tabletDoorSizes}`;
 const doorSizes: Record<string, string> = {
   "venue-coordination": fourColumnDoorSizes,
   makeup: fourColumnDoorSizes,
-  gifting: "(min-width: 90rem) 23rem, (min-width: 64rem) calc(28vw - 2.5rem), 90vw",
+  gifting: `(min-width: 90rem) 23rem, (min-width: 64rem) calc(28vw - 2.5rem), ${tabletDoorSizes}`,
 };
+const defaultDoorSizes = `(min-width: 64rem) 55vw, ${tabletDoorSizes}`;
 const doorPhotos: Record<string, string> = {
   catering: "../../assets/events/catering/menu-table-details/01-savoury-bowl.jpg",
   decor: "../../assets/events/decor/marigold-jasmine-backdrop/01-marigold-jasmine-backdrop.jpg",
@@ -289,7 +291,7 @@ const thresholdPhoto =
                 alt=""
                 formats={["avif", "webp"]}
                 widths={[480, 800, 1200]}
-                sizes={doorSizes[s.id] ?? "(min-width: 64rem) 55vw, 90vw"}
+                sizes={doorSizes[s.id] ?? defaultDoorSizes}
                 {...(s.id === "decor" ||
                 s.id === "transport" ||
                 s.id === "hospitality" ||
