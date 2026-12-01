@@ -1,5 +1,11 @@
 # Current handoff — 30 November 2026
 
+## Phase 3 gifting and font-failure acceptance — 1 December 2026 (IST)
+
+- #283 merged b501d9480832b4036d28ec0bde9f55756c0a3656 after exact-head 46566566857, preview d5f54c58-2919-4f92-9f30-9172d68f06d0, clean reviews and actual artifact 15448647234. Desktop gifting AVIF 75,048 -> 40,303 bytes (46.3%); mobile after scroll 72,896 bytes, no comparable original mobile baseline. 18 unaffected PNGs byte-identical; four home page differences confined to intended card, paired crops inspected; ten editorial identical. CSS 59,484/57,652/58,325 unchanged. #282 combined-main 46566377437 all three passed.
+- #284 merged e6cd9f1fb003e121b49b14608e03de555665da63 after exact-head 46567290832 and preview 8a1bac17-7caf-4368-a29c-4c82fed87785, clean reviews and nonoverlapping #283 merge. 15447934685: all six Chromium profiles blocked all three WOFF2 requests, positive Liberation Serif fallback glyphs, no custom heading glyphs, no horizontal overflow (1280/412 widths), six readable heading crops inspected. 22 normal responsive and ten editorial PNGs byte-identical. Synthetic fallback only; not field or full accessibility proof. Combined-main verification pending.
+- New candidate isolates service panels, their numeral motion and LoopFilm frame styles from shared inner-page CSS; preserve page hero, planner lattice, shared loop toggle, story gallery motion and land keyframe. New CSSOM exclusion assertions on planner/privacy, existing interaction and lattice assertions retained. Exact CI and visual/payload acceptance pending; no claimed savings until measured. Prior font subset geometry/coverage failures remain, no approved typography change. #64 held; owner gates intact.
+
 ## Phase 3 permanent CSS budget and extra headroom — 1 December 2026 (IST)
 
 - #281 merged `1b1549fb9e3aeebb3c52e8b4bc263bbcb36d6ab2`: exact-head 46564375260 and combined-main 46564306999 all three passed; preview 7f7cc7fe-5f3b-4167-9dea-6b8cf39ae41a succeeded. 15447083824 matches #280 all 22 PNGs, same hashed CSS and 59,960/58,128/58,801 raw bytes both profiles; 10 editorial identical. All three <=60,000 raw CSS gates now enforced.
