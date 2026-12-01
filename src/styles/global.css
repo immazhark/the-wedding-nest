@@ -184,9 +184,6 @@
     animation: fade-in 0.9s var(--ease-editorial) both;
     animation-delay: calc(var(--i, 0) * 110ms + 120ms);
   }
-  .frame-reveal > div {
-    animation: frame-open 1.4s var(--ease-editorial) 0.35s both;
-  }
   @keyframes line-rise {
     from {
       transform: translateY(105%);
@@ -198,52 +195,17 @@
       transform: translateY(10px);
     }
   }
-  @keyframes frame-open {
-    from {
-      clip-path: inset(10% 4% 0 4%);
-    }
-    to {
-      clip-path: inset(0);
-    }
-  }
 
   @supports (animation-timeline: view()) {
-    /* The opening photograph drifts slower than the page: depth, not spectacle. */
-    .parallax-media {
-      animation: drift linear both;
-      animation-timeline: view();
-      animation-range: cover;
-    }
     .scroll-rise {
       animation: rise linear both;
       animation-timeline: view();
       animation-range: entry 5% entry 70%;
     }
-    .scroll-frame > div {
-      animation: frame-in linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 80%;
-    }
-    @keyframes drift {
-      from {
-        transform: translateY(-5%) scale(1.1);
-      }
-      to {
-        transform: translateY(5%) scale(1.1);
-      }
-    }
     @keyframes rise {
       from {
         opacity: 0;
         transform: translateY(1.5rem);
-      }
-    }
-    @keyframes frame-in {
-      from {
-        clip-path: inset(8% 0 0 0);
-      }
-      to {
-        clip-path: inset(0);
       }
     }
   }
