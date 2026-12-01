@@ -897,3 +897,149 @@ test("held notifications reject late views and duplicate pagination requests", a
   await expect(more).toBeHidden();
   await expect(page.locator("#held-list li")).toHaveCount(1);
 });
+
+test("held resolution UI requires authority and reconciles an uncertain write without retry", async ({
+  page,
+}, testInfo) => {
+  test.skip(workerd, "static page is gated by the Worker");
+  const createdAt = "2026-12-01T09:00:00.000Z";
+  let enabled = false;
+  let reads = 0;
+  let writes = 0;
+  let readFailure = false;
+  let resolution: unknown = null;
+  const event = { id: ID, createdAt, attempts: 8, reason: "provider", window: "expired" };
+  await page.route("**/api/operator/enquiries?**", (route) =>
+    route.fulfill({ json: { enquiries: [], nextCursor: null } }),
+  );
+  await page.route("**/api/operator/delivery-overview", (route) =>
+    route.fulfill({
+      json: { total: 1, accepted: 0, held: 1, unconfirmed: 0, leased: 0, retry: 0, ready: 0 },
+    }),
+  );
+  await page.route("**/api/operator/delivery-held?**", (route) =>
+    route.fulfill({
+      json: {
+        events: [event],
+        nextCursor: null,
+        ...(enabled ? { resolutionEnabled: true } : {}),
+      },
+    }),
+  );
+  await page.route(`**/api/operator/delivery-held/${ID}/resolution`, async (route) => {
+    if (route.request().method() === "GET") {
+      reads++;
+      return route.fulfill(
+        readFailure
+          ? { status: 503, json: { error: "storage_unavailable" } }
+          : { json: { resolution } },
+      );
+    }
+    writes++;
+    expect(route.request().postDataJSON()).toEqual({
+      createdAt,
+      attempts: 8,
+      reason: "provider",
+      disposition: "closed_without_replay",
+    });
+    resolution = { disposition: "closed_without_replay", resolvedAt: createdAt };
+    return route.fulfill({ status: 503, json: { error: "resolution_unconfirmed" } });
+  });
+  await page.goto("/operator/");
+  await page.getByText("Notification delivery", { exact: true }).click();
+  await page.getByText("Held notifications", { exact: true }).click();
+  await expect(page.locator("#held-list")).toContainText(ID);
+  const review = page.getByRole("button", { name: "Review administrative resolution" });
+  await expect(review).toHaveCount(0);
+  expect(reads).toBe(0);
+  enabled = true;
+  await page.getByRole("button", { name: "Refresh held notifications" }).click();
+  await expect(review).toBeVisible();
+  expect(reads).toBe(0);
+  readFailure = true;
+  await review.click();
+  await expect(page.locator(".resolution-message")).toContainText("Resolution unavailable");
+  await expect(page.getByRole("button", { name: "Record resolution" })).toBeHidden();
+  readFailure = false;
+  await review.click();
+  const choice = page.getByLabel("Administrative disposition");
+  const submit = page.getByRole("button", { name: "Record resolution" });
+  await expect(choice).toBeVisible();
+  await expect(submit).toBeDisabled();
+  await choice.selectOption("closed_without_replay");
+  await expect(submit).toBeEnabled();
+  await page.screenshot({
+    path: `playwright-report/operator-resolution-${testInfo.project.name}.png`,
+    fullPage: true,
+  });
+  page.once("dialog", (dialog) => dialog.dismiss());
+  await submit.click();
+  expect(writes).toBe(0);
+  page.once("dialog", (dialog) => dialog.accept());
+  await submit.click();
+  await expect(page.locator(".resolution-message")).toContainText("Closed without replay");
+  await expect(page.locator(".resolution-message")).toContainText("not inbox receipt");
+  await expect(review).toBeFocused();
+  await expect(submit).toBeHidden();
+  expect(writes).toBe(1);
+  expect(reads).toBe(3);
+  await review.click();
+  await expect(page.locator(".resolution-message")).toContainText("Closed without replay");
+  expect(writes).toBe(1);
+  await expect(submit).toBeHidden();
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    ),
+  ).toBeLessThanOrEqual(0);
+});
+
+test("held resolution refuses another write in-session when read-back finds no disposition", async ({
+  page,
+}) => {
+  test.skip(workerd, "static page is gated by the Worker");
+  const createdAt = "2026-12-01T09:00:00.000Z";
+  let writes = 0;
+  let reads = 0;
+  await page.route("**/api/operator/enquiries?**", (route) =>
+    route.fulfill({ json: { enquiries: [], nextCursor: null } }),
+  );
+  await page.route("**/api/operator/delivery-overview", (route) =>
+    route.fulfill({
+      json: { total: 1, accepted: 0, held: 1, unconfirmed: 0, leased: 0, retry: 0, ready: 0 },
+    }),
+  );
+  await page.route("**/api/operator/delivery-held?**", (route) =>
+    route.fulfill({
+      json: {
+        events: [{ id: ID, createdAt, attempts: 8, reason: "provider", window: "expired" }],
+        nextCursor: null,
+        resolutionEnabled: true,
+      },
+    }),
+  );
+  await page.route(`**/api/operator/delivery-held/${ID}/resolution`, (route) => {
+    if (route.request().method() === "POST") {
+      writes++;
+      return route.fulfill({ json: {} });
+    }
+    reads++;
+    return route.fulfill({ json: { resolution: null } });
+  });
+  await page.goto("/operator/");
+  await page.getByText("Notification delivery", { exact: true }).click();
+  await page.getByText("Held notifications", { exact: true }).click();
+  const review = page.getByRole("button", { name: "Review administrative resolution" });
+  await review.click();
+  await page.getByLabel("Administrative disposition").selectOption("handled_manually");
+  page.once("dialog", (dialog) => dialog.accept());
+  await page.getByRole("button", { name: "Record resolution" }).click();
+  await expect(page.locator(".resolution-message")).toContainText("No resolution confirmed");
+  expect(writes).toBe(1);
+  expect(reads).toBe(2);
+  await page.getByRole("button", { name: "Refresh held notifications" }).click();
+  await review.click();
+  await expect(page.locator(".resolution-message")).toContainText("No resolution confirmed");
+  await expect(page.getByRole("button", { name: "Record resolution" })).toBeHidden();
+  expect(writes).toBe(1);
+});
