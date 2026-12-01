@@ -198,12 +198,19 @@ function button(text, e, to, state, danger) {
     state.pending = true;
     for (const action of $("actions").querySelectorAll("button")) action.disabled = true;
     try {
-      await api(`/api/operator/enquiries/${e.id}/status`, {
+      const acknowledgement = await api(`/api/operator/enquiries/${e.id}/status`, {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ from: e.status, to }),
       });
-      if (state.request === detailRequest) await show(e.id, "Updated.");
+      if (state.request === detailRequest) {
+        await show(
+          e.id,
+          acknowledgement?.ok === true
+            ? "Updated."
+            : "Update could not be confirmed. Showing the latest.",
+        );
+      }
     } catch (err) {
       if (state.request !== detailRequest) return;
       await show(
