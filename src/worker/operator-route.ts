@@ -1,7 +1,7 @@
 /** Routes /operator (UI) and /api/operator/* behind operator authentication. */
 import { handleOperatorApi, type OperatorD1 } from "./operator-api";
 import type { FetcherLike } from "./types";
-import { routeHeldResolution, type HeldResolutionEnv } from "./held-resolution-api";
+import { canResolveHeld, routeHeldResolution, type HeldResolutionEnv } from "./held-resolution-api";
 import {
   readDeliveryOverview,
   readHeldDeliveries,
@@ -76,7 +76,9 @@ export async function routeOperator(
           after: query.get("after"),
           afterId: query.get("afterId"),
         });
-        return Response.json(held, { headers: BASE });
+        return Response.json(canResolveHeld(env, operator) ? { ...held, resolutionEnabled: true } : held, {
+          headers: BASE,
+        });
       } catch (error) {
         if (error instanceof InvalidHeldDeliveryQuery) {
           return Response.json({ error: error.message }, { status: 400, headers: BASE });
