@@ -27,7 +27,7 @@ const BASE = {
 const json = (status: number, body: unknown, headers: Record<string, string> = {}) =>
   Response.json(body, { status, headers: { ...BASE, ...headers } });
 
-function authorized(env: HeldResolutionEnv, actor: string): boolean {
+export function canResolveHeld(env: HeldResolutionEnv, actor: string): boolean {
   return (
     env.OPERATOR_HELD_RESOLUTION_ENABLED === "true" &&
     typeof env.OPERATOR_HELD_RESOLVERS === "string" &&
@@ -47,7 +47,7 @@ export async function routeHeldResolution(
   const url = new URL(request.url);
   const match = PATH.exec(url.pathname);
   if (!match) return null;
-  if (!authorized(env, ctx.operator)) return json(404, { error: "not_found" });
+  if (!canResolveHeld(env, ctx.operator)) return json(404, { error: "not_found" });
   if (request.method !== "GET" && request.method !== "POST") {
     return json(405, { error: "method_not_allowed" }, { allow: "GET, POST" });
   }
