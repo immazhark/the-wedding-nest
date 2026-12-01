@@ -16,7 +16,8 @@ interface ResolutionContext {
   log: (entry: Record<string, string | number | boolean>) => void;
 }
 
-const PATH = /^\/api\/operator\/delivery-held\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\/resolution$/;
+const PATH =
+  /^\/api\/operator\/delivery-held\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\/resolution$/;
 const MAX_BODY = 1024;
 const BASE = {
   "cache-control": "no-store",
