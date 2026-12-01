@@ -6,6 +6,8 @@
  */
 import type { D1Like, D1PreparedLike } from "./types";
 
+export class InvalidEnquiryTransition extends Error {}
+
 const ENQUIRY_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const STATUS_ORDER = new Map([
   ["new", 0],
@@ -27,12 +29,12 @@ export function prepareAdvanceEnquiryStatus(
   nextStatus: unknown,
 ): D1PreparedLike {
   if (typeof enquiryId !== "string" || !ENQUIRY_ID.test(enquiryId)) {
-    throw new Error("Invalid enquiry id");
+    throw new InvalidEnquiryTransition("Invalid enquiry id");
   }
   const from = typeof expectedStatus === "string" ? STATUS_ORDER.get(expectedStatus) : undefined;
   const to = typeof nextStatus === "string" ? STATUS_ORDER.get(nextStatus) : undefined;
   if (from === undefined || to === undefined || to <= from) {
-    throw new Error("Invalid enquiry status transition");
+    throw new InvalidEnquiryTransition("Invalid enquiry status transition");
   }
   return db
     .prepare(

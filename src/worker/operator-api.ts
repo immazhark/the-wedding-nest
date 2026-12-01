@@ -4,7 +4,7 @@
  * no-store. Application logs omit operator/enquiry identifiers; the restricted audit table retains
  * linkable identifiers (see docs/privacy-retention.md). Status writes reuse compare-and-set primitives.
  */
-import { prepareAdvanceEnquiryStatus } from "./operator-status";
+import { InvalidEnquiryTransition, prepareAdvanceEnquiryStatus } from "./operator-status";
 import { prepareMarkEnquiryUnsuccessful } from "./privacy";
 import type { D1Like, D1PreparedLike } from "./types";
 import { BodyReadTimeout, readBody } from "./request-body";
@@ -201,8 +201,12 @@ export async function handleOperatorApi(
         to === "unsuccessful"
           ? prepareMarkEnquiryUnsuccessful(db, id, from, at)
           : prepareAdvanceEnquiryStatus(db, id, from, to);
-    } catch {
-      return json(400, { error: "invalid_transition" });
+    } catch (error) {
+      if (error instanceof InvalidEnquiryTransition) {
+        return json(400, { error: "invalid_transition" });
+      }
+      ctx.log({ event: "operator", action: "status", outcome: "transaction_failed" });
+      return json(503, { error: "status_update_unavailable" });
     }
     let applied: boolean;
     try {

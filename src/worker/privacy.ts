@@ -9,6 +9,7 @@
  * same database statement, preventing future notifications for a deleted lead.
  * No personal data is returned or logged.
  */
+import { InvalidEnquiryTransition } from "./operator-status";
 import type { D1Like, D1PreparedLike } from "./types";
 
 const ENQUIRY_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -126,14 +127,14 @@ export function prepareMarkEnquiryUnsuccessful(
   atIso: string,
 ): D1PreparedLike {
   if (typeof enquiryId !== "string" || !ENQUIRY_ID.test(enquiryId)) {
-    throw new Error("Invalid enquiry id");
+    throw new InvalidEnquiryTransition("Invalid enquiry id");
   }
   if (
     expectedStatus !== "new" &&
     expectedStatus !== "contacted" &&
     expectedStatus !== "in_progress"
   ) {
-    throw new Error("Invalid expected enquiry status");
+    throw new InvalidEnquiryTransition("Invalid expected enquiry status");
   }
   retentionTime(atIso);
   return db
