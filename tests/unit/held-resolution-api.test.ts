@@ -105,6 +105,40 @@ describe("default-off held resolution API", () => {
     expect(f.prepare).not.toHaveBeenCalled();
   });
 
+  it("fails safely when storage is unconfigured", async () => {
+    const f = fixture();
+    const response = await routeOperator(get(), { ...f.env, DB: undefined }, f.deps());
+    expect(response?.status).toBe(503);
+    expect(await response?.json()).toEqual({ error: "not_configured" });
+    expect(f.prepare).not.toHaveBeenCalled();
+  });
+
+  it("bounds a stalled upload before attempting any database write", async () => {
+    const f = fixture();
+    vi.useFakeTimers();
+    try {
+      const body = new ReadableStream<Uint8Array>({
+        start(controller) {
+          controller.enqueue(new TextEncoder().encode("{"));
+        },
+      });
+      const init: RequestInit & { duplex: "half" } = {
+        method: "POST",
+        headers: { origin: "https://twn.test", "content-type": "application/json" },
+        body,
+        duplex: "half",
+      };
+      const pending = routeOperator(new Request(PATH, init), f.env, f.deps());
+      await vi.advanceTimersByTimeAsync(10_001);
+      const response = await pending;
+      expect(response?.status).toBe(408);
+      expect(await response?.json()).toEqual({ error: "request_timeout" });
+      expect(f.prepare).not.toHaveBeenCalled();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("binds only the authenticated actor, path reference and server clock", async () => {
     const f = fixture();
     const response = await routeOperator(post(), f.env, f.deps());
