@@ -359,6 +359,32 @@ describe("operator API", () => {
       sql.prepare("SELECT to_status FROM operator_audit WHERE enquiry_id = ?").all(ID_B),
     ).toEqual([{ to_status: "unsuccessful" }]);
   });
+  it("reports status preparation storage failures as unavailable, not invalid transitions", async () => {
+    const prepare = vi.spyOn(db, "prepare").mockImplementation(() => {
+      throw new Error("synthetic private storage failure");
+    });
+    const batch = vi.spyOn(db, "batch");
+    for (const to of ["contacted", "unsuccessful"]) {
+      const response = await call("POST", `/api/operator/enquiries/${ID_A}/status`, {
+        from: "new",
+        to,
+      });
+      expect(response.status).toBe(503);
+      expect(await response.json()).toEqual({ error: "status_update_unavailable" });
+      expect(response.headers.get("cache-control")).toBe("no-store");
+    }
+    expect(batch).not.toHaveBeenCalled();
+    expect(prepare).toHaveBeenCalledTimes(2);
+    expect(logs).toEqual([
+      { event: "operator", action: "status", outcome: "transaction_failed" },
+      { event: "operator", action: "status", outcome: "transaction_failed" },
+    ]);
+    expect(
+      sql.prepare("SELECT status, unsuccessful_at FROM enquiries WHERE id=?").get(ID_A),
+    ).toEqual({ status: "new", unsuccessful_at: null });
+    expect(sql.prepare("SELECT COUNT(*) AS c FROM operator_audit").get()).toEqual({ c: 0 });
+  });
+
   it("rolls back status and closure clock if the audit table is missing", async () => {
     sql.exec("DROP TABLE operator_audit");
     for (const to of ["contacted", "unsuccessful"]) {
