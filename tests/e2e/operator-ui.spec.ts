@@ -897,3 +897,52 @@ test("held notifications reject late views and duplicate pagination requests", a
   await expect(more).toBeHidden();
   await expect(page.locator("#held-list li")).toHaveCount(1);
 });
+
+test("delivery overview refresh retains keyboard focus and prevents duplicate activation", async ({
+  page,
+}) => {
+  test.skip(workerd, "static page is gated by the Worker");
+  await page.route("**/api/operator/enquiries?**", (route) =>
+    route.fulfill({ json: { enquiries: [], nextCursor: null } }),
+  );
+  const counts = { total: 0, accepted: 0, held: 0, unconfirmed: 0, leased: 0, retry: 0, ready: 0 };
+  let calls = 0;
+  let finish!: () => void;
+  await page.route("**/api/operator/delivery-overview", async (route) => {
+    const attempt = ++calls;
+    if (attempt === 1) {
+      await route.fulfill({ json: counts });
+      return;
+    }
+    await new Promise<void>((resolve) => (finish = resolve));
+    if (attempt === 2) {
+      await route.fulfill({ status: 503, json: { error: "storage_unavailable" } });
+    } else {
+      await route.fulfill({ json: counts });
+    }
+  });
+  await page.goto("/operator/");
+  await page.getByText("Notification delivery", { exact: true }).click();
+  await expect(page.locator("#delivery-message")).toHaveText("0 events in the current overview.");
+  const refresh = page.getByRole("button", { name: "Refresh delivery overview" });
+  await refresh.focus();
+  await page.keyboard.press("Enter");
+  await expect.poll(() => calls).toBe(2);
+  await expect(refresh).toBeDisabled();
+  await expect(refresh).toBeFocused();
+  await refresh.evaluate((button) => button.dispatchEvent(new Event("click")));
+  expect(calls).toBe(2);
+  finish();
+  await expect(page.locator("#delivery-message")).toContainText("Delivery overview unavailable");
+  await expect(refresh).toBeEnabled();
+  await expect(refresh).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect.poll(() => calls).toBe(3);
+  await expect(refresh).toBeDisabled();
+  const filter = page.getByLabel("Show");
+  await filter.focus();
+  finish();
+  await expect(page.locator("#delivery-message")).toHaveText("0 events in the current overview.");
+  await expect(refresh).toBeEnabled();
+  await expect(filter).toBeFocused();
+});
