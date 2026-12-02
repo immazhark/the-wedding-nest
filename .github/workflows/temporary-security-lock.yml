@@ -1,0 +1,35 @@
+name: Temporary lockfile remediation evidence
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  generate-lock:
+    if: github.head_ref == 'fix/ws-security-advisory-37g9'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version-file: .nvmrc
+      - name: Generate lockfile without lifecycle scripts
+        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+      - name: Record actual lockfile diff
+        run: git diff --no-ext-diff -- package-lock.json
+      - name: Audit generated lockfile
+        run: npm audit --audit-level=high
+      - name: Retain generated lockfile
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: generated-security-lock
+          path: package-lock.json
+          retention-days: 7
+          if-no-files-found: error
