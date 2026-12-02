@@ -383,7 +383,9 @@ describe("POST /api/enquiry", () => {
         expect(prepare).not.toHaveBeenCalled();
         expect(db.enquiries.size).toBe(0);
         expect(db.outbox).toHaveLength(0);
-        expect(logs).toEqual([{ event: "enquiry", outcome: "rate_limit_unavailable", status: 503 }]);
+        expect(logs).toEqual([
+          { event: "enquiry", outcome: "rate_limit_unavailable", status: 503 },
+        ]);
         expect(vi.getTimerCount()).toBe(0);
       },
     );
