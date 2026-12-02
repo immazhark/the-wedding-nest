@@ -385,6 +385,32 @@ describe("operator API", () => {
     expect(sql.prepare("SELECT COUNT(*) AS c FROM operator_audit").get()).toEqual({ c: 0 });
   });
 
+  it("does not acknowledge an ambiguous status batch with surplus results", async () => {
+    const actualBatch = db.batch.bind(db);
+    const batch = vi.spyOn(db, "batch").mockImplementation(async (statements) => [
+      ...(await actualBatch(statements)),
+      { meta: { changes: 0 } },
+    ]);
+    const path = `/api/operator/enquiries/${ID_A}/status`;
+    for (const to of ["contacted", "booked"]) {
+      const response = await call("POST", path, { from: "new", to });
+      expect(response.status).toBe(503);
+      expect(await response.json()).toEqual({ error: "status_update_unavailable" });
+      expect(response.headers.get("cache-control")).toBe("no-store");
+    }
+    expect(batch).toHaveBeenCalledTimes(2);
+    const detail = await call("GET", `/api/operator/enquiries/${ID_A}`);
+    expect(await detail.json()).toMatchObject({
+      enquiry: { status: "contacted" },
+      history: [{ from: "new", to: "contacted" }],
+    });
+    expect(sql.prepare("SELECT COUNT(*) AS c FROM operator_audit").get()).toEqual({ c: 1 });
+    expect(logs).toEqual([
+      { event: "operator", action: "status", outcome: "transaction_failed" },
+      { event: "operator", action: "status", outcome: "transaction_failed" },
+    ]);
+  });
+
   it("rolls back status and closure clock if the audit table is missing", async () => {
     sql.exec("DROP TABLE operator_audit");
     for (const to of ["contacted", "unsuccessful"]) {
