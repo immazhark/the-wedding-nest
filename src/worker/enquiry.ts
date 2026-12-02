@@ -38,6 +38,7 @@ export interface EnquiryDeps {
 export const MAX_BODY_BYTES = 16 * 1024;
 const SITEVERIFY = "https://challenges.cloudflare.com/turnstile/v0/siteverify";
 const SITEVERIFY_TIMEOUT_MS = 10_000;
+const RATE_LIMIT_TIMEOUT_MS = 3_000;
 const MAX_SITEVERIFY_RESPONSE_BYTES = 16 * 1024;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -144,12 +145,23 @@ export async function handleEnquiry(
 
   const ip = request.headers.get("cf-connecting-ip") ?? "";
   if (env.ENQUIRY_RATE_LIMITER) {
+    let timer: ReturnType<typeof setTimeout> | undefined;
     try {
-      const { success } = await env.ENQUIRY_RATE_LIMITER.limit({ key: ip || "unknown" });
+      // A limiter decision is a prerequisite, not a best-effort signal. Bound
+      // the wait without retrying the binding or letting a late allow reach D1.
+      const deadline = new Promise<never>((_resolve, reject) => {
+        timer = setTimeout(() => reject(new Error("rate_limit_timeout")), RATE_LIMIT_TIMEOUT_MS);
+      });
+      const { success } = await Promise.race([
+        env.ENQUIRY_RATE_LIMITER.limit({ key: ip || "unknown" }),
+        deadline,
+      ]);
       if (success === false) return fail(429, "rate_limited", { "retry-after": "60" });
       if (success !== true) return fail(503, "rate_limit_unavailable");
     } catch {
       return fail(503, "rate_limit_unavailable");
+    } finally {
+      clearTimeout(timer);
     }
   }
 
