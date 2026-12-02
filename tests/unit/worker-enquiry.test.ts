@@ -401,6 +401,101 @@ describe("POST /api/enquiry", () => {
     });
   });
 
+  describe("storage operation deadlines", () => {
+    beforeEach(() => vi.useFakeTimers());
+    afterEach(() => vi.useRealTimers());
+
+    it("does not verify or write after a stalled initial lookup", async () => {
+      let finish!: () => void;
+      const prepare = vi.spyOn(db, "prepare").mockImplementation(() => {
+        const statement = {
+          bind: () => statement,
+          first: <T>() =>
+            new Promise<T | null>((resolve) => {
+              finish = () => resolve(null);
+            }),
+          run: async () => ({ meta: { changes: 0 } }),
+        };
+        return statement;
+      });
+      const batch = vi.spyOn(db, "batch");
+      let response: Response | undefined;
+      const pending = call(request(ok())).then((res) => (response = res));
+      await vi.advanceTimersByTimeAsync(5_000);
+      expect(response?.status).toBe(503);
+      expect(await (await pending).json()).toEqual({ error: "storage_unavailable" });
+      finish();
+      await vi.advanceTimersByTimeAsync(0);
+      expect(prepare).toHaveBeenCalledTimes(1);
+      expect(turnstile).not.toHaveBeenCalled();
+      expect(batch).not.toHaveBeenCalled();
+      expect(vi.getTimerCount()).toBe(0);
+    });
+
+    it("keeps an uncertain committed batch retryable with the original key", async () => {
+      const actualBatch = db.batch.bind(db);
+      let finish!: () => void;
+      const batch = vi.spyOn(db, "batch").mockImplementationOnce(async (statements) => {
+        const results = await actualBatch(statements);
+        return new Promise((resolve) => {
+          finish = () => resolve(results);
+        });
+      });
+      let response: Response | undefined;
+      const pending = call(request(ok())).then((res) => (response = res));
+      await vi.advanceTimersByTimeAsync(5_000);
+      expect(response?.status).toBe(503);
+      expect(await (await pending).json()).toEqual({ error: "storage_unavailable" });
+      expect(response!.headers.get("cache-control")).toBe("no-store");
+      expect(db.enquiries.size).toBe(1);
+      expect(db.outbox).toHaveLength(1);
+      finish();
+      await vi.advanceTimersByTimeAsync(0);
+      const stored = db.enquiries.get(KEY)!;
+      const retry = await call(request(ok()));
+      expect(retry.status).toBe(200);
+      expect(await retry.json()).toEqual({ id: stored.id });
+      expect(batch).toHaveBeenCalledTimes(1);
+      expect(turnstile).toHaveBeenCalledTimes(1);
+      expect(db.outbox).toHaveLength(1);
+      expect(vi.getTimerCount()).toBe(0);
+    });
+
+    it("bounds the lost-race read-back and ignores a late rejection", async () => {
+      const actualPrepare = db.prepare.bind(db);
+      let rejectRead!: (error: Error) => void;
+      const prepare = vi.spyOn(db, "prepare").mockImplementation((query) => {
+        const statement = actualPrepare(query);
+        if (!query.startsWith("SELECT id, payload_json")) return statement;
+        if (prepare.mock.calls.length === 1) return statement;
+        return {
+          ...statement,
+          bind: () => ({
+            ...statement,
+            first: <T>() =>
+              new Promise<T | null>((_resolve, reject) => {
+                rejectRead = reject;
+              }),
+          }),
+        };
+      });
+      const batch = vi
+        .spyOn(db, "batch")
+        .mockResolvedValueOnce([{ meta: { changes: 0 } }, { meta: { changes: 0 } }]);
+      let response: Response | undefined;
+      const pending = call(request(ok())).then((res) => (response = res));
+      await vi.advanceTimersByTimeAsync(5_000);
+      expect(response?.status).toBe(503);
+      expect(await (await pending).json()).toEqual({ error: "storage_unavailable" });
+      rejectRead(new Error("private storage detail"));
+      await vi.advanceTimersByTimeAsync(0);
+      expect(batch).toHaveBeenCalledTimes(1);
+      expect(db.enquiries.size).toBe(0);
+      expect(db.outbox).toHaveLength(0);
+      expect(vi.getTimerCount()).toBe(0);
+    });
+  });
+
   it("never acknowledges an insert conflict if the stored row cannot be found", async () => {
     db.batch = async () => [{ meta: { changes: 0 } }, { meta: { changes: 0 } }];
     const res = await call(request(ok()));
