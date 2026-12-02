@@ -1,5 +1,12 @@
 # Design and engineering — living implementation matrix
 
+## Current evidence update — 2 December 2026 (latest)
+
+- Requirement 07.3: #307 is merged and combined-main CI 46822290619 passed; simulated safe-area evidence does not certify cutout hardware.
+- Requirement 07.4: #305 merged as bef898d after all exact-head checks passed in 46822369551, including keyboard Next, IME/modifiers and submission feedback. Physical keyboard/assistive-technology and combined-main acceptance remain separate.
+- Operator transaction integrity: #311 consolidates the identical fix and all regression cases from #312, which is closed as superseded. Current head a341eb1 awaits exact-head acceptance.
+- See [handoff](../HANDOFF.md) for evidence and preserved holds. No stricter performance, privacy, publication, accessibility or release gate is relaxed.
+
 ## Current evidence update — 2 December 2026 (IST)
 
 - Dependency security: #308 integrated and exact combined-main CI 46810181529 passed with zero vulnerabilities reported. Effective branch protection and full penetration testing remain unverified.

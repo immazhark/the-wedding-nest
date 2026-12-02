@@ -155,6 +155,8 @@ export function initPlanner(form: HTMLFormElement) {
     let busy = false;
     let reviewing = false;
     let reviewAttempt = 0;
+    const waitForCheck = "Please wait for the quick check above to finish, then send.";
+    const checkUnavailable = "The quick check couldn’t load. Please refresh the page.";
 
     const resetCheck = () => {
       token = "";
@@ -164,7 +166,7 @@ export function initPlanner(form: HTMLFormElement) {
     sendBtn.addEventListener("click", async () => {
       if (busy) return;
       if (!token) {
-        status.textContent = "Please wait for the quick check above to finish, then send.";
+        status.textContent = waitForCheck;
         return;
       }
       busy = true;
@@ -258,13 +260,16 @@ export function initPlanner(form: HTMLFormElement) {
               callback: (t: string) => {
                 if (!reviewing) return;
                 token = t;
-                status.textContent = "";
+                // A fresh token resolves verification feedback, not a failed send.
+                // Keep transaction outcomes visible until an explicit retry or navigation.
+                if (status.textContent === waitForCheck || status.textContent === checkUnavailable)
+                  status.textContent = "";
               },
               "expired-callback": () => (token = ""),
               "error-callback": () => {
                 if (!reviewing) return;
                 token = "";
-                status.textContent = "The quick check couldn’t load. Please refresh the page.";
+                status.textContent = checkUnavailable;
               },
             });
           } else resetCheck();
@@ -474,6 +479,38 @@ export function initPlanner(form: HTMLFormElement) {
   }
 
   errorEl.id = "planner-error-msg";
+
+  // The virtual keyboard's Next action and plain Enter should move within the
+  // current stage, not bypass a following optional or required text field.
+  form.addEventListener("keydown", (event) => {
+    if (
+      event.key !== "Enter" ||
+      event.defaultPrevented ||
+      event.isComposing ||
+      event.keyCode === 229 ||
+      event.repeat ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey
+    )
+      return;
+    const input = event.target;
+    if (!(input instanceof HTMLInputElement) || input.enterKeyHint !== "next") return;
+    const stage = input.closest<HTMLElement>("[data-stage]");
+    if (!stage || stage.hidden || stage.dataset["stage"] !== current) return;
+    const nextName =
+      input.name === "guestCount" ? "location" : input.name === "name" ? "phone" : null;
+    const nextInput = nextName ? form.elements.namedItem(nextName) : null;
+    if (
+      !(nextInput instanceof HTMLInputElement) ||
+      nextInput.disabled ||
+      nextInput.closest("[data-stage]") !== stage
+    )
+      return;
+    event.preventDefault();
+    nextInput.focus();
+  });
 
   form.addEventListener("submit", (e) => {
     e.preventDefault(); // stages advance in place; sending (if enabled) has its own button

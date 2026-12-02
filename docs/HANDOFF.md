@@ -1,5 +1,14 @@
 # Current handoff — 1 December 2026
 
+## Current integration checkpoint — 2 December 2026 (latest)
+
+- Main `bef898dd29c898e77dfb7714476e3f039eb11be9` includes #305, #307 and #308. #307 combined-main CI 46822290619 succeeded. #305 exact head 8bbd32d passed all three jobs in 46822369551 and Workers preview da7d615f-22d1-4c95-a04b-41413e136a50; 500 unit, 447 browser and 334 Workers-runtime passes (47/126 configured skips), zero dependency vulnerabilities. Desktop/mobile keyboard Next, IME/modifier and submission-lock cases passed. No unresolved review threads; squash merge confirmed. Combined-main acceptance at bef898d must be reconciled.
+- Operator batch integrity: concurrent #311 and #312 had identical source fixes. #311 prior head a08901d passed CI 46823027585 and its preview; #312 verify stopped at formatting only, so no unit result from that run is claimed. Consolidated all three regression cases (including committed SQLite write followed by uncertain acknowledgement and authoritative read-back) into #311 at `a341eb196b5416e9d1ee2e42eebf6fb45c429dcf`, applying the exact hosted formatter correction. Complete tree delta against bef898d is operator-api.ts and its unit test only. #312 closed as superseded; branch/history retained. New exact-head acceptance required.
+- Cloudflare account entitlements read returned 69 records but no matching rate-limiter binding entitlement; subscription read returned HTTP 403 (billing:read not granted). This does not prove the binding is unavailable or chargeable. #64 remains held. #300/#302/#303 retain their existing policy/lifecycle holds.
+- Next: verify the consolidated #311 candidate and combined-main at bef898d; reconcile documentation acceptance and integrate eligible changes without altering deployment or operational gates. Keep actual cutout hardware, physical keyboards, manual assistive technology, final field CWV and live operational acceptance separately unverified.
+
+Earlier checkpoints are historical.
+
 ## Current integration checkpoint — 2 December 2026 (IST)
 
 - Main `e68bcdf75c229c1f4124f9a56fd067bc4702beb5` includes #308 scoped Miniflare `ws` 8.23.0 remediation (`48dc2be06c70dbed2455a1687d7bc422a5f5c4a3`) and #307 mobile navigation safe-area clearance. #308 exact head ccfa881 passed all three CI jobs on run 46802544450 attempt 2 and Workers preview build 1ce58323-2b91-43c6-9694-a13aa70d2259. Combined-main security run 46810181529 passed; job 143218151747 reported zero dependency vulnerabilities, 500 unit, 441 browser and 328 Workers-runtime passes (47/126 configured skips). Both main and isolated staging Workers Builds passed at 48dc2be. SEC-001 is closed for that dependency tree, not a general security certification.

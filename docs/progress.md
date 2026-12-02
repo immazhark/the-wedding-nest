@@ -1,5 +1,9 @@
 # Project progress — reconciled 27 November 2026
 
+## Current execution state — 2 December 2026 (latest)
+
+See [handoff](HANDOFF.md). #308 and #307 are integrated with successful combined-main CI. #305 merged as `bef898d` after exact-head CI 46822369551 and successful preview; current main acceptance is separate. #311 consolidates the operator acknowledgement correction and both regression sets at `a341eb1`; duplicate #312 closed. #300/#302/#303 and #64 remain held. No release or operational gate altered.
+
 ## Current execution state — 2 December 2026 (IST)
 
 See the [current handoff](HANDOFF.md) for canonical exact-head, CI and preview evidence. Security remediation #308 has merged and combined-main CI 46810181529 passed with zero reported dependency vulnerabilities. #307 navigation safe-area fix has merged as `e68bcdf`, with combined-main acceptance pending at this checkpoint. #305 is synchronized at `8bbd32d` and requires fresh head acceptance. #300/#302/#303 and #64 retain explicit holds. The source changes authorize no release or operational activation.
