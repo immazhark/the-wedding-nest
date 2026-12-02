@@ -218,9 +218,14 @@ export async function handleOperatorApi(
             "SELECT ?1, ?2, ?3, ?4, ?5 WHERE changes() = 1",
         )
         .bind(at, ctx.operator, id, String(from), String(to));
-      const [updated, recorded] = await db.batch([update, audit]);
-      const changes = updated?.meta.changes;
-      if ((changes !== 0 && changes !== 1) || recorded?.meta.changes !== changes) {
+      const results = await db.batch([update, audit]);
+      const [updated, recorded] = results;
+      const changes = updated?.meta?.changes;
+      if (
+        results.length !== 2 ||
+        (changes !== 0 && changes !== 1) ||
+        recorded?.meta?.changes !== changes
+      ) {
         throw new Error("Unexpected operator batch result");
       }
       applied = changes === 1;
