@@ -1,5 +1,13 @@
 # Design and engineering — living implementation matrix
 
+## Current evidence update — 2 December 2026 (IST)
+
+- Dependency security: #308 integrated and exact combined-main CI 46810181529 passed with zero vulnerabilities reported. Effective branch protection and full penetration testing remain unverified.
+- Requirement 07.3: #306 gallery and #307 navigation safe-area source corrections integrated; #307 exact-head desktop/mobile and Workers-runtime simulated geometry passed. Actual cutout hardware and final combined-main evidence remain unverified at this checkpoint.
+- Requirement 07.4: #305 has passed the prior synchronized head's browser regressions, including the submission-lock case. Current head 8bbd32d adds the already-integrated navigation correction and needs fresh acceptance; physical keyboard behavior is unverified.
+- Requirements 09.1, 12.2 and 13.4: #296 breadcrumbs and #298 service-specific editorial template copy integrated, with #297 reconciling the review packet. Synthetic fixtures are not publication or media-rights approval.
+- The [current handoff](../HANDOFF.md) is authoritative for integration status; the earlier matrix entries below are historical where superseded. Strict D2 budgets, final rendered/manual accessibility, field performance, creative review and all release gates remain unchanged.
+
 ## Current evidence update — 1 December 2026 (IST)
 
 #295 held-pagination focus fix integrated as `47db9c7` after exact-head CI 46612513690 and successful Workers Build; hosted desktop/mobile focus regression passed. These checks do not establish deployed authenticated transaction or physical-device acceptance.
