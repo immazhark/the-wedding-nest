@@ -8,6 +8,7 @@ import { InvalidEnquiryTransition, prepareAdvanceEnquiryStatus } from "./operato
 import { prepareMarkEnquiryUnsuccessful } from "./privacy";
 import type { D1Like, D1PreparedLike } from "./types";
 import { BodyReadTimeout, readBody } from "./request-body";
+import { withStorageDeadline } from "./storage-deadline";
 
 export interface OperatorStatement extends D1PreparedLike {
   bind(...values: unknown[]): OperatorStatement;
@@ -90,14 +91,16 @@ export async function handleOperatorApi(
     }
     const where = conditions.length ? `WHERE ${conditions.join(" AND ")} ` : "";
     // IDs break timestamp ties; one extra row determines whether more exist.
-    const { results } = await db
-      .prepare(
-        "SELECT id, created_at, status, payload_json FROM enquiries " +
-          where +
-          "ORDER BY created_at DESC, id DESC LIMIT ?",
-      )
-      .bind(...parameters, limit + 1)
-      .all<{ id: string; created_at: string; status: string; payload_json: string }>();
+    const { results } = await withStorageDeadline(
+      db
+        .prepare(
+          "SELECT id, created_at, status, payload_json FROM enquiries " +
+            where +
+            "ORDER BY created_at DESC, id DESC LIMIT ?",
+        )
+        .bind(...parameters, limit + 1)
+        .all<{ id: string; created_at: string; status: string; payload_json: string }>(),
+    );
     const page = results.slice(0, limit);
     const last = page.at(-1);
     return json(200, {
@@ -120,30 +123,34 @@ export async function handleOperatorApi(
   if (detail) {
     if (request.method !== "GET")
       return json(405, { error: "method_not_allowed" }, { allow: "GET" });
-    const row = await db
-      .prepare(
-        "SELECT id, created_at, status, unsuccessful_at, marketing_consent, consent_at, payload_json FROM enquiries WHERE id = ?1",
-      )
-      .bind(detail[1]!.toLowerCase())
-      .first<{
-        id: string;
-        created_at: string;
-        status: string;
-        unsuccessful_at: string | null;
-        marketing_consent: number;
-        consent_at: string;
-        payload_json: string;
-      }>();
+    const row = await withStorageDeadline(
+      db
+        .prepare(
+          "SELECT id, created_at, status, unsuccessful_at, marketing_consent, consent_at, payload_json FROM enquiries WHERE id = ?1",
+        )
+        .bind(detail[1]!.toLowerCase())
+        .first<{
+          id: string;
+          created_at: string;
+          status: string;
+          unsuccessful_at: string | null;
+          marketing_consent: number;
+          consent_at: string;
+          payload_json: string;
+        }>(),
+    );
     if (!row) return json(404, { error: "not_found" });
     // Keep enquiry details readable, but never represent a failed audit query as empty history.
     let history: { at: string; operator: string; from: string; to: string }[] | null = null;
     try {
-      const { results } = await db
-        .prepare(
-          "SELECT at, operator, from_status, to_status FROM operator_audit WHERE enquiry_id = ?1 ORDER BY id DESC LIMIT 20",
-        )
-        .bind(row.id)
-        .all<{ at: string; operator: string; from_status: string; to_status: string }>();
+      const { results } = await withStorageDeadline(
+        db
+          .prepare(
+            "SELECT at, operator, from_status, to_status FROM operator_audit WHERE enquiry_id = ?1 ORDER BY id DESC LIMIT 20",
+          )
+          .bind(row.id)
+          .all<{ at: string; operator: string; from_status: string; to_status: string }>(),
+      );
       history = results.map((h) => ({
         at: h.at,
         operator: h.operator,
@@ -218,7 +225,7 @@ export async function handleOperatorApi(
             "SELECT ?1, ?2, ?3, ?4, ?5 WHERE changes() = 1",
         )
         .bind(at, ctx.operator, id, String(from), String(to));
-      const results = await db.batch([update, audit]);
+      const results = await withStorageDeadline(db.batch([update, audit]));
       const [updated, recorded] = results;
       const changes = updated?.meta?.changes;
       if (

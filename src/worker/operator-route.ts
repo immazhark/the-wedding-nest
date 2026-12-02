@@ -1,6 +1,7 @@
 /** Routes /operator (UI) and /api/operator/* behind operator authentication. */
 import { handleOperatorApi, type OperatorD1 } from "./operator-api";
 import type { FetcherLike } from "./types";
+import { withStorageDeadline } from "./storage-deadline";
 import {
   readDeliveryOverview,
   readHeldDeliveries,
@@ -53,7 +54,9 @@ export async function routeOperator(
         );
       }
       try {
-        const overview = await readDeliveryOverview(env.DB as OperatorD1, deps.now());
+        const overview = await withStorageDeadline(
+          readDeliveryOverview(env.DB as OperatorD1, deps.now()),
+        );
         return Response.json(overview, { headers: BASE });
       } catch {
         deps.log({ event: "operator", action: "delivery_overview", outcome: "unavailable" });
@@ -69,11 +72,13 @@ export async function routeOperator(
       }
       const query = new URL(request.url).searchParams;
       try {
-        const held = await readHeldDeliveries(env.DB as DeliveryD1, deps.now(), {
-          limit: query.get("limit"),
-          after: query.get("after"),
-          afterId: query.get("afterId"),
-        });
+        const held = await withStorageDeadline(
+          readHeldDeliveries(env.DB as DeliveryD1, deps.now(), {
+            limit: query.get("limit"),
+            after: query.get("after"),
+            afterId: query.get("afterId"),
+          }),
+        );
         return Response.json(held, { headers: BASE });
       } catch (error) {
         if (error instanceof InvalidHeldDeliveryQuery) {
