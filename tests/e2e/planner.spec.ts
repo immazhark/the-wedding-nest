@@ -830,3 +830,55 @@ test("stage transitions know their direction", async ({ page }) => {
   await page.getByRole("button", { name: "← Back" }).click();
   await expect(page.locator("[data-planner-form]")).toHaveAttribute("data-direction", "back");
 });
+
+test("keyboard Next advances within the planner stage instead of skipping fields", async ({
+  page,
+}) => {
+  await page.getByRole("checkbox", { name: "Nikah" }).check();
+  await next(page);
+  await page.getByRole("radio", { name: /End-to-end planning/ }).check();
+  await next(page);
+  await next(page);
+  const guests = page.getByLabel(/Approximate guests/);
+  const venue = page.getByLabel(/Venue or area/);
+  await expect(guests).toHaveAttribute("enterkeyhint", "next");
+  await guests.fill("250");
+  await guests.press("Enter");
+  await expect(venue).toBeFocused();
+  await expect(guests).toBeVisible();
+  await venue.fill("Fictional venue");
+  await next(page);
+  const name = page.getByLabel("Your name");
+  const phone = page.getByLabel("Phone or WhatsApp number");
+  await expect(name).toHaveAttribute("enterkeyhint", "next");
+  await name.fill("Fictional visitor");
+  await name.press("Enter");
+  await expect(phone).toBeFocused();
+  await expect(heading(page)).toHaveText("How should we reach you?");
+  await phone.fill("9876543210");
+  await page.getByRole("checkbox", { name: /I agree/ }).check();
+  await next(page);
+  await expect(heading(page)).toHaveText("Review your plan");
+  await expect(page.locator("[data-summary]")).toContainText("Fictional venue");
+  await expect(page.locator("[data-summary]")).toContainText("Fictional visitor");
+});
+
+test("keyboard Next does not intercept an IME composition or modified Enter", async ({ page }) => {
+  await completeToContact(page);
+  const name = page.getByLabel("Your name");
+  await name.focus();
+  for (const init of [{ isComposing: true }, { shiftKey: true }, { repeat: true }]) {
+    const prevented = await name.evaluate((element, options) => {
+      const event = new KeyboardEvent("keydown", {
+        key: "Enter",
+        bubbles: true,
+        cancelable: true,
+        ...options,
+      });
+      element.dispatchEvent(event);
+      return event.defaultPrevented;
+    }, init);
+    expect(prevented).toBe(false);
+    await expect(name).toBeFocused();
+  }
+});
