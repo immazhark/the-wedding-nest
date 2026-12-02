@@ -342,6 +342,63 @@ describe("POST /api/enquiry", () => {
     expect(turnstile).not.toHaveBeenCalled();
   });
 
+  describe("rate-limit decision deadline", () => {
+    beforeEach(() => vi.useFakeTimers());
+    afterEach(() => vi.useRealTimers());
+
+    it.each(["allow", "reject"])(
+      "fails closed on a stalled limiter even if it later settles: %s",
+      async (late) => {
+        let resolveLimit!: (result: { success: boolean }) => void;
+        let rejectLimit!: (error: Error) => void;
+        const limit = vi.fn(
+          () =>
+            new Promise<{ success: boolean }>((resolve, reject) => {
+              resolveLimit = resolve;
+              rejectLimit = reject;
+            }),
+        );
+        env.ENQUIRY_RATE_LIMITER = { limit };
+        const prepare = vi.spyOn(db, "prepare");
+        const logs: Record<string, string | number | boolean>[] = [];
+        let response: Response | undefined;
+        const pending = handleEnquiry(request(ok()), env, {
+          fetch: turnstile as unknown as typeof fetch,
+          log: (entry) => logs.push(entry),
+        }).then((res) => (response = res));
+        await vi.advanceTimersByTimeAsync(0);
+        expect(limit).toHaveBeenCalledTimes(1);
+        await vi.advanceTimersByTimeAsync(2_999);
+        expect(response).toBeUndefined();
+        await vi.advanceTimersByTimeAsync(1);
+        expect(response?.status).toBe(503);
+        await pending;
+        expect(await response!.json()).toEqual({ error: "rate_limit_unavailable" });
+        expect(response!.headers.get("cache-control")).toBe("no-store");
+        if (late === "allow") resolveLimit({ success: true });
+        else rejectLimit(new Error("private limiter detail"));
+        await vi.advanceTimersByTimeAsync(0);
+        expect(limit).toHaveBeenCalledTimes(1);
+        expect(turnstile).not.toHaveBeenCalled();
+        expect(prepare).not.toHaveBeenCalled();
+        expect(db.enquiries.size).toBe(0);
+        expect(db.outbox).toHaveLength(0);
+        expect(logs).toEqual([{ event: "enquiry", outcome: "rate_limit_unavailable", status: 503 }]);
+        expect(vi.getTimerCount()).toBe(0);
+      },
+    );
+
+    it("clears the deadline after a prompt decision", async () => {
+      for (const success of [false, true]) {
+        env.ENQUIRY_RATE_LIMITER = { limit: async () => ({ success }) };
+        expect((await call(request(ok()))).status).toBe(success ? 201 : 429);
+        expect(vi.getTimerCount()).toBe(0);
+      }
+      expect(db.enquiries.size).toBe(1);
+      expect(db.outbox).toHaveLength(1);
+    });
+  });
+
   it("never acknowledges an insert conflict if the stored row cannot be found", async () => {
     db.batch = async () => [{ meta: { changes: 0 } }, { meta: { changes: 0 } }];
     const res = await call(request(ok()));
