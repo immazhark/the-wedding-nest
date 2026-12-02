@@ -385,10 +385,9 @@ describe("operator API", () => {
     expect(sql.prepare("SELECT COUNT(*) AS c FROM operator_audit").get()).toEqual({ c: 0 });
   });
 
-  it.each([0, 1])("rejects an extra batch result when the first two report %i changes", async (changes) => {
-    const batch = vi.spyOn(db, "batch").mockResolvedValue(
-      Array.from({ length: 3 }, () => ({ meta: { changes } })),
-    );
+  it.each([0, 1])("rejects an extra batch result with %i changes", async (changes) => {
+    const results = Array.from({ length: 3 }, () => ({ meta: { changes } }));
+    const batch = vi.spyOn(db, "batch").mockResolvedValue(results);
     const response = await call("POST", `/api/operator/enquiries/${ID_A}/status`, {
       from: "new",
       to: "contacted",
@@ -397,9 +396,7 @@ describe("operator API", () => {
     expect(await response.json()).toEqual({ error: "status_update_unavailable" });
     expect(response.headers.get("cache-control")).toBe("no-store");
     expect(batch).toHaveBeenCalledTimes(1);
-    expect(logs).toEqual([
-      { event: "operator", action: "status", outcome: "transaction_failed" },
-    ]);
+    expect(logs).toEqual([{ event: "operator", action: "status", outcome: "transaction_failed" }]);
   });
 
   it("rolls back status and closure clock if the audit table is missing", async () => {
