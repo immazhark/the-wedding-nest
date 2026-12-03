@@ -454,7 +454,9 @@ describe("operator API", () => {
         enquiry: { status: "contacted" },
         history: [{ from: "new", to: "contacted" }],
       });
-      expect(logs).toEqual([{ event: "operator", action: "status", outcome: "transaction_failed" }]);
+      expect(logs).toEqual([
+        { event: "operator", action: "status", outcome: "transaction_failed" },
+      ]);
       expect(vi.getTimerCount()).toBe(0);
     } finally {
       vi.useRealTimers();
