@@ -1,6 +1,11 @@
 # Design and engineering — living implementation matrix
 
-## Current evidence update — 2 December 2026 (latest)
+## Current evidence update — 3 December 2026 (latest)
+
+- Operator transaction integrity: #311 merged (`74ffc6f`), superseding the pending note below. #314 (`b0ef7af`, combined-main CI 46890289577) and #315 (`b4a2f46`, exact-head CI 47043156120 on `9c0110b`) bound enquiry and operator storage acknowledgements without retrying writes. Combined-main CI for `b4a2f46` is pending; not inferred.
+- Font budget (D2) remains unmet: 178,916 encoded bytes vs 60,000, no change made. No performance, privacy, publication, accessibility or release gate is relaxed; see [handoff](../HANDOFF.md).
+
+## Current evidence update — 2 December 2026
 
 - Requirement 07.3: #307 is merged and combined-main CI 46822290619 passed; simulated safe-area evidence does not certify cutout hardware.
 - Requirement 07.4: #305 merged as bef898d after all exact-head checks passed in 46822369551, including keyboard Next, IME/modifiers and submission feedback. Physical keyboard/assistive-technology and combined-main acceptance remain separate.
