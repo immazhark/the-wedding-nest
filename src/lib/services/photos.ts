@@ -65,7 +65,7 @@ interface Source {
 
 const SOURCES: Record<string, Source> = {
   "hyderabadi-wedding-catering": {
-    hero: `${ev}catering/hero-biryani-hall/01-biryani-hall-banner.jpg`,
+    hero: `${ev}catering/hero-table-banner/01-table-spread-banner.jpg`,
     menus: [
       `${ev}catering/menu-deccani-platter/01-rolls-platter.jpg`,
       `${ev}catering/menu-nawabi-biryani/01-biryani-with-menu-stand.jpg`,
