@@ -1,5 +1,9 @@
 # Current handoff — 1 December 2026
 
+## Current font evidence candidate — 3 December 2026
+
+Reconciled main `91d9c2c` and successful combined-main CI 47064516272; #315 is already integrated and #320 remains a separate owner-review draft. Branch `test/above-fold-font-evidence` adds six local-static Chromium desktop/mobile diagnostics for home, planner and catering: visible text-node range intersections, declared styles, actual platform-font usage, startup font resource bytes and viewport screenshots. Platform glyph counts can include descendants/outside the viewport; this does not assign network bytes exclusively to above-fold text or certify CWV. Typography, assets, budgets and release flags are unchanged. Local 515 unit tests and format pass; Astro check has zero errors/warnings and one existing keyCode deprecation hint. Browser execution blocked by missing Chromium and browser-download HTTP 403; hosted acceptance required before merge. All #64/#300/#302/#303 holds remain.
+
 ## Current integration checkpoint — 3 December 2026 (latest)
 
 - Main `b4a2f4688cf17397ebf54f396565196853f53c8e` includes #311 (`74ffc6f`), #313 (`98e220b`), #314 (`b0ef7af`) and #315. #314 combined-main CI 46890289577 succeeded.
