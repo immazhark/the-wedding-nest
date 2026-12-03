@@ -427,6 +427,74 @@ describe("operator API", () => {
     ]);
   });
 
+  it("bounds a committed status acknowledgement without replaying the write", async () => {
+    vi.useFakeTimers();
+    try {
+      const actualBatch = db.batch.bind(db);
+      let finish!: () => void;
+      const batch = vi.spyOn(db, "batch").mockImplementationOnce(async (statements) => {
+        const results = await actualBatch(statements);
+        return new Promise((resolve) => {
+          finish = () => resolve(results);
+        });
+      });
+      let response: Response | undefined;
+      const pending = call("POST", `/api/operator/enquiries/${ID_A}/status`, {
+        from: "new",
+        to: "contacted",
+      }).then((res) => (response = res));
+      await vi.advanceTimersByTimeAsync(5_000);
+      expect(response?.status).toBe(503);
+      expect(await (await pending).json()).toEqual({ error: "status_update_unavailable" });
+      finish();
+      await vi.advanceTimersByTimeAsync(0);
+      expect(batch).toHaveBeenCalledTimes(1);
+      const detail = await call("GET", `/api/operator/enquiries/${ID_A}`);
+      expect(await detail.json()).toMatchObject({
+        enquiry: { status: "contacted" },
+        history: [{ from: "new", to: "contacted" }],
+      });
+      expect(logs).toEqual([
+        { event: "operator", action: "status", outcome: "transaction_failed" },
+      ]);
+      expect(vi.getTimerCount()).toBe(0);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("keeps detail readable but marks a stalled audit history unavailable", async () => {
+    vi.useFakeTimers();
+    try {
+      const actualPrepare = db.prepare.bind(db);
+      vi.spyOn(db, "prepare").mockImplementation((query) => {
+        const statement = actualPrepare(query);
+        if (!query.includes("FROM operator_audit")) return statement;
+        return {
+          ...statement,
+          bind: () => ({
+            ...statement,
+            all: <T>() => new Promise<{ results: T[] }>(() => {}),
+          }),
+        };
+      });
+      let response: Response | undefined;
+      const pending = call("GET", `/api/operator/enquiries/${ID_A}`).then(
+        (res) => (response = res),
+      );
+      await vi.advanceTimersByTimeAsync(5_000);
+      expect(response?.status).toBe(200);
+      expect(await (await pending).json()).toMatchObject({
+        enquiry: { id: ID_A, status: "new" },
+        history: null,
+      });
+      expect(logs).toEqual([{ event: "operator", action: "history", outcome: "unavailable" }]);
+      expect(vi.getTimerCount()).toBe(0);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("rolls back status and closure clock if the audit table is missing", async () => {
     sql.exec("DROP TABLE operator_audit");
     for (const to of ["contacted", "unsuccessful"]) {

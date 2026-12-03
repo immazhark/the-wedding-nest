@@ -15,6 +15,7 @@ import {
 import { validateEnquiry } from "../lib/enquiry/validate";
 import type { D1Like, RateLimiterLike } from "./types";
 import { BodyReadTimeout, readBody } from "./request-body";
+import { withStorageDeadline } from "./storage-deadline";
 
 export { BODY_READ_TIMEOUT_MS } from "./request-body";
 
@@ -39,7 +40,6 @@ export const MAX_BODY_BYTES = 16 * 1024;
 const SITEVERIFY = "https://challenges.cloudflare.com/turnstile/v0/siteverify";
 const SITEVERIFY_TIMEOUT_MS = 10_000;
 const RATE_LIMIT_TIMEOUT_MS = 3_000;
-const STORAGE_TIMEOUT_MS = 5_000;
 const MAX_SITEVERIFY_RESPONSE_BYTES = 16 * 1024;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -78,21 +78,6 @@ async function verifyTurnstile(form: FormData, fetcher: typeof fetch): Promise<u
   })();
   try {
     return await Promise.race([verification, deadline]);
-  } finally {
-    clearTimeout(timer);
-  }
-}
-
-/** Bound a single binding acknowledgement, not the provider operation itself.
- * A timed-out write may already have committed. Never retry it automatically.
- */
-async function withStorageDeadline<T>(operation: Promise<T>): Promise<T> {
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  const deadline = new Promise<never>((_resolve, reject) => {
-    timer = setTimeout(() => reject(new Error("storage_timeout")), STORAGE_TIMEOUT_MS);
-  });
-  try {
-    return await Promise.race([operation, deadline]);
   } finally {
     clearTimeout(timer);
   }
