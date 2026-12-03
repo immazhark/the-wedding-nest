@@ -2,7 +2,7 @@
 
 ## Current execution state — 3 December 2026 (latest)
 
-See [handoff](HANDOFF.md). #315 (operator storage acknowledgement deadlines) merged as `b4a2f46` after exact-head CI 47043156120 on `9c0110b` (formatter-only correction to the prior failing head). #311, #313 and #314 are on main. Combined-main CI for `b4a2f46` (47044504032) pending at this checkpoint. Font budget still unmet (178,916 vs 60,000), no change made. #300/#302/#303 and #64 remain held. No release or operational gate altered.
+See [handoff](HANDOFF.md). #315 (operator storage acknowledgement deadlines) merged as `b4a2f46` after exact-head CI 47043156120 on `9c0110b` (formatter-only correction to the prior failing head). #311, #313 and #314 are on main. Combined-main CI for `b4a2f46` (47044504032) succeeded; #316 docs reconciliation merged as `63ec19d`. Font budget still unmet (178,916 vs 60,000), no change made. #300/#302/#303 and #64 remain held. No release or operational gate altered.
 
 ## Current execution state — 2 December 2026
 
