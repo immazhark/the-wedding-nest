@@ -1,5 +1,9 @@
 # Project progress — reconciled 27 November 2026
 
+## Current execution state — 3 December 2026 (catering hero, draft)
+
+Draft PR: catering hero now uses owner-approved `TWN8A1416.JPG` (sharp full-table frame with the Wedding Nest banner), release ref `TWN-REL-2026-T0066`, owner-confirmed in session on 3 Dec 2026. New manifest `src/content/media/tranche-eight.json`; web asset 2400x1600 JPEG (380 KB) in `src/assets/events/catering/hero-table-banner/`; original untouched outside the repo. Split-hero encoder quality lowered 80 -> 56 so the selected hero stays inside the 90,000-byte D2 image budget (the sharper frame measured 109,712 B at 960w and 157,218 B at 1280w at quality 80; budget not changed). Known limitation: the desktop split hero panel is tall (about 747x1021 at 1280 wide), so `object-fit: cover` shows the top two-thirds of the landscape frame (hall and arches) above the fold with the food near the bottom edge; mobile and tablet show the full spread with the banner. Fixing desktop needs a hero-layout change that the catering page's ~10-byte startup CSS headroom does not currently allow. Not merged: media publication is owner-gated. The previous hero asset and manifest entry are unchanged. Frames `048A1417`-`1423` show people and need their own releases; `048A1415` is an uncropped-banner alternative.
+
 ## Current execution state — 3 December 2026 (latest)
 
 See [handoff](HANDOFF.md). #315 (operator storage acknowledgement deadlines) merged as `b4a2f46` after exact-head CI 47043156120 on `9c0110b` (formatter-only correction to the prior failing head). #311, #313 and #314 are on main. Combined-main CI for `b4a2f46` (47044504032) succeeded; #316 docs reconciliation merged as `63ec19d`. Font budget still unmet (178,916 vs 60,000), no change made. #300/#302/#303 and #64 remain held. No release or operational gate altered.
