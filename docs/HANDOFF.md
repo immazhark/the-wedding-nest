@@ -7,6 +7,8 @@
 - Font budget unchanged: last hosted measurement 178,916 encoded bytes against the 60,000 target; no subsetting, instancing or typography change made. A local measurement attempt did not run (Playwright web server failed to start), so no new numbers are claimed. Smaller Fraunces files drop the optical-size axis and are not render-equivalent.
 - #300 -> #302 -> #303 and #64 remain held; migration 0007, resolver flags, notifications and retention execution untouched. No release, domain, indexing, intake or publication gate changed. Real devices, assistive technology, field CWV and production acceptance remain unverified.
 - Windows note: `core.autocrlf=true` makes `prettier --check` flag every file locally; use `--end-of-line lf` when checking.
+- Since `b4a2f46`: #316, #317, #318 (readDeliveryOverview measurement, no cache) and #319 (hero secondary links, `6b1c738`; CI passed all four checks) are merged. #320 (catering hero from owner-approved `048A1416`, ref T0066) is a green draft (head `384132b`, CI 47056541764 all jobs, Cloudflare preview built) awaiting owner review; media is owner-gated and it is not merged. Hero image encoder quality for the split hero is 56 to stay inside the unchanged 90,000-byte D2 ceiling. Pending owner decisions are listed in [launch decisions](launch-decisions.md).
+- Local e2e note: another project on this machine can hold port 4321, which breaks the default Playwright web server. Serve this build on a free port and run with `PLAYWRIGHT_BASE_URL` (no web server is started then). Local Chromium desktop+mobile on #319's build: 376 passed, 86 configured skips, 0 failed.
 
 Earlier checkpoints are historical.
 
