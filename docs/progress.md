@@ -1,6 +1,10 @@
 # Project progress — reconciled 27 November 2026
 
-## Current execution state — 2 December 2026 (latest)
+## Current execution state — 3 December 2026 (latest)
+
+See [handoff](HANDOFF.md). #315 (operator storage acknowledgement deadlines) merged as `b4a2f46` after exact-head CI 47043156120 on `9c0110b` (formatter-only correction to the prior failing head). #311, #313 and #314 are on main. Combined-main CI for `b4a2f46` (47044504032) pending at this checkpoint. Font budget still unmet (178,916 vs 60,000), no change made. #300/#302/#303 and #64 remain held. No release or operational gate altered.
+
+## Current execution state — 2 December 2026
 
 See [handoff](HANDOFF.md). #308 and #307 are integrated with successful combined-main CI. #305 merged as `bef898d` after exact-head CI 46822369551 and successful preview; current main acceptance is separate. #311 consolidates the operator acknowledgement correction and both regression sets at `a341eb1`; duplicate #312 closed. #300/#302/#303 and #64 remain held. No release or operational gate altered.
 

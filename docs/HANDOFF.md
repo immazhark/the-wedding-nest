@@ -1,6 +1,16 @@
 # Current handoff — 1 December 2026
 
-## Current integration checkpoint — 2 December 2026 (latest)
+## Current integration checkpoint — 3 December 2026 (latest)
+
+- Main `b4a2f4688cf17397ebf54f396565196853f53c8e` includes #311 (`74ffc6f`), #313 (`98e220b`), #314 (`b0ef7af`) and #315. #314 combined-main CI 46890289577 succeeded.
+- #315 bounded authenticated operator storage acknowledgements (list, detail, history, status batch) with the shared 5-second guard: generic 503, `history: null` on a history-only outage, compare-and-set preserved, atomic conditional audit insert, no automatic write retry. Prior head `f35d020` failed `verify` (CI 46890704012) on formatting only, in `tests/unit/operator-api.test.ts`; the exact correction (one wrapped line, no assertion change) is `9c0110b`. CI 47043156120 on that head passed verify, editorial-fixtures, cross-browser-layout and the Workers preview build; no review threads, mergeable and clean. Local pre-push: 515 unit tests and `astro check` 0 errors. Squash merge `b4a2f46`. Combined-main CI 47044504032 was in progress at this checkpoint; its result is not inferred.
+- Font budget unchanged: last hosted measurement 178,916 encoded bytes against the 60,000 target; no subsetting, instancing or typography change made. A local measurement attempt did not run (Playwright web server failed to start), so no new numbers are claimed. Smaller Fraunces files drop the optical-size axis and are not render-equivalent.
+- #300 -> #302 -> #303 and #64 remain held; migration 0007, resolver flags, notifications and retention execution untouched. No release, domain, indexing, intake or publication gate changed. Real devices, assistive technology, field CWV and production acceptance remain unverified.
+- Windows note: `core.autocrlf=true` makes `prettier --check` flag every file locally; use `--end-of-line lf` when checking.
+
+Earlier checkpoints are historical.
+
+## Current integration checkpoint — 2 December 2026
 
 - Main `bef898dd29c898e77dfb7714476e3f039eb11be9` includes #305, #307 and #308. #307 combined-main CI 46822290619 succeeded. #305 exact head 8bbd32d passed all three jobs in 46822369551 and Workers preview da7d615f-22d1-4c95-a04b-41413e136a50; 500 unit, 447 browser and 334 Workers-runtime passes (47/126 configured skips), zero dependency vulnerabilities. Desktop/mobile keyboard Next, IME/modifier and submission-lock cases passed. No unresolved review threads; squash merge confirmed. Combined-main acceptance at bef898d must be reconciled.
 - Operator batch integrity: concurrent #311 and #312 had identical source fixes. #311 prior head a08901d passed CI 46823027585 and its preview; #312 verify stopped at formatting only, so no unit result from that run is claimed. Consolidated all three regression cases (including committed SQLite write followed by uncertain acknowledgement and authoritative read-back) into #311 at `a341eb196b5416e9d1ee2e42eebf6fb45c429dcf`, applying the exact hosted formatter correction. Complete tree delta against bef898d is operator-api.ts and its unit test only. #312 closed as superseded; branch/history retained. New exact-head acceptance required.
