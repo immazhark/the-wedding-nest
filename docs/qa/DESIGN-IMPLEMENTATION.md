@@ -2,7 +2,7 @@
 
 ## Current evidence update — 3 December 2026 (latest)
 
-- Operator transaction integrity: #311 merged (`74ffc6f`), superseding the pending note below. #314 (`b0ef7af`, combined-main CI 46890289577) and #315 (`b4a2f46`, exact-head CI 47043156120 on `9c0110b`) bound enquiry and operator storage acknowledgements without retrying writes. Combined-main CI for `b4a2f46` is pending; not inferred.
+- Operator transaction integrity: #311 merged (`74ffc6f`), superseding the pending note below. #314 (`b0ef7af`, combined-main CI 46890289577) and #315 (`b4a2f46`, exact-head CI 47043156120 on `9c0110b`) bound enquiry and operator storage acknowledgements without retrying writes. Combined-main CI 47044504032 at `b4a2f46` succeeded.
 - Font budget (D2) remains unmet: 178,916 encoded bytes vs 60,000, no change made. No performance, privacy, publication, accessibility or release gate is relaxed; see [handoff](../HANDOFF.md).
 
 ## Current evidence update — 2 December 2026
