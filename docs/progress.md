@@ -1,5 +1,9 @@
 # Project progress — reconciled 27 November 2026
 
+## Font evidence continuation — 3 December 2026
+
+Reconciled main `91d9c2c` and successful combined-main CI 47064516272; #315 is already integrated and #320 remains a separate owner-review draft. Branch `test/above-fold-font-evidence` adds six local-static Chromium desktop/mobile diagnostics for home, planner and catering: visible text-node range intersections, declared styles, actual platform-font usage, startup font resource bytes and viewport screenshots. Platform glyph counts can include descendants/outside the viewport; this does not assign network bytes exclusively to above-fold text or certify CWV. Typography, assets, budgets and release flags are unchanged. Local 515 unit tests and format pass; Astro check has zero errors/warnings and one existing keyCode deprecation hint. Browser execution blocked by missing Chromium and browser-download HTTP 403; hosted acceptance required before merge. All #64/#300/#302/#303 holds remain.
+
 ## Current execution state — 3 December 2026 (latest)
 
 See [handoff](HANDOFF.md). #315 (operator storage acknowledgement deadlines) merged as `b4a2f46` after exact-head CI 47043156120 on `9c0110b` (formatter-only correction to the prior failing head). #311, #313 and #314 are on main. Combined-main CI for `b4a2f46` (47044504032) succeeded; #316 docs reconciliation merged as `63ec19d`. Font budget still unmet (178,916 vs 60,000), no change made. #300/#302/#303 and #64 remain held. No release or operational gate altered.
