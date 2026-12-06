@@ -1,4 +1,13 @@
-# Project progress — reconciled 27 November 2026
+# Project progress — reconciled 6 December 2026
+
+## Baseline audit — 6 December 2026
+
+Read-only audit of main `1aebcb3` (report held by the owner outside the repo). Local at that SHA: `astro check` 0 errors, 515 unit tests pass, build passes, `npm audit --omit=dev` 0 vulnerabilities. Not run locally: e2e, workerd runtime, Lighthouse, real devices. Verdict NOT READY (content/rights, owner gates, font budget 178,916 vs 60,000, unverified a11y on devices and field CWV).
+
+Merged since: #323 `.gitattributes` LF (`a1e8627`), #324 report-only CSP (`76d8ddb`; 0 violations in Chromium on normal and submit builds incl. planner and /operator, but the real Turnstile widget was not rendered). **Enforcing CSP is deferred to the live-intake gate**: verify the real Turnstile widget against it first. Existing coverage already handles indexable-release assertions (`indexing-release.test.ts`, `seo-files.test.ts`) and axe WCAG 2.2 AA (`tests/e2e/site.spec.ts`), so no new tests were added for those.
+
+Unchanged holds: #300->#302->#303, #64, #320 (owner media review, conflicting). Eleven remote branches belong to closed/merged PRs and are deletion candidates pending owner approval; `codex/planner-consent-error-focus` has 2 unmerged commits and no PR, so check it first.
+
 
 ## Font evidence continuation — 3 December 2026
 
