@@ -6,6 +6,8 @@ CDP `TaskDuration` (main-thread seconds) for home: JS disabled 2.9-3.7 s (layout
 
 **Reading:** the JS-free page already costs about 3 s of main thread at 4x (layout-dominated, ~480 elements), and the motion/media layer adds roughly 2-3 s, mostly not script execution. The loop-film path and the home script each account for an apparent ~1-2 s, but run-to-run noise is as large as that, so no single culprit is attributed. No code changed. Next: Chrome trace with the loop films blocked vs allowed on identical conditions, and find why the static page spends 1.2-2.3 s in layout. Lab only; not INP, not field data.
 
+**Layout follow-up (7 Dec, reduced-motion home, same conditions, 3 runs):** forcing a system font, hiding img/video/canvas, removing filters/backdrop-filter/blend modes, or disabling CSS animation/transitions did not reduce layout time (about 0.9-1.4 s at 4x in every variant; one outlier run per variant up to 4.7 s). Fonts, media, filters and CSS animation are therefore ruled out as the layout cost; it is intrinsic to the document or scheduler noise. Further lab A/B is unlikely to be decisive: the next evidence should be real-device INP/field CWV, which needs owner devices or a deployed preview with RUM.
+
 
 ## Lab measurement — 6 December 2026 (local, not field data)
 
