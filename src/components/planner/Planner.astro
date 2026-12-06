@@ -217,6 +217,7 @@ const serviceOnlyFor = (s: (typeof SERVICES)[number]) => ("onlyFor" in s ? s.onl
               id="pl-guests"
               name="guestCount"
               type="text"
+              enterkeyhint="next"
               inputmode="numeric"
               autocomplete="off"
               maxlength="6"
@@ -296,6 +297,7 @@ const serviceOnlyFor = (s: (typeof SERVICES)[number]) => ("onlyFor" in s ? s.onl
               id="pl-name"
               name="name"
               type="text"
+              enterkeyhint="next"
               autocomplete={sending ? "name" : "off"}
               maxlength={LIMITS.name}
               class="field-input"

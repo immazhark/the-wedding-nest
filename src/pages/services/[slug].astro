@@ -50,6 +50,61 @@ const desserts = [
   ),
 ];
 const showcase = menus.length === 0 && photos.gallery.length > 0;
+interface GalleryCopy {
+  eyebrow: string;
+  heading: string;
+  caption: string;
+  details: string;
+  action: string;
+}
+
+const galleryCopyBySlug: Record<string, GalleryCopy> = {
+  "nikah-decoration-hyderabad": {
+    eyebrow: "Décor and florals",
+    heading: "From the doorway to the stage",
+    caption: "Backdrops, floral arrangements and seating details, shown in photographs.",
+    details: "Start with the space and occasion",
+    action: "Explore décor",
+  },
+  "mehndi-artist-hyderabad": {
+    eyebrow: "Henna details",
+    heading: "The patterns, up close",
+    caption: "Henna motifs, forearm designs and a seating detail for the Mehndi evening.",
+    details: "Discuss the design and evening",
+    action: "Explore henna",
+  },
+  "trousseau-packing-hyderabad": {
+    eyebrow: "Gift presentation",
+    heading: "The details of each gift",
+    caption:
+      "Trays, wrapped baskets, suitcases and boxes finished with ribbons, tulle and flowers.",
+    details: "Decide what you want to present",
+    action: "Explore the details",
+  },
+  "guest-hospitality-hyderabad": {
+    eyebrow: "At the table",
+    heading: "A place for every guest",
+    caption:
+      "Banquet tables, individual place settings and hall layouts, shown from different perspectives.",
+    details: "Plan around your guests",
+    action: "Explore table settings",
+  },
+  "wedding-photography-videography": {
+    eyebrow: "Wedding imagery",
+    heading: "Portraits and ceremony details",
+    caption:
+      "A selection of wedding imagery, presented as visual reference. Photography and film arrangements can be discussed before booking.",
+    details: "Discuss coverage and privacy",
+    action: "Explore the imagery",
+  },
+};
+const galleryCopy = galleryCopyBySlug[page.slug] ?? {
+  eyebrow: "Photographs",
+  heading: "Explore the photographs",
+  caption: "",
+  details: "Begin with the particulars.",
+  action: "Explore the photographs",
+};
 const { look } = photos;
 const full = look.hero === "full" && Boolean(photos.hero);
 const split = Boolean(photos.hero) && look.hero === "split";
@@ -61,7 +116,7 @@ const cta =
   menus.length > 0
     ? ["#menus", "See the menus"]
     : showcase
-      ? ["#gallery", "See the work"]
+      ? ["#gallery", galleryCopy.action]
       : ["#menus", "See the details"];
 ---
 
@@ -97,7 +152,10 @@ const cta =
               ↓
             </span>
           </a>
-          <a class="link-underline text-[0.9375rem] font-medium text-ivory" href={plannerHref}>
+          <a
+            class="inline-flex min-h-11 items-center text-[0.9375rem] font-medium text-ivory underline underline-offset-4 active:scale-[0.97]"
+            href={plannerHref}
+          >
             Plan with us
           </a>
         </div>
@@ -137,16 +195,17 @@ const cta =
       >
         <div class="mx-auto max-w-[90rem] px-4 sm:px-8 lg:px-12 py-20 md:py-32">
           <p class:list={["eyebrow", eyebrowTone]} id="gallery">
-            The work
+            {galleryCopy.eyebrow}
           </p>
           <h2
             id="gallery-title"
             class:list={["mt-6 text-[length:var(--text-headline)] max-w-[16ch]", ink]}
           >
-            A closer look.
+            {galleryCopy.heading}
           </h2>
           <p class:list={["mt-6 max-w-xl", soft]}>
-            Photographs from our own events. Choose any photograph to see it larger.
+            {galleryCopy.caption && <>{galleryCopy.caption} </>}Select a photograph to view it
+            larger.
           </p>
           <div class="mt-12 md:mt-16">
             <Gallery
@@ -171,7 +230,7 @@ const cta =
           id="service-details-heading"
           class="mt-6 text-[length:var(--text-headline)] max-w-[16ch] text-ivory"
         >
-          Begin with the particulars.
+          {showcase ? galleryCopy.details : "Begin with the particulars."}
         </h2>
         {menus.length > 1 && (
           <nav

@@ -85,6 +85,10 @@ describe("indexing switch keeps robots.txt, X-Robots-Tag and meta robots in step
       expect(h).toContain("frame-ancestors 'none'");
       expect(h).toContain("X-Content-Type-Options: nosniff");
       expect(h).toContain("/_astro/*");
+      expect(h).toMatch(
+        /Content-Security-Policy-Report-Only: default-src 'self'; .*object-src 'none'/,
+      );
+      expect(h).toContain("https://challenges.cloudflare.com");
     }
   });
 });

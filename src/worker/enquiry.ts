@@ -15,6 +15,7 @@ import {
 import { validateEnquiry } from "../lib/enquiry/validate";
 import type { D1Like, RateLimiterLike } from "./types";
 import { BodyReadTimeout, readBody } from "./request-body";
+import { withStorageDeadline } from "./storage-deadline";
 
 export { BODY_READ_TIMEOUT_MS } from "./request-body";
 
@@ -38,6 +39,7 @@ export interface EnquiryDeps {
 export const MAX_BODY_BYTES = 16 * 1024;
 const SITEVERIFY = "https://challenges.cloudflare.com/turnstile/v0/siteverify";
 const SITEVERIFY_TIMEOUT_MS = 10_000;
+const RATE_LIMIT_TIMEOUT_MS = 3_000;
 const MAX_SITEVERIFY_RESPONSE_BYTES = 16 * 1024;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -144,16 +146,34 @@ export async function handleEnquiry(
 
   const ip = request.headers.get("cf-connecting-ip") ?? "";
   if (env.ENQUIRY_RATE_LIMITER) {
+    let timer: ReturnType<typeof setTimeout> | undefined;
     try {
-      const { success } = await env.ENQUIRY_RATE_LIMITER.limit({ key: ip || "unknown" });
+      // A limiter decision is a prerequisite, not a best-effort signal. Bound
+      // the wait without retrying the binding or letting a late allow reach D1.
+      const deadline = new Promise<never>((_resolve, reject) => {
+        timer = setTimeout(() => reject(new Error("rate_limit_timeout")), RATE_LIMIT_TIMEOUT_MS);
+      });
+      const { success } = await Promise.race([
+        env.ENQUIRY_RATE_LIMITER.limit({ key: ip || "unknown" }),
+        deadline,
+      ]);
       if (success === false) return fail(429, "rate_limited", { "retry-after": "60" });
       if (success !== true) return fail(503, "rate_limit_unavailable");
     } catch {
       return fail(503, "rate_limit_unavailable");
+    } finally {
+      clearTimeout(timer);
     }
   }
 
   const db = env.DB;
+  const findExisting = () =>
+    withStorageDeadline(
+      db
+        .prepare("SELECT id, payload_json FROM enquiries WHERE idempotency_key = ?1")
+        .bind(key)
+        .first<{ id: string; payload_json: string }>(),
+    );
 
   // A reused key is a retry only for the SAME normalised enquiry.
   // Checking only the key could return a 200 for a different name, phone or
@@ -174,10 +194,7 @@ export async function handleEnquiry(
 
   try {
     // A safe retry (same key) returns the original id without re-verifying a single-use token.
-    const existing = await db
-      .prepare("SELECT id, payload_json FROM enquiries WHERE idempotency_key = ?1")
-      .bind(key)
-      .first<{ id: string; payload_json: string }>();
+    const existing = await findExisting();
     if (existing) return acknowledgeExisting(existing);
   } catch {
     return fail(503, "storage_unavailable");
@@ -209,7 +226,7 @@ export async function handleEnquiry(
   const id = crypto.randomUUID();
   const now = new Date().toISOString();
   try {
-    const results = await db.batch([
+    const statements = [
       db
         .prepare(
           "INSERT INTO enquiries (id, idempotency_key, created_at, payload_json, consent_at, marketing_consent) " +
@@ -222,7 +239,8 @@ export async function handleEnquiry(
             "SELECT ?1, ?2, 'enquiry.created', ?3 WHERE EXISTS (SELECT 1 FROM enquiries WHERE id = ?2)",
         )
         .bind(crypto.randomUUID(), id, now),
-    ]);
+    ];
+    const results = await withStorageDeadline(db.batch(statements));
     // Both statements must agree: a new enquiry queues exactly one event;
     // a lost idempotency race changes neither row. Never acknowledge an
     // incomplete or inconsistent adapter result as a successful write.
@@ -238,10 +256,7 @@ export async function handleEnquiry(
     }
     if (enquiryChanges === 0) {
       // Lost a race with a concurrent request using the same key.
-      const row = await db
-        .prepare("SELECT id, payload_json FROM enquiries WHERE idempotency_key = ?1")
-        .bind(key)
-        .first<{ id: string; payload_json: string }>();
+      const row = await findExisting();
       if (!row) return fail(503, "storage_unavailable");
       return acknowledgeExisting(row);
     }

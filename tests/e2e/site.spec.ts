@@ -212,6 +212,36 @@ test("mobile footer links have comfortable, non-overlapping touch targets", asyn
   }
 });
 
+test("hero secondary links read as links and have comfortable touch targets", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const cases = [
+    { path: "/", name: "What we do" },
+    { path: "/services/hyderabadi-wedding-catering/", name: "Plan with us" },
+  ];
+  for (const { path, name } of cases) {
+    await page.goto(path);
+    const link = page.locator("a").filter({ hasText: name }).first();
+    for (const width of [320, 360, 390, 430, 768, 1280]) {
+      await page.setViewportSize({ width, height: 800 });
+      const look = await link.evaluate((element) => {
+        element.scrollIntoView({ block: "center" });
+        const style = getComputedStyle(element);
+        const rect = element.getBoundingClientRect();
+        return {
+          height: rect.height,
+          underline: style.textDecorationLine.includes("underline"),
+        };
+      });
+      // No hover on touch: the affordance must be visible at rest.
+      expect(look.underline, `${name} underline at rest at ${width}px`).toBe(true);
+      expect(look.height, `${name} height at ${width}px`).toBeGreaterThanOrEqual(44);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+        width,
+      );
+    }
+  }
+});
+
 test("footer offers the owner-supplied phone, email and social links", async ({ page }) => {
   await page.goto("/");
   const footer = page.locator("footer");

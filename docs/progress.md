@@ -1,4 +1,58 @@
-# Project progress — reconciled 27 November 2026
+# Project progress — reconciled 7 December 2026
+
+## Mobile main-thread A/B — 7 December 2026 (local lab, Chromium CDP, 390x844 @2x, 4x CPU, 6 s after load, 3 runs each; `dist` from `0928bfc`)
+
+CDP `TaskDuration` (main-thread seconds) for home: JS disabled 2.9-3.7 s (layout 1.2-2.3 s, style 0.65-0.96 s); reduced-motion 2.3-2.8 s; normal 5.2-7.5 s (script only 0.35-0.88 s). Long-task excess: normal 2.0-3.1 s, reduced-motion 0.07-1.7 s. Blocking resources (task s, normal baseline 5.4-6.6): loop script+videos 4.3-5.3, home script 3.5-5.7, video files only 5.4-5.7, GSAP/ScrollTrigger 7.2-8.9 (higher, so the no-GSAP fallback is not cheaper).
+
+**Reading:** the JS-free page already costs about 3 s of main thread at 4x (layout-dominated, ~480 elements), and the motion/media layer adds roughly 2-3 s, mostly not script execution. The loop-film path and the home script each account for an apparent ~1-2 s, but run-to-run noise is as large as that, so no single culprit is attributed. No code changed. Next: Chrome trace with the loop films blocked vs allowed on identical conditions, and find why the static page spends 1.2-2.3 s in layout. Lab only; not INP, not field data.
+
+**Layout follow-up (7 Dec, reduced-motion home, same conditions, 3 runs):** forcing a system font, hiding img/video/canvas, removing filters/backdrop-filter/blend modes, or disabling CSS animation/transitions did not reduce layout time (about 0.9-1.4 s at 4x in every variant; one outlier run per variant up to 4.7 s). Fonts, media, filters and CSS animation are therefore ruled out as the layout cost; it is intrinsic to the document or scheduler noise. Further lab A/B is unlikely to be decisive: the next evidence should be real-device INP/field CWV, which needs owner devices or a deployed preview with RUM.
+
+
+## Lab measurement — 6 December 2026 (local, not field data)
+
+Main `0928bfc` built (noindex preview build), served statically on localhost, Lighthouse (latest at run time), headless Chromium on an 8-core Windows machine. Single runs unless stated; Accessibility 100 and Best Practices 100 on every page; SEO 69 everywhere is the intentional `noindex` preview, not a defect. Mobile = Lighthouse default 4x CPU slowdown.
+
+| Page | Mobile perf / LCP / TBT | Desktop perf / LCP / TBT | CLS |
+| --- | --- | --- | --- |
+| Home | 59 / 2.4 s / 9.8 s | 95 / 0.8 s / 23 ms | 0.000 |
+| Planner | 65 / 1.5 s / 7.3 s | 67 / 0.5 s / 1.4 s | 0.001 |
+| Catering | 70 / 2.4 s / 1.6 s | 66 / 0.5 s / 1.2 s | 0.000 |
+
+**Finding (P1 to investigate):** mobile main-thread blocking is large and highly variable. Three repeat home runs gave TBT 9.2 s, 2.3 s, 8.4 s. TBT is not INP; no interaction latency is measured. A CDP profile of the home page at 4x throttle showed 2.3 s of long-task time (tasks 1.25 s and 0.76 s) but only ~0.8 s of JavaScript self time (home inline script, GSAP, ScrollTrigger); most time is `(program)` (native decode/layout/paint/raster). So the cost is probably not script. Cause not identified: next step is a Chrome trace of decode/raster around the opening film and dust canvas, then a before/after on identical conditions. LCP is within the 2.5 s "good" line on mobile lab for home and catering (2.39 s and 2.43 s, marginal).
+
+**Trace follow-up (home, mobile emulation, 4x CPU, 7 s after load, Chromium CDP trace):** style and layout dominate main-thread cost: `UpdateStyleAndLayout` about 2.6 s over 41 calls, `Layout` about 1.7 s over 19 layouts, `UpdateLayoutTree` about 0.9 s, text shaping about 0.7 s; scripted animation frames about 0.8 s over 205 frames. So the likely cost is repeated layout (reflow) during load and animation, not script execution or decoding. Culprit not yet attributed to a specific element or call; next step is a forced-reflow search (layout reads such as `getBoundingClientRect`/`offsetHeight` after style writes in the home script and ScrollTrigger setup) and a before/after on identical conditions. Single trace, lab only.
+
+**Process observation:** `gh pr merge --auto` merged #325 and #326 immediately while `verify` was still pending, which means `main` has no required status checks configured (F-03 confirmed in effect). Docs-only so far, but code PRs must not use `--auto`; wait for green `verify` explicitly. Owner may want to require `verify` in branch protection (needs repo admin).
+
+## Baseline audit — 6 December 2026
+
+Read-only audit of main `1aebcb3` (report held by the owner outside the repo). Local at that SHA: `astro check` 0 errors, 515 unit tests pass, build passes, `npm audit --omit=dev` 0 vulnerabilities. Not run locally: e2e, workerd runtime, Lighthouse, real devices. Verdict NOT READY (content/rights, owner gates, font budget 178,916 vs 60,000, unverified a11y on devices and field CWV).
+
+Merged since: #323 `.gitattributes` LF (`a1e8627`), #324 report-only CSP (`76d8ddb`; 0 violations in Chromium on normal and submit builds incl. planner and /operator, but the real Turnstile widget was not rendered). **Enforcing CSP is deferred to the live-intake gate**: verify the real Turnstile widget against it first. Existing coverage already handles indexable-release assertions (`indexing-release.test.ts`, `seo-files.test.ts`) and axe WCAG 2.2 AA (`tests/e2e/site.spec.ts`), so no new tests were added for those.
+
+**Branch check (7 Dec):** `codex/planner-consent-error-focus` is superseded: main `src/scripts/planner.ts` already focuses the consent checkbox, sets `aria-invalid`/`aria-describedby`, clears them on change, and `tests/e2e/planner.spec.ts` already asserts all of it. Safe to delete with the other stale branches once the owner approves.
+
+Unchanged holds: #300->#302->#303, #64, #320 (owner media review, conflicting). Eleven remote branches belong to closed/merged PRs and are deletion candidates pending owner approval; `codex/planner-consent-error-focus` has 2 unmerged commits and no PR, so check it first.
+
+
+## Font evidence continuation — 3 December 2026
+
+Reconciled main `91d9c2c` and successful combined-main CI 47064516272; #315 is already integrated and #320 remains a separate owner-review draft. Branch `test/above-fold-font-evidence` adds six local-static Chromium desktop/mobile diagnostics for home, planner and catering: visible text-node range intersections, declared styles, actual platform-font usage, startup font resource bytes and viewport screenshots. Platform glyph counts can include descendants/outside the viewport; this does not assign network bytes exclusively to above-fold text or certify CWV. Typography, assets, budgets and release flags are unchanged. Local 515 unit tests and format pass; Astro check has zero errors/warnings and one existing keyCode deprecation hint. Browser execution blocked by missing Chromium and browser-download HTTP 403; hosted acceptance required before merge. All #64/#300/#302/#303 holds remain.
+
+## Current execution state — 3 December 2026 (latest)
+
+See [handoff](HANDOFF.md). #315 (operator storage acknowledgement deadlines) merged as `b4a2f46` after exact-head CI 47043156120 on `9c0110b` (formatter-only correction to the prior failing head). #311, #313 and #314 are on main. Combined-main CI for `b4a2f46` (47044504032) succeeded; #316 docs reconciliation merged as `63ec19d`. Font budget still unmet (178,916 vs 60,000), no change made. #300/#302/#303 and #64 remain held. No release or operational gate altered.
+
+## Current execution state — 2 December 2026
+
+See [handoff](HANDOFF.md). #308 and #307 are integrated with successful combined-main CI. #305 merged as `bef898d` after exact-head CI 46822369551 and successful preview; current main acceptance is separate. #311 consolidates the operator acknowledgement correction and both regression sets at `a341eb1`; duplicate #312 closed. #300/#302/#303 and #64 remain held. No release or operational gate altered.
+
+## Current execution state — 2 December 2026 (IST)
+
+See the [current handoff](HANDOFF.md) for canonical exact-head, CI and preview evidence. Security remediation #308 has merged and combined-main CI 46810181529 passed with zero reported dependency vulnerabilities. #307 navigation safe-area fix has merged as `e68bcdf`, with combined-main acceptance pending at this checkpoint. #305 is synchronized at `8bbd32d` and requires fresh head acceptance. #300/#302/#303 and #64 retain explicit holds. The source changes authorize no release or operational activation.
+
+Older current-state entries below are historical and must be reconciled against actual main and open PRs.
 
 ## Current execution state — 1 December 2026 (IST)
 

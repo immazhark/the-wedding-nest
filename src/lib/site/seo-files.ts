@@ -75,12 +75,31 @@ export function sitemapXml(siteUrl: string, paths: readonly string[]): string {
   ].join("\n");
 }
 
+const CSP_REPORT_ONLY = [
+  "default-src 'self'",
+  "script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob:",
+  "media-src 'self' blob:",
+  "font-src 'self'",
+  "connect-src 'self' https://challenges.cloudflare.com",
+  "frame-src https://challenges.cloudflare.com",
+  "worker-src 'self' blob:",
+  "frame-ancestors 'none'",
+  "base-uri 'self'",
+  "object-src 'none'",
+  "form-action 'self'",
+].join("; ");
+
 const SECURITY_HEADERS = [
   "X-Content-Type-Options: nosniff",
   "Referrer-Policy: strict-origin-when-cross-origin",
   "Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()",
   "Content-Security-Policy: frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'",
   "Cross-Origin-Opener-Policy: same-origin",
+  // Report-only: zero violations measured in Chromium desktop/mobile on the normal build, but the
+  // Turnstile submit flow and /operator are unmeasured. Enforce after verifying those (see F-01).
+  `Content-Security-Policy-Report-Only: ${CSP_REPORT_ONLY}`,
 ];
 
 /** Cloudflare Workers Static Assets `_headers` file. */

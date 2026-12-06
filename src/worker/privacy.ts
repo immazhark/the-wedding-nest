@@ -156,10 +156,15 @@ export async function markEnquiryUnsuccessful(
   return result.meta.changes === 1;
 }
 
+// Legacy delivered_at alone is unconfirmed, not provider acceptance. Contradictory
+// hold/claim/retry state also remains excluded until separately reviewed.
+// Even a provider acceptance reference is not proof of inbox receipt.
 const PENDING_DELIVERY =
-  "EXISTS (SELECT 1 FROM outbox o WHERE o.enquiry_id = e.id AND o.delivered_at IS NULL)";
+  "EXISTS (SELECT 1 FROM outbox o WHERE o.enquiry_id = e.id " +
+  "AND (o.delivered_at IS NULL OR o.accepted_provider_id IS NULL OR o.held_reason IS NOT NULL " +
+  "OR o.claim_token IS NOT NULL OR o.lease_until IS NOT NULL OR o.next_attempt_at IS NOT NULL))";
 
-/** Counts only; includes blocked pending-delivery records for operator review. Never logs PII. */
+/** Counts only; includes blocked pending/unconfirmed delivery records for operator review. Never logs PII. */
 export async function previewUnsuccessfulRetention(
   db: D1Like,
   nowIso: string,
@@ -181,8 +186,8 @@ export async function previewUnsuccessfulRetention(
 }
 
 /**
- * Dormant bounded deletion, requiring migration 0003 and future authenticated operator approval.
- * No route, cron or live caller is installed. Pending deliveries are held for review instead of
+ * Dormant bounded deletion, requiring migrations 0002–0004 and future authenticated operator approval.
+ * No route, cron or live caller is installed. Pending or unconfirmed deliveries are held for review instead of
  * being silently discarded. Active/booked/unknown-clock records are never candidates. Conditions
  * are checked in the DELETE itself, so a stale preview cannot authorise a different record.
  */
