@@ -1,5 +1,11 @@
 # Project progress — reconciled 7 December 2026
 
+## Merges and audit fixes — 7 December 2026
+
+Main `9d02752`. Merged, each after green `verify`: #328/#329/#330 (docs), #300 migration 0007 + dormant resolution primitive, #302 default-off authenticated resolution API, #303 gated operator review UI (stack rebased and conflict-resolved against main storage-deadline changes), #331 startup font subsets. The resolution stack is dormant: the API returns 404 unless `OPERATOR_HELD_RESOLUTION_ENABLED=true` and the actor is in `OPERATOR_HELD_RESOLVERS`; migration 0007 is a file only (migrations are applied by hand through the Cloudflare API) and has not been applied anywhere. Owner action to activate: apply 0007, set both settings, review dispositions/lifecycle. #64 and #320 remain held.
+
+Audit F-03 fixed: branch protection on `main` now requires `verify` (no required reviews, admins not enforced); reversible in repo settings. Font finding partly addressed: home startup fonts 178,916 -> 116,080 bytes (see [FONT-SUBSET](qa/FONT-SUBSET.md)); the 60,000 target is still unmet and needs an owner typography decision (startup italic, optical-size range). Fontsource latin-ext/Vietnamese faces are no longer imported. F-01 enforcing CSP stays deferred to the live-intake gate. Stale branches awaiting owner deletion approval are unchanged; `perf/font-subset` remote deletion hit a GitHub 502 and may remain.
+
 ## Mobile main-thread A/B — 7 December 2026 (local lab, Chromium CDP, 390x844 @2x, 4x CPU, 6 s after load, 3 runs each; `dist` from `0928bfc`)
 
 CDP `TaskDuration` (main-thread seconds) for home: JS disabled 2.9-3.7 s (layout 1.2-2.3 s, style 0.65-0.96 s); reduced-motion 2.3-2.8 s; normal 5.2-7.5 s (script only 0.35-0.88 s). Long-task excess: normal 2.0-3.1 s, reduced-motion 0.07-1.7 s. Blocking resources (task s, normal baseline 5.4-6.6): loop script+videos 4.3-5.3, home script 3.5-5.7, video files only 5.4-5.7, GSAP/ScrollTrigger 7.2-8.9 (higher, so the no-GSAP fallback is not cheaper).
