@@ -1,4 +1,11 @@
-# Project progress — reconciled 6 December 2026
+# Project progress — reconciled 7 December 2026
+
+## Mobile main-thread A/B — 7 December 2026 (local lab, Chromium CDP, 390x844 @2x, 4x CPU, 6 s after load, 3 runs each; `dist` from `0928bfc`)
+
+CDP `TaskDuration` (main-thread seconds) for home: JS disabled 2.9-3.7 s (layout 1.2-2.3 s, style 0.65-0.96 s); reduced-motion 2.3-2.8 s; normal 5.2-7.5 s (script only 0.35-0.88 s). Long-task excess: normal 2.0-3.1 s, reduced-motion 0.07-1.7 s. Blocking resources (task s, normal baseline 5.4-6.6): loop script+videos 4.3-5.3, home script 3.5-5.7, video files only 5.4-5.7, GSAP/ScrollTrigger 7.2-8.9 (higher, so the no-GSAP fallback is not cheaper).
+
+**Reading:** the JS-free page already costs about 3 s of main thread at 4x (layout-dominated, ~480 elements), and the motion/media layer adds roughly 2-3 s, mostly not script execution. The loop-film path and the home script each account for an apparent ~1-2 s, but run-to-run noise is as large as that, so no single culprit is attributed. No code changed. Next: Chrome trace with the loop films blocked vs allowed on identical conditions, and find why the static page spends 1.2-2.3 s in layout. Lab only; not INP, not field data.
+
 
 ## Lab measurement — 6 December 2026 (local, not field data)
 
