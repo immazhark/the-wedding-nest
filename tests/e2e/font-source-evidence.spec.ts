@@ -36,14 +36,25 @@ test("retain exact installed font sources for offline optimization research", as
     );
     expect(selected, `${stem} must be fetched exactly once`).toHaveLength(1);
     const root = join(process.cwd(), "node_modules", "@fontsource-variable", source.family);
-    const installed = await readFile(join(root, "files", source.file));
+    // The site serves the subset derived from the installed source (docs/qa/FONT-SUBSET.md).
+    const installed = await readFile(
+      join(
+        process.cwd(),
+        "src",
+        "assets",
+        "fonts",
+        source.file.replace(/\.woff2$/, ".subset.woff2"),
+      ),
+    );
     expect(installed.subarray(0, 4).toString("ascii")).toBe("wOF2");
     const response = await page.request.get(new URL(selected[0]!, baseURL!).href, {
       maxRedirects: 0,
     });
     expect(response.ok()).toBe(true);
     const served = await response.body();
-    expect(served.equals(installed), `${stem} served bytes must match installed source`).toBe(true);
+    expect(served.equals(installed), `${stem} served bytes must match the committed subset`).toBe(
+      true,
+    );
     await response.dispose();
 
     const metadata = JSON.parse(await readFile(join(root, "package.json"), "utf8")) as {
