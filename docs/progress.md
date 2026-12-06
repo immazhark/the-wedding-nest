@@ -31,6 +31,8 @@ Read-only audit of main `1aebcb3` (report held by the owner outside the repo). L
 
 Merged since: #323 `.gitattributes` LF (`a1e8627`), #324 report-only CSP (`76d8ddb`; 0 violations in Chromium on normal and submit builds incl. planner and /operator, but the real Turnstile widget was not rendered). **Enforcing CSP is deferred to the live-intake gate**: verify the real Turnstile widget against it first. Existing coverage already handles indexable-release assertions (`indexing-release.test.ts`, `seo-files.test.ts`) and axe WCAG 2.2 AA (`tests/e2e/site.spec.ts`), so no new tests were added for those.
 
+**Branch check (7 Dec):** `codex/planner-consent-error-focus` is superseded: main `src/scripts/planner.ts` already focuses the consent checkbox, sets `aria-invalid`/`aria-describedby`, clears them on change, and `tests/e2e/planner.spec.ts` already asserts all of it. Safe to delete with the other stale branches once the owner approves.
+
 Unchanged holds: #300->#302->#303, #64, #320 (owner media review, conflicting). Eleven remote branches belong to closed/merged PRs and are deletion candidates pending owner approval; `codex/planner-consent-error-focus` has 2 unmerged commits and no PR, so check it first.
 
 
