@@ -26,3 +26,43 @@ test("open mobile menu tracks the header when a narrow viewport reflows", async 
   await expect(menu).not.toHaveAttribute("data-open", "");
   await expect(page.locator("main")).not.toHaveAttribute("inert");
 });
+
+test("open mobile menu preserves asymmetric safe-area clearance and scrollable last action", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 700, height: 330 });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Menu" }).click();
+  const menu = page.locator("[data-menu]");
+  await menu.evaluate((element: HTMLElement) => {
+    // Override the inset inputs only: this is simulated geometry, not a real cutout.
+    element.style.setProperty("--menu-safe-l", "36px");
+    element.style.setProperty("--menu-safe-r", "44px");
+    element.style.setProperty("--menu-safe-b", "34px");
+    element.scrollTop = element.scrollHeight;
+  });
+  const metrics = await menu.evaluate((element) => {
+    const style = getComputedStyle(element);
+    const bounds = element.getBoundingClientRect();
+    const last = element.querySelector("li:last-child a")!.getBoundingClientRect();
+    return {
+      left: parseFloat(style.paddingLeft),
+      right: parseFloat(style.paddingRight),
+      bottom: parseFloat(style.paddingBottom),
+      scrollable: element.scrollHeight > element.clientHeight,
+      lastLeft: last.left - bounds.left,
+      lastRight: bounds.right - last.right,
+      lastBottom: bounds.bottom - last.bottom,
+    };
+  });
+  expect(metrics.left).toBe(56);
+  expect(metrics.right).toBe(64);
+  expect(metrics.bottom).toBe(66);
+  expect(metrics.scrollable).toBe(true);
+  expect(metrics.lastLeft).toBeGreaterThanOrEqual(55.5);
+  expect(metrics.lastRight).toBeGreaterThanOrEqual(63.5);
+  expect(metrics.lastBottom).toBeGreaterThanOrEqual(65.5);
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("button", { name: "Menu" })).toBeFocused();
+});

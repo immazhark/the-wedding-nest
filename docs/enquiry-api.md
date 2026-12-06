@@ -95,6 +95,8 @@ Use Cloudflare's Turnstile **test** keys in staging. Never point staging at prod
 
 ## Verification deadlines
 
+- Storage: each idempotency lookup, atomic enquiry/outbox batch and lost-race read-back has a five-second acknowledgement deadline. A timeout returns `503 storage_unavailable`; an underlying transaction may still have committed, so the response does not assert rollback. No automatic binding retry or late success is emitted. An explicit retry with the original idempotency key and identical normalized payload resolves against durable storage. This is an engineering wait bound, not a provider cancellation or SLA.
+- Configured rate limiter: one decision must settle within three seconds. Timeout returns the existing retryable `503 rate_limit_unavailable` before Turnstile or D1 access. No automatic retry or late allowance is accepted; this bounds the handler wait, not the underlying provider operation. No binding or policy activation is implied.
 - Inbound uploads: the entire streamed JSON body must arrive within 10 seconds. Stalled or deliberately slow streams receive `408 request_timeout` and never reach Turnstile or D1. Stream cancellation is best effort and cannot stall the rejection; the existing 16 KiB cap remains unchanged.
 - Server: Siteverify fetch and response-body consumption share a 10-second deadline. Timeout aborts the request and returns `verification_unavailable` (503) before D1 writes, even if the transport ignores abort. Late completion is not acknowledged as success.
 - Browser: a stalled or failed Turnstile script is removed after 10 seconds and produces a clear recovery message. Back → Review starts a fresh load; late loads cannot render a widget in a hidden review panel. Verification is never bypassed.

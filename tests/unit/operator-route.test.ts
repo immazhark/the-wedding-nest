@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { routeOperator } from "../../src/worker/operator-route";
 
 const deps = (email: string | null) => ({
@@ -94,6 +94,35 @@ describe("routeOperator", () => {
     expect(unauthenticated?.status).toBe(404);
     expect(logs).toHaveLength(2);
   });
+  it.each([
+    "/api/operator/enquiries",
+    "/api/operator/enquiries/aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+    "/api/operator/delivery-overview",
+    "/api/operator/delivery-held",
+  ])("bounds a stalled read without reporting an empty result: %s", async (path) => {
+    vi.useFakeTimers();
+    try {
+      const statement = {
+        bind: () => statement,
+        first: () => new Promise(() => {}),
+        all: () => new Promise(() => {}),
+      };
+      const prepare = vi.fn(() => statement);
+      let response: Response | null | undefined;
+      const pending = routeOperator(get(path), { ...env, DB: { prepare } }, deps("a@b.c")).then(
+        (res) => (response = res),
+      );
+      await vi.advanceTimersByTimeAsync(5_000);
+      expect(response?.status).toBe(503);
+      expect(await (await pending)?.json()).toEqual({ error: "storage_unavailable" });
+      expect(response?.headers.get("cache-control")).toBe("no-store");
+      expect(prepare).toHaveBeenCalledTimes(1);
+      expect(vi.getTimerCount()).toBe(0);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("returns 503 for an authenticated API call when no database is bound", async () => {
     const r = await routeOperator(get("/api/operator/enquiries"), env, deps("owner@example.com"));
     expect(r?.status).toBe(503);

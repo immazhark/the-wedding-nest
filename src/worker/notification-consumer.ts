@@ -21,7 +21,7 @@ export interface ConsumerResult {
 }
 
 const LIVE =
-  "id = ?1 AND claim_token = ?2 AND attempts = ?3 AND delivered_at IS NULL AND lease_until > ?4";
+  "id = ?1 AND claim_token = ?2 AND attempts = ?3 AND delivered_at IS NULL AND held_reason IS NULL AND lease_until > ?4";
 
 async function hold(
   db: D1Like,
@@ -58,7 +58,8 @@ export async function consumeOneOperatorEmail(
     const source = await db
       .prepare(
         "SELECT o.notice_json, e.payload_json FROM outbox o JOIN enquiries e ON e.id = o.enquiry_id " +
-          "WHERE o.id = ?1 AND o.claim_token = ?2 AND o.attempts = ?3 AND o.delivered_at IS NULL AND o.lease_until > ?4",
+          "WHERE o.id = ?1 AND o.claim_token = ?2 AND o.attempts = ?3 AND o.delivered_at IS NULL " +
+          "AND o.held_reason IS NULL AND o.lease_until > ?4",
       )
       .bind(claim.id, claim.token, claim.attempt, now)
       .first<{ notice_json: string | null; payload_json: string }>();

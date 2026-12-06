@@ -56,3 +56,44 @@ test("lightbox photos fit the available stage without obscuring wrapped captions
     }
   }
 });
+
+test("lightbox controls and caption stay inside simulated nonzero safe-area insets", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 844, height: 390 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/services/hyderabadi-wedding-catering/");
+  await page.evaluate(() => {
+    document.body.insertAdjacentHTML(
+      "beforeend",
+      '<dialog class="lightbox" data-test-lightbox><div class="lightbox-stage"><picture><img class="lightbox-img" alt="Test photograph" src="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27600%27 height=%271000%27%3E%3Crect width=%27600%27 height=%271000%27 fill=%27%23ac8650%27/%3E%3C/svg%3E"></picture></div><p class="lightbox-caption">Photograph with a caption that remains readable.</p><button class="lightbox-btn lightbox-close">Close</button><button class="lightbox-btn lightbox-prev">Previous</button><button class="lightbox-btn lightbox-next">Next</button></dialog>',
+    );
+    const dialog = document.querySelector<HTMLDialogElement>("[data-test-lightbox]")!;
+    // Browser emulation cannot recreate hardware cutouts. Override only the
+    // CSS inputs to verify the geometry with representative asymmetric values.
+    for (const [edge, value] of Object.entries({ top: 24, right: 44, bottom: 34, left: 36 })) {
+      dialog.style.setProperty(`--safe-${edge}`, `${value}px`);
+    }
+    dialog.showModal();
+  });
+  const dialog = page.locator("[data-test-lightbox]");
+  await dialog.locator("img").evaluate((image: HTMLImageElement) => image.decode());
+  await page.evaluate(() => document.fonts.ready);
+  const bounds = (await dialog.boundingBox())!;
+  const stage = (await dialog.locator(".lightbox-stage").boundingBox())!;
+  const caption = (await dialog.locator(".lightbox-caption").boundingBox())!;
+  const photo = (await dialog.locator("img").boundingBox())!;
+  for (const selector of [".lightbox-close", ".lightbox-prev", ".lightbox-next"]) {
+    const control = (await dialog.locator(selector).boundingBox())!;
+    expect(control.x).toBeGreaterThanOrEqual(bounds.x + 35.5);
+    expect(control.x + control.width).toBeLessThanOrEqual(bounds.x + bounds.width - 43.5);
+    expect(control.y).toBeGreaterThanOrEqual(bounds.y + 23.5);
+    expect(control.y + control.height).toBeLessThanOrEqual(bounds.y + bounds.height - 33.5);
+  }
+  expect(stage.x).toBeGreaterThanOrEqual(bounds.x + 35.5);
+  expect(stage.y).toBeGreaterThanOrEqual(bounds.y + 23.5);
+  expect(stage.x + stage.width).toBeLessThanOrEqual(bounds.x + bounds.width - 43.5);
+  expect(photo.height).toBeGreaterThan(0);
+  expect(photo.y + photo.height).toBeLessThanOrEqual(caption.y + 0.5);
+  expect(caption.y + caption.height).toBeLessThanOrEqual(bounds.y + bounds.height - 33.5);
+});

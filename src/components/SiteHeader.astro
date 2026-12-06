@@ -140,7 +140,9 @@ const dark = true;
       position: fixed;
       inset: var(--menu-top, 4.5rem) 0 0 0;
       background: var(--color-ivory);
-      padding: 2rem 1.25rem;
+      padding: 2rem calc(1.25rem + var(--menu-safe-r, env(safe-area-inset-right, 0px)))
+        calc(2rem + var(--menu-safe-b, env(safe-area-inset-bottom, 0px)))
+        calc(1.25rem + var(--menu-safe-l, env(safe-area-inset-left, 0px)));
       overflow-y: auto;
       visibility: hidden;
       opacity: 0;

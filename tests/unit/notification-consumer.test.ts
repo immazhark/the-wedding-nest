@@ -80,6 +80,45 @@ describe("dormant single-event email consumer", () => {
     });
     expect(fetcher).not.toHaveBeenCalled();
   });
+  it("does not send or read the notice after a hold is placed following lease acquisition", async () => {
+    const { db, d1 } = setup();
+    const fetcher = vi.fn();
+    const racing: D1Like = {
+      ...d1,
+      prepare(sql) {
+        if (sql.startsWith("SELECT o.notice_json")) {
+          db.prepare("UPDATE outbox SET held_reason = 'provider'").run();
+        }
+        return d1.prepare(sql);
+      },
+    };
+    expect(await consumeOneOperatorEmail(racing, config, clock, fetcher)).toEqual({
+      status: "lease_lost",
+    });
+    expect(fetcher).not.toHaveBeenCalled();
+    expect(db.prepare("SELECT held_reason, notice_json, delivered_at FROM outbox").get()).toEqual({
+      held_reason: "provider",
+      notice_json: null,
+      delivered_at: null,
+    });
+  });
+  it("does not record provider acceptance if an explicit hold appears during transport", async () => {
+    const { db, d1 } = setup();
+    const fetcher = vi.fn(async () => {
+      db.prepare("UPDATE outbox SET held_reason = 'provider'").run();
+      return accepted();
+    });
+    expect(await consumeOneOperatorEmail(d1, config, clock, fetcher)).toEqual({
+      status: "lease_lost",
+    });
+    expect(fetcher).toHaveBeenCalledTimes(1);
+    expect(await consumeOneOperatorEmail(d1, config, clock, fetcher)).toEqual({ status: "idle" });
+    expect(fetcher).toHaveBeenCalledTimes(1);
+    expect(db.prepare("SELECT held_reason, delivered_at FROM outbox").get()).toEqual({
+      held_reason: "provider",
+      delivered_at: null,
+    });
+  });
   it("freezes a validated notice before sending and records acceptance atomically", async () => {
     const { db, d1 } = setup();
     const fetcher = vi.fn(async () => {

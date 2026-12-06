@@ -23,6 +23,8 @@ Official references checked on 24 November 2026:
 - https://resend.com/docs/dashboard/emails/idempotency-keys
 - https://resend.com/docs/api-reference/emails/send-email
 
+Explicit holds override the lease attempt count, including inconsistent rows below the retry cap. The claim selection and conditional lease write, snapshot reads/writes, acknowledgement and retry release all reject an explicit hold. The lease primitives require migration 0004 as well as 0002. A hold appearing during an already-started provider request does not undo that request; the result remains unacknowledged and requires manual reconciliation. A future authorised resolution workflow must not place or resolve a hold on a live lease, reset attempt counts or modify event timestamps or keys.
+
 ## DNS and remaining activation work
 
 The owner approved the four prepared email-authentication DNS records on 24 November. They were added DNS-only with Auto TTL, and Cloudflare read-back matched their content. All four records and the sending domain were subsequently provider-verified. Recheck provider status before any activation; DNS configuration alone does not enable this adapter.

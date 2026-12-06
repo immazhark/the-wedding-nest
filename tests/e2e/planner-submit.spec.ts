@@ -83,6 +83,9 @@ test("navigation and reset stay locked until a pending send finishes", async ({ 
   await expect(page.getByRole("button", { name: "Sending…" })).toBeDisabled();
   await expect.poll(() => Boolean(finish)).toBe(true);
   finish!();
+  await expect(page.getByRole("button", { name: "Send enquiry" })).toBeEnabled();
+  await waitForFakeCheck(page);
+  // The renewed verification token must not erase the failed-send message.
   await expect(page.getByRole("status")).toContainText("couldn’t send");
   await expect(page.locator("[data-back]")).toBeEnabled();
   await expect(page.locator("[data-reset]")).toBeEnabled();
