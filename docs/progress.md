@@ -1,5 +1,17 @@
 # Project progress — reconciled 6 December 2026
 
+## Lab measurement — 6 December 2026 (local, not field data)
+
+Main `0928bfc` built (noindex preview build), served statically on localhost, Lighthouse (latest at run time), headless Chromium on an 8-core Windows machine. Single runs unless stated; Accessibility 100 and Best Practices 100 on every page; SEO 69 everywhere is the intentional `noindex` preview, not a defect. Mobile = Lighthouse default 4x CPU slowdown.
+
+| Page | Mobile perf / LCP / TBT | Desktop perf / LCP / TBT | CLS |
+| --- | --- | --- | --- |
+| Home | 59 / 2.4 s / 9.8 s | 95 / 0.8 s / 23 ms | 0.000 |
+| Planner | 65 / 1.5 s / 7.3 s | 67 / 0.5 s / 1.4 s | 0.001 |
+| Catering | 70 / 2.4 s / 1.6 s | 66 / 0.5 s / 1.2 s | 0.000 |
+
+**Finding (P1 to investigate):** mobile main-thread blocking is large and highly variable. Three repeat home runs gave TBT 9.2 s, 2.3 s, 8.4 s. TBT is not INP; no interaction latency is measured. A CDP profile of the home page at 4x throttle showed 2.3 s of long-task time (tasks 1.25 s and 0.76 s) but only ~0.8 s of JavaScript self time (home inline script, GSAP, ScrollTrigger); most time is `(program)` (native decode/layout/paint/raster). So the cost is probably not script. Cause not identified: next step is a Chrome trace of decode/raster around the opening film and dust canvas, then a before/after on identical conditions. LCP is within the 2.5 s "good" line on mobile lab for home and catering (2.39 s and 2.43 s, marginal).
+
 ## Baseline audit — 6 December 2026
 
 Read-only audit of main `1aebcb3` (report held by the owner outside the repo). Local at that SHA: `astro check` 0 errors, 515 unit tests pass, build passes, `npm audit --omit=dev` 0 vulnerabilities. Not run locally: e2e, workerd runtime, Lighthouse, real devices. Verdict NOT READY (content/rights, owner gates, font budget 178,916 vs 60,000, unverified a11y on devices and field CWV).
