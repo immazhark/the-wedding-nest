@@ -1,4 +1,14 @@
-# Project progress — reconciled 7 December 2026
+# Project progress — reconciled 8 December 2026
+
+## Part 1 audit baseline and fixes — 8 December 2026
+
+Baseline `afefaa1` (local): astro check 0 errors, 536 unit tests, build, `npm audit --omit=dev` 0 vulnerabilities; main CI 47880207230 green. Not run: Lighthouse, workerd, real devices, provider read-back.
+
+Merged: #334 docs reconciliation (`b985b62`); #335 accent-italic subset (`bd6f7f4`): the saffron italic is kept (brand identity; a missing italic face is synthesised by browsers), a 6,108-byte subset of identical glyphs serves the four accent words, home startup fonts measured 74,132 -> 51,504 bytes (target 60,000 met; catering +6,108 because its menu italics also load the broad subset; see [FONT-SUBSET](qa/FONT-SUBSET.md)). #336 (open): `<video poster>` removed from two loop films; in local Chromium the kitchen poster request moves from about 241 ms (during LCP) to about 875 ms; bytes unchanged; lab only.
+
+Findings (source reads, 8 Dec): E09/E11 source side OK: default and preview `ENQUIRIES_ENABLED` false, no default D1, staging has its own D1 and origin, CI actions pinned by SHA with explicit permissions; provider read-back still UNVERIFIED. E07: the held-resolution API returns 404 unless enabled and the actor is allowlisted; POST needs same-origin, JSON, 1 KB cap, exactly four fields, and never retries an uncertain write. E04: unthrottled mobile LCP in local Chromium is 0.92 s home and 0.35 s catering with hero images 73 KB and 77 KB (under 90 KB); the throttled 2.4 s lab figure is main-thread bound, not network bound. E03: first-party scripts contain one layout read (`motion.ts` canvas resize, disposed after 4.5 s) and no forced-reflow pattern; the remaining cost is document layout and ScrollTrigger setup, not attributable further in the lab, so it needs real-device or field data (M05).
+
+Holds unchanged: #64 (conflicts with main; M02 cost), #320 (M03 owner review), M04 now only concerns further typography changes. No release gate, migration, flag or provider setting was touched.
 
 ## Merges and audit fixes — 7 December 2026
 
