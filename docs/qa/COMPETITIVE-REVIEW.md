@@ -1,6 +1,6 @@
 # Competitive review — 8 December 2026
 
-Method: one public-page read per site through the web fetch tool (no browser rendering, no Agent Reach or REA: neither is installed, and REA setup changes global agent configuration, which needs owner approval). Observed facts only; page text treated as untrusted. No forms submitted, nothing copied. Fetches return text, not screenshots, so layout, motion, mobile behaviour, accessibility and performance are **unknown** for every site. Not yet read: Shaadi Squad, Wedding Design Company, Colin Cowie, and any additional Hyderabad peers. Vedhika Events returned only its title tag (likely script-rendered): all details unknown, needs a browser pass.
+Method: one public-page read per site through the web fetch tool (no browser rendering, no Agent Reach or REA: neither is installed, and REA setup changes global agent configuration, which needs owner approval). Observed facts only; page text treated as untrusted. No forms submitted, nothing copied. Fetches return text, not screenshots, so layout, motion, mobile behaviour, accessibility and performance are **unknown** for every site. All nine named candidates have now been read once as text. Vedhika's pages return only a title (script-rendered), so its page content is unknown; only its sitemap was readable. Additional Hyderabad peers beyond the named list were not added (no verified service overlap yet).
 
 ## Observations
 
@@ -11,6 +11,10 @@ Method: one public-page read per site through the web fetch tool (no browser ren
 | LVR Events | Hyderabad event-management headline; service menu for weddings, corporate, milestones, private/cultural; contact form (name, email, phone, type, city, date, guests, note); WhatsApp stated inactive; images labelled concept imagery; 3 named testimonials; 4-question FAQ. | Real vs concept photography, Hyderabad pages |
 | Devika Narain & Company | Founder-voice editorial positioning; about 17 featured couple showcases with location and year; no categories; contact page and social; no pricing or testimonials on home. | FAQ, enquiry form detail |
 | WedMeGood | Marketplace: venues/vendors/photos/real weddings/blog; vendor ratings and starting prices; search-led flow. A different business model; not a template for TWN. | Form detail |
+| Shaadi Squad | "We are the new age wedding planners"; nav About, Services, Our Work, Spotlight, Contact, FAQs; about ten testimonials (several from celebrity and bride clients); contact link, no form fields visible; placeholder images in the fetched text. | Service list, real photos, FAQ content |
+| Wedding Design Company | Established 1989 under Backstage Productions; services: planning and project management, design and decor, entertainment, destinations; contact form (email, subject, message) plus phone and email; annual "Wedding Atelier" trend editorial since 2012; tap-the-highlighted-area interactive illustration. | Real event photos, case studies, mobile behaviour |
+| Colin Cowie Lifestyle | "Creating Bespoke Experiences Worldwide", four city offices; events nav (weddings, private, corporate, non-profit, destinations); Event Inquiry page; press links (Vogue, PartySlate, Brides); testimonials and galleries pages exist. | Enquiry form detail, case studies |
+| Vedhika Events | Homepage returns only its title tag (script-rendered). Its sitemap lists 31 URLs (updated 17-19 Oct 2026): Hyderabad pages for wedding planner, birthday planner and corporate event management, plus destination, pre-wedding, decoration, catering, entertainment, photography and five blog posts. | Everything visible on the pages; needs a browser pass |
 
 ## Gap matrix (clean-room requirements, not a visual clone)
 
@@ -24,5 +28,7 @@ Method: one public-page read per site through the web fetch tool (no browser ren
 | No reviews or testimonials (none approved) | Meragi, LVR show named testimonials; Meragi 4.8/5 | Social proof | **Reject** any fake or unapproved proof; follow docs/customer-testimonials.md | Legal and trust risk | Only permissioned quotes |
 | Phone and WhatsApp contact roles defined | EthniQ phone+WhatsApp+form; LVR WhatsApp inactive | Direct contact preference | **Retain** | None | Contact links test |
 | Static-first, 51.5 KB home fonts, hero ≤90 KB | Unmeasured | Speed on mobile | **Retain** advantage; measure peers only with a browser | None | Budgets in DESIGN.md |
+
+Local peers with Hyderabad-named service pages (EthniQ, Vedhika sitemap) are the clearest search-intent gap for TWN; national and international sites rely on press, testimonials and portfolio rather than service-by-city pages.
 
 Common practice seen: Hyderabad-named service pages (local peers), case studies with context (Meragi, Devika Narain), several contact routes, FAQ. TWN advantages in the evidence so far: guided planner with draft save, consent handling, privacy and retention design, static performance budgets, bespoke typography and real photography. Rejected for now: marketplace features, booking or payment, customer dashboard, vendor directory, CRM, heavy animation, copying any competitor asset or wording.
