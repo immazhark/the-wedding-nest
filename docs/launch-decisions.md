@@ -21,15 +21,15 @@ abuse controls, notification delivery/retries, retention/deletion handling and a
 
 None of these block the current preview. They only matter when live enquiry submission is switched on.
 
-**Held-notification resolution: #300 -> #302 -> #303 (draft, stacked).** Code is written and dormant (migration 0007 not applied, resolver flag off, no identities installed). It adds a way for an authorised person to mark a held enquiry notification as resolved without resending it. Needed from the owner:
+**Held-notification resolution: #300 -> #302 -> #303 (merged 7 Dec 2026, dormant).** Code is on main and dormant (migration 0007 not applied, resolver flag off, no identities installed). It adds a way for an authorised person to mark a held enquiry notification as resolved without resending it. Needed from the owner:
 1. The list of outcomes an operator may record (proposed in #300; it is not live policy).
 2. Which named people may resolve (an allowlist set in Cloudflare configuration).
 3. How a resolution interacts with the 90-day deletion clock, booked clients and the audit log.
 
-After approval, Claude applies migration 0007 and enables the flag; neither happens without it.
+After approval, Claude applies migration 0007 and sets `OPERATOR_HELD_RESOLUTION_ENABLED` and `OPERATOR_HELD_RESOLVERS`; neither happens without it.
 
-**Staging rate limiting: #64 (draft, do not merge).** Adds a Cloudflare rate-limit binding (30 calls/minute/IP) on the staging Worker only. Merging would trigger a staging deployment. Blocked because the binding's plan availability and price for this account are unverified: the entitlement read returned no matching record and the subscription read returned HTTP 403 (billing read not granted to the token). Needed from the owner, any one of: (a) check Cloudflare dashboard, Workers plan/pricing, for the Rate Limiting binding and report whether it is included or what it costs; (b) grant the API token read-only billing access so Claude can check; (c) decline it and rely on Turnstile plus server-side validation.
+**Staging rate limiting: #64 (draft, conflicts with main as of 8 Dec 2026, do not merge).** Adds a Cloudflare rate-limit binding (30 calls/minute/IP) on the staging Worker only. Merging would trigger a staging deployment. Blocked because the binding's plan availability and price for this account are unverified: the entitlement read returned no matching record and the subscription read returned HTTP 403 (billing read not granted to the token). Needed from the owner, any one of: (a) check Cloudflare dashboard, Workers plan/pricing, for the Rate Limiting binding and report whether it is included or what it costs; (b) grant the API token read-only billing access so Claude can check; (c) decline it and rely on Turnstile plus server-side validation.
 
 **Catering hero: #320 (draft).** Owner-approved frame TWN8A1416.JPG, ref TWN-REL-2026-T0066. Mobile and tablet are strong. On desktop the tall split hero panel shows the hall with the food near the bottom edge, and a full-bleed alternative was tried and rejected (the banner's printed text collides with the headline). Decide: accept as is and merge after reviewing the preview, or keep the previous hero on desktop only, or approve a hero-layout change (catering has about 10 bytes of startup CSS headroom, so it needs CSS trimming first).
 
-**Fonts.** Startup fonts are 178,916 encoded bytes against a 60,000 target. Claude keeps them unchanged: every smaller Fraunces file drops the optical-size axis, which changes the rendering. Reply only if you want that trade-off.
+**Fonts.** Startup fonts are 74,132 encoded bytes (home) against a 60,000 target, down from 178,916 after #331 and #333 (subsets, optical size pinned to 72 with owner approval; see qa/FONT-SUBSET.md). Closing the last gap needs an owner typography decision (startup italic, optical-size range) (M04).
