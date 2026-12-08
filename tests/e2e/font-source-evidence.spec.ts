@@ -5,7 +5,12 @@ import { expect, test } from "@playwright/test";
 
 const sources = [
   { family: "fraunces", file: "fraunces-latin-opsz-normal.woff2" },
-  { family: "fraunces", file: "fraunces-latin-opsz-italic.woff2" },
+  // Home needs only the accent letters; the broad italic subset loads on pages with other italic text.
+  {
+    family: "fraunces",
+    file: "fraunces-latin-opsz-italic.woff2",
+    served: "fraunces-accent-italic",
+  },
   { family: "instrument-sans", file: "instrument-sans-latin-wght-normal.woff2" },
 ] as const;
 
@@ -30,7 +35,7 @@ test("retain exact installed font sources for offline optimization research", as
   const manifest = [];
   const licenses = new Set<string>();
   for (const source of sources) {
-    const stem = source.file.replace(/\.woff2$/, "");
+    const stem = "served" in source ? source.served : source.file.replace(/\.woff2$/, "");
     const selected = paths.filter(
       (path) => path.startsWith(`/_astro/${stem}.`) && path.endsWith(".woff2"),
     );
@@ -43,7 +48,9 @@ test("retain exact installed font sources for offline optimization research", as
         "src",
         "assets",
         "fonts",
-        source.file.replace(/\.woff2$/, ".subset.woff2"),
+        "served" in source
+          ? `${source.served}.woff2`
+          : source.file.replace(/\.woff2$/, ".subset.woff2"),
       ),
     );
     expect(installed.subarray(0, 4).toString("ascii")).toBe("wOF2");
