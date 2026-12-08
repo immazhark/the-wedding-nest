@@ -16,7 +16,7 @@ Decisions and checks, 8 Dec (second pass): #64 closed on the owner-approved reco
 
 Lighthouse re-measure, 8 Dec, main `cb22c70`: mobile (default 4x CPU and simulated 4G), local Windows Chromium, built `dist` served by `python -m http.server` (no compression), not field data. Home 59 / LCP 2.5 s / TBT 9.55 s (6 Dec: 59 / 2.4 / 9.8, unchanged). Planner 70 / 1.4 s / 2.45 s (6 Dec: 65 / 1.5 / 7.3). Catering three runs: 42 / 4.0 s / 2.83 s (first, cold), then 71 / 2.4 s / 1.43 s and 69 / 2.3 s / 2.32 s (6 Dec: 70 / 2.4 / 1.6): the first run is an outlier, no regression found. Accessibility and Best Practices 100 and SEO 69 (intentional noindex) on all three. Project budgets unmet: LCP target 1.8 s and TBT target 150 ms still exceeded on mobile lab; TBT remains the main gap and needs real-device data (M05). Competitive review now covers all nine named sites (Vedhika page content unknown).
 
-Holds unchanged: #64 closed (M02 decided), #320 (M03 owner review), M04 now only concerns further typography changes. No release gate, migration, flag or provider setting was touched.
+M03 approved by the owner on 8 Dec; #320 was brought up to date by merge commit, passed `verify` on its exact head and was squash-merged as `1db7b6d`. Holds unchanged: #64 closed (M02 decided), #320 merged `1db7b6d` (M03 approved by owner), M04 now only concerns further typography changes. No release gate, migration, flag or provider setting was touched.
 
 ## Merges and audit fixes — 7 December 2026
 
