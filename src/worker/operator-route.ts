@@ -1,6 +1,7 @@
 /** Routes /operator (UI) and /api/operator/* behind operator authentication. */
 import { handleOperatorApi, type OperatorD1 } from "./operator-api";
 import type { FetcherLike } from "./types";
+import { canResolveHeld, routeHeldResolution, type HeldResolutionEnv } from "./held-resolution-api";
 import { withStorageDeadline } from "./storage-deadline";
 import {
   readDeliveryOverview,
@@ -9,9 +10,8 @@ import {
   type DeliveryD1,
 } from "./operator-delivery";
 
-export interface OperatorRouteEnv {
+export interface OperatorRouteEnv extends HeldResolutionEnv {
   ASSETS: FetcherLike;
-  DB?: unknown;
 }
 export interface OperatorRouteDeps {
   /** Resolves the verified operator email or null. */
@@ -45,6 +45,8 @@ export async function routeOperator(
   if (!operator) return Response.json({ error: "not_found" }, { status: 404, headers: BASE });
 
   if (isApi(pathname)) {
+    const resolution = await routeHeldResolution(request, env, { operator, ...deps });
+    if (resolution) return resolution;
     if (!env.DB) return Response.json({ error: "not_configured" }, { status: 503, headers: BASE });
     if (pathname === "/api/operator/delivery-overview") {
       if (request.method !== "GET") {
@@ -79,7 +81,10 @@ export async function routeOperator(
             afterId: query.get("afterId"),
           }),
         );
-        return Response.json(held, { headers: BASE });
+        return Response.json(
+          canResolveHeld(env, operator) ? { ...held, resolutionEnabled: true } : held,
+          { headers: BASE },
+        );
       } catch (error) {
         if (error instanceof InvalidHeldDeliveryQuery) {
           return Response.json({ error: error.message }, { status: 400, headers: BASE });

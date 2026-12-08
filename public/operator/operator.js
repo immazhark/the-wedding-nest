@@ -319,6 +319,160 @@ let heldCursor = null;
 let heldRequest = 0;
 let heldLoading = false;
 
+// One explicit attempt per event in this page session. Refreshing the list is a read,
+// not permission to repeat a possibly committed administrative write.
+const resolutionAttempts = new Set();
+const RESOLUTION_LABELS = {
+  closed_without_replay: "Closed without replay",
+  handled_manually: "Handled manually",
+};
+
+function attachResolution(li, event) {
+  if (event.reason === "unknown" || event.window === "invalid_clock") return;
+  const path = `/api/operator/delivery-held/${event.id}/resolution`;
+  const review = document.createElement("button");
+  review.type = "button";
+  review.textContent = "Review administrative resolution";
+  const message = document.createElement("p");
+  message.className = "resolution-message";
+  message.setAttribute("aria-live", "polite");
+  const fields = document.createElement("fieldset");
+  fields.className = "resolution-fields";
+  fields.hidden = true;
+  const legend = document.createElement("legend");
+  legend.textContent = "Record a reviewed disposition";
+  const explanation = document.createElement("p");
+  explanation.textContent =
+    "This records an administrative decision only. It does not send or replay a message, confirm inbox receipt or release the hold or retention protection.";
+  const label = document.createElement("label");
+  label.textContent = "Administrative disposition";
+  const select = document.createElement("select");
+  for (const [value, text] of [
+    ["", "Choose a disposition"],
+    ...Object.entries(RESOLUTION_LABELS),
+  ]) {
+    const option = document.createElement("option");
+    option.value = value;
+    option.textContent = text;
+    select.append(option);
+  }
+  label.append(select);
+  const submit = document.createElement("button");
+  submit.type = "button";
+  submit.textContent = "Record resolution";
+  submit.disabled = true;
+  fields.append(legend, explanation, label, submit);
+  li.append(review, message, fields);
+  let busy = false;
+  let reviewed = false;
+  const current = () => li.isConnected && $("held-events").open;
+  const attempted = () => resolutionAttempts.has(event.id);
+  const updateSubmit = () => {
+    submit.disabled =
+      busy || !reviewed || attempted() || !Object.hasOwn(RESOLUTION_LABELS, select.value);
+  };
+  const start = () => {
+    busy = true;
+    reviewed = false;
+    fields.hidden = true;
+    review.setAttribute("aria-disabled", "true");
+    updateSubmit();
+  };
+  const finish = () => {
+    busy = false;
+    review.removeAttribute("aria-disabled");
+    updateSubmit();
+  };
+  const renderResolution = (data, priorAttempt) => {
+    if (!data || !Object.hasOwn(data, "resolution")) throw new Error("Invalid resolution");
+    const value = data.resolution;
+    if (value === null) {
+      if (priorAttempt) {
+        message.textContent =
+          "No resolution confirmed. Do not repeat the write in this session; review the event and contact the responsible operator.";
+      } else {
+        message.textContent =
+          "No recorded resolution. Review the event before choosing a disposition.";
+        reviewed = true;
+        select.value = "";
+        fields.hidden = false;
+      }
+      return;
+    }
+    if (
+      !value ||
+      !Object.hasOwn(RESOLUTION_LABELS, value.disposition) ||
+      !instant(value.resolvedAt)
+    ) {
+      throw new Error("Invalid resolution");
+    }
+    message.textContent = `${RESOLUTION_LABELS[value.disposition]} · ${when(value.resolvedAt)}. Administrative record only; not inbox receipt.`;
+  };
+  review.addEventListener("click", async () => {
+    if (busy || !current()) return;
+    start();
+    message.textContent = "Checking recorded resolution…";
+    try {
+      const data = await api(path);
+      if (current()) renderResolution(data, attempted());
+    } catch {
+      if (current())
+        message.textContent = "Resolution unavailable. Review again to check its status.";
+    } finally {
+      finish();
+    }
+  });
+  select.addEventListener("change", updateSubmit);
+  submit.addEventListener("click", async () => {
+    const disposition = select.value;
+    if (
+      busy ||
+      !reviewed ||
+      attempted() ||
+      !current() ||
+      !Object.hasOwn(RESOLUTION_LABELS, disposition)
+    )
+      return;
+    if (
+      !confirm(
+        `Record "${RESOLUTION_LABELS[disposition]}" for event ${event.id}? Hold: ${HELD_REASONS[event.reason]}. This does not send or replay a notification, confirm receipt or release retention protection.`,
+      )
+    )
+      return;
+    resolutionAttempts.add(event.id);
+    // Move focus out of the controls before hiding them; leave subsequent deliberate focus alone.
+    if (fields.contains(document.activeElement)) review.focus();
+    start();
+    message.textContent = "Recording resolution; checking authoritative state…";
+    try {
+      await api(path, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          createdAt: event.createdAt,
+          attempts: event.attempts,
+          reason: event.reason,
+          disposition,
+        }),
+      });
+    } catch {
+      // Even an error may follow a committed write. Never retry POST.
+    }
+    // Always reconcile once, including an apparently successful acknowledgement.
+    try {
+      const data = await api(path);
+      if (current()) renderResolution(data, true);
+    } catch {
+      if (current()) {
+        message.textContent =
+          "Resolution unconfirmed; recorded state unavailable. Do not repeat the write. Review again to check status.";
+      }
+    } finally {
+      finish();
+    }
+  });
+}
+
 async function loadHeld(reset) {
   if (heldLoading || (!reset && !heldCursor)) return;
   const request = ++heldRequest;
@@ -372,6 +526,7 @@ async function loadHeld(reset) {
       field(dl, "Hold", HELD_REASONS[event.reason]);
       field(dl, "Age check", HELD_WINDOWS[event.window]);
       li.append(ref, dl);
+      if (data.resolutionEnabled === true) attachResolution(li, event);
       $("held-list").append(li);
       firstAdded ??= li;
     }

@@ -1,4 +1,68 @@
-# Project progress — reconciled 27 November 2026
+# Project progress — reconciled 8 December 2026
+
+## Part 1 audit baseline and fixes — 8 December 2026
+
+Baseline `afefaa1` (local): astro check 0 errors, 536 unit tests, build, `npm audit --omit=dev` 0 vulnerabilities; main CI 47880207230 green. Not run: Lighthouse, workerd, real devices, provider read-back.
+
+Merged: #334 docs reconciliation (`b985b62`); #335 accent-italic subset (`bd6f7f4`): the saffron italic is kept (brand identity; a missing italic face is synthesised by browsers), a 6,108-byte subset of identical glyphs serves the four accent words, home startup fonts measured 74,132 -> 51,504 bytes (target 60,000 met; catering +6,108 because its menu italics also load the broad subset; see [FONT-SUBSET](qa/FONT-SUBSET.md)). #336 (`0737d69`): `<video poster>` removed from two loop films; in local Chromium the kitchen poster request moves from about 241 ms (during LCP) to about 875 ms; bytes unchanged; lab only.
+
+Findings (source reads, 8 Dec): E09/E11 source side OK: default and preview `ENQUIRIES_ENABLED` false, no default D1, staging has its own D1 and origin, CI actions pinned by SHA with explicit permissions; provider read-back still UNVERIFIED. E07: the held-resolution API returns 404 unless enabled and the actor is allowlisted; POST needs same-origin, JSON, 1 KB cap, exactly four fields, and never retries an uncertain write. E04: unthrottled mobile LCP in local Chromium is 0.92 s home and 0.35 s catering with hero images 73 KB and 77 KB (under 90 KB); the throttled 2.4 s lab figure is main-thread bound, not network bound. E03: first-party scripts contain one layout read (`motion.ts` canvas resize, disposed after 4.5 s) and no forced-reflow pattern; the remaining cost is document layout and ScrollTrigger setup, not attributable further in the lab, so it needs real-device or field data (M05).
+
+Competitive review: [COMPETITIVE-REVIEW](qa/COMPETITIVE-REVIEW.md) (#338). Agent Reach and REA are not installed: both upstreams are MIT and active, but REA setup edits global agent configuration and needs owner approval; nothing depends on it.
+
+Evidence coverage 8 Dec (no category score is given: untested categories stay unscored). Inspected: source gates (E07, E09), CI pinning (E11), typecheck, 538 unit tests, build, npm audit, startup font requests, LCP element and image requests (Chromium, unthrottled), built HTML metadata/robots/canonical, public competitor pages (text only). Not inspected: Lighthouse and throttled traces on current main, workerd runtime and e2e on the final head (CI covers each PR), cross-browser and real-device behaviour, assistive technology, field CWV, provider settings, DNS/TLS/Access, staging HTTP checks, security tests beyond source reads, privacy and legal review, SEO beyond static output. Launch verdict: design preview READY; public display, indexing, live enquiries, notifications and deletion NOT READY (owner gates M01-M14 untouched). Open question for the owner (M07): the founder number +91 86867 73095 is public in the footer and structured data while EXECUTION.md says it has a distinct notification role.
+
+Decisions and checks, 8 Dec (second pass): #64 closed on the owner-approved recommendation to rely on Turnstile, server-side validation, body limits and idempotency instead of a Worker rate-limit binding (branch kept; M02). CSP: with the submit build and Cloudflare's published Turnstile test site key, the real widget script and iframe rendered in Chromium under an enforced copy of the report-only policy with 0 violations. That is not proof for the production key or interactive challenges, and enforcement stays deferred to the live-intake gate (M10). The founder number is published at the owner's direction (`src/lib/site/config.ts`), so the earlier "distinct role" concern is dropped; only confirm it is still wanted (M07). Owner packet for M03, M05, M07 and M08: [OWNER-REVIEW-PACKET](qa/OWNER-REVIEW-PACKET.md).
+
+Lighthouse re-measure, 8 Dec, main `cb22c70`: mobile (default 4x CPU and simulated 4G), local Windows Chromium, built `dist` served by `python -m http.server` (no compression), not field data. Home 59 / LCP 2.5 s / TBT 9.55 s (6 Dec: 59 / 2.4 / 9.8, unchanged). Planner 70 / 1.4 s / 2.45 s (6 Dec: 65 / 1.5 / 7.3). Catering three runs: 42 / 4.0 s / 2.83 s (first, cold), then 71 / 2.4 s / 1.43 s and 69 / 2.3 s / 2.32 s (6 Dec: 70 / 2.4 / 1.6): the first run is an outlier, no regression found. Accessibility and Best Practices 100 and SEO 69 (intentional noindex) on all three. Project budgets unmet: LCP target 1.8 s and TBT target 150 ms still exceeded on mobile lab; TBT remains the main gap and needs real-device data (M05). Competitive review now covers all nine named sites (Vedhika page content unknown).
+
+Holds unchanged: #64 closed (M02 decided), #320 (M03 owner review), M04 now only concerns further typography changes. No release gate, migration, flag or provider setting was touched.
+
+## Merges and audit fixes — 7 December 2026
+
+Main `9d02752`. Merged, each after green `verify`: #328/#329/#330 (docs), #300 migration 0007 + dormant resolution primitive, #302 default-off authenticated resolution API, #303 gated operator review UI (stack rebased and conflict-resolved against main storage-deadline changes), #331 startup font subsets. The resolution stack is dormant: the API returns 404 unless `OPERATOR_HELD_RESOLUTION_ENABLED=true` and the actor is in `OPERATOR_HELD_RESOLVERS`; migration 0007 is a file only (migrations are applied by hand through the Cloudflare API) and has not been applied anywhere. Owner action to activate: apply 0007, set both settings, review dispositions/lifecycle. #64 and #320 remain held.
+
+Audit F-03 fixed: branch protection on `main` now requires `verify` (no required reviews, admins not enforced); reversible in repo settings. Font finding partly addressed: home startup fonts 178,916 -> 116,080 -> 74,132 bytes (opsz pinned to 72, owner approved) (see [FONT-SUBSET](qa/FONT-SUBSET.md)); the 60,000 target is still unmet and needs an owner typography decision (startup italic, optical-size range). Fontsource latin-ext/Vietnamese faces are no longer imported. F-01 enforcing CSP stays deferred to the live-intake gate. Stale branches awaiting owner deletion approval are unchanged; `perf/font-subset` remote deletion hit a GitHub 502 and may remain.
+
+## Mobile main-thread A/B — 7 December 2026 (local lab, Chromium CDP, 390x844 @2x, 4x CPU, 6 s after load, 3 runs each; `dist` from `0928bfc`)
+
+CDP `TaskDuration` (main-thread seconds) for home: JS disabled 2.9-3.7 s (layout 1.2-2.3 s, style 0.65-0.96 s); reduced-motion 2.3-2.8 s; normal 5.2-7.5 s (script only 0.35-0.88 s). Long-task excess: normal 2.0-3.1 s, reduced-motion 0.07-1.7 s. Blocking resources (task s, normal baseline 5.4-6.6): loop script+videos 4.3-5.3, home script 3.5-5.7, video files only 5.4-5.7, GSAP/ScrollTrigger 7.2-8.9 (higher, so the no-GSAP fallback is not cheaper).
+
+**Reading:** the JS-free page already costs about 3 s of main thread at 4x (layout-dominated, ~480 elements), and the motion/media layer adds roughly 2-3 s, mostly not script execution. The loop-film path and the home script each account for an apparent ~1-2 s, but run-to-run noise is as large as that, so no single culprit is attributed. No code changed. Next: Chrome trace with the loop films blocked vs allowed on identical conditions, and find why the static page spends 1.2-2.3 s in layout. Lab only; not INP, not field data.
+
+**Layout follow-up (7 Dec, reduced-motion home, same conditions, 3 runs):** forcing a system font, hiding img/video/canvas, removing filters/backdrop-filter/blend modes, or disabling CSS animation/transitions did not reduce layout time (about 0.9-1.4 s at 4x in every variant; one outlier run per variant up to 4.7 s). Fonts, media, filters and CSS animation are therefore ruled out as the layout cost; it is intrinsic to the document or scheduler noise. Further lab A/B is unlikely to be decisive: the next evidence should be real-device INP/field CWV, which needs owner devices or a deployed preview with RUM.
+
+
+## Lab measurement — 6 December 2026 (local, not field data)
+
+Main `0928bfc` built (noindex preview build), served statically on localhost, Lighthouse (latest at run time), headless Chromium on an 8-core Windows machine. Single runs unless stated; Accessibility 100 and Best Practices 100 on every page; SEO 69 everywhere is the intentional `noindex` preview, not a defect. Mobile = Lighthouse default 4x CPU slowdown.
+
+| Page | Mobile perf / LCP / TBT | Desktop perf / LCP / TBT | CLS |
+| --- | --- | --- | --- |
+| Home | 59 / 2.4 s / 9.8 s | 95 / 0.8 s / 23 ms | 0.000 |
+| Planner | 65 / 1.5 s / 7.3 s | 67 / 0.5 s / 1.4 s | 0.001 |
+| Catering | 70 / 2.4 s / 1.6 s | 66 / 0.5 s / 1.2 s | 0.000 |
+
+**Finding (P1 to investigate):** mobile main-thread blocking is large and highly variable. Three repeat home runs gave TBT 9.2 s, 2.3 s, 8.4 s. TBT is not INP; no interaction latency is measured. A CDP profile of the home page at 4x throttle showed 2.3 s of long-task time (tasks 1.25 s and 0.76 s) but only ~0.8 s of JavaScript self time (home inline script, GSAP, ScrollTrigger); most time is `(program)` (native decode/layout/paint/raster). So the cost is probably not script. Cause not identified: next step is a Chrome trace of decode/raster around the opening film and dust canvas, then a before/after on identical conditions. LCP is within the 2.5 s "good" line on mobile lab for home and catering (2.39 s and 2.43 s, marginal).
+
+**Trace follow-up (home, mobile emulation, 4x CPU, 7 s after load, Chromium CDP trace):** style and layout dominate main-thread cost: `UpdateStyleAndLayout` about 2.6 s over 41 calls, `Layout` about 1.7 s over 19 layouts, `UpdateLayoutTree` about 0.9 s, text shaping about 0.7 s; scripted animation frames about 0.8 s over 205 frames. So the likely cost is repeated layout (reflow) during load and animation, not script execution or decoding. Culprit not yet attributed to a specific element or call; next step is a forced-reflow search (layout reads such as `getBoundingClientRect`/`offsetHeight` after style writes in the home script and ScrollTrigger setup) and a before/after on identical conditions. Single trace, lab only.
+
+**Process observation:** `gh pr merge --auto` merged #325 and #326 immediately while `verify` was still pending, which means `main` has no required status checks configured (F-03 confirmed in effect). Docs-only so far, but code PRs must not use `--auto`; wait for green `verify` explicitly. Owner may want to require `verify` in branch protection (needs repo admin).
+
+## Baseline audit — 6 December 2026
+
+Read-only audit of main `1aebcb3` (report held by the owner outside the repo). Local at that SHA: `astro check` 0 errors, 515 unit tests pass, build passes, `npm audit --omit=dev` 0 vulnerabilities. Not run locally: e2e, workerd runtime, Lighthouse, real devices. Verdict NOT READY (content/rights, owner gates, font budget 178,916 vs 60,000, unverified a11y on devices and field CWV).
+
+Merged since: #323 `.gitattributes` LF (`a1e8627`), #324 report-only CSP (`76d8ddb`; 0 violations in Chromium on normal and submit builds incl. planner and /operator, but the real Turnstile widget was not rendered). **Enforcing CSP is deferred to the live-intake gate**: verify the real Turnstile widget against it first. Existing coverage already handles indexable-release assertions (`indexing-release.test.ts`, `seo-files.test.ts`) and axe WCAG 2.2 AA (`tests/e2e/site.spec.ts`), so no new tests were added for those.
+
+**Branch check (7 Dec):** `codex/planner-consent-error-focus` is superseded: main `src/scripts/planner.ts` already focuses the consent checkbox, sets `aria-invalid`/`aria-describedby`, clears them on change, and `tests/e2e/planner.spec.ts` already asserts all of it. Safe to delete with the other stale branches once the owner approves.
+
+Unchanged holds: #300->#302->#303, #64, #320 (owner media review, conflicting). Eleven remote branches belong to closed/merged PRs and are deletion candidates pending owner approval; `codex/planner-consent-error-focus` has 2 unmerged commits and no PR, so check it first.
+
+
+## Font evidence continuation — 3 December 2026
+
+Reconciled main `91d9c2c` and successful combined-main CI 47064516272; #315 is already integrated and #320 remains a separate owner-review draft. Branch `test/above-fold-font-evidence` adds six local-static Chromium desktop/mobile diagnostics for home, planner and catering: visible text-node range intersections, declared styles, actual platform-font usage, startup font resource bytes and viewport screenshots. Platform glyph counts can include descendants/outside the viewport; this does not assign network bytes exclusively to above-fold text or certify CWV. Typography, assets, budgets and release flags are unchanged. Local 515 unit tests and format pass; Astro check has zero errors/warnings and one existing keyCode deprecation hint. Browser execution blocked by missing Chromium and browser-download HTTP 403; hosted acceptance required before merge. All #64/#300/#302/#303 holds remain.
 
 ## Current execution state — 3 December 2026 (catering hero, draft)
 

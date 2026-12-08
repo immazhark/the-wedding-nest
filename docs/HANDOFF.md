@@ -1,4 +1,10 @@
-# Current handoff — 1 December 2026
+# Current handoff
+
+> **Current state (8 Dec 2026):** main `afefaa1`, CI run 47880207230 green. The canonical current status is [progress.md](progress.md); entries below are dated history. Baseline 8 Dec: astro check 0 errors, 536 unit tests pass, build passes, `npm audit --omit=dev` 0 vulnerabilities. #300/#302/#303 merged and dormant (migration 0007 not applied); #64 draft and conflicting; #320 draft and held for owner review.
+
+## Current font evidence candidate — 3 December 2026
+
+Reconciled main `91d9c2c` and successful combined-main CI 47064516272; #315 is already integrated and #320 remains a separate owner-review draft. Branch `test/above-fold-font-evidence` adds six local-static Chromium desktop/mobile diagnostics for home, planner and catering: visible text-node range intersections, declared styles, actual platform-font usage, startup font resource bytes and viewport screenshots. Platform glyph counts can include descendants/outside the viewport; this does not assign network bytes exclusively to above-fold text or certify CWV. Typography, assets, budgets and release flags are unchanged. Local 515 unit tests and format pass; Astro check has zero errors/warnings and one existing keyCode deprecation hint. Browser execution blocked by missing Chromium and browser-download HTTP 403; hosted acceptance required before merge. All #64/#300/#302/#303 holds remain.
 
 ## Current integration checkpoint — 3 December 2026 (latest)
 
@@ -7,6 +13,8 @@
 - Font budget unchanged: last hosted measurement 178,916 encoded bytes against the 60,000 target; no subsetting, instancing or typography change made. A local measurement attempt did not run (Playwright web server failed to start), so no new numbers are claimed. Smaller Fraunces files drop the optical-size axis and are not render-equivalent.
 - #300 -> #302 -> #303 and #64 remain held; migration 0007, resolver flags, notifications and retention execution untouched. No release, domain, indexing, intake or publication gate changed. Real devices, assistive technology, field CWV and production acceptance remain unverified.
 - Windows note: `core.autocrlf=true` makes `prettier --check` flag every file locally; use `--end-of-line lf` when checking.
+- Since `b4a2f46`: #316, #317, #318 (readDeliveryOverview measurement, no cache) and #319 (hero secondary links, `6b1c738`; CI passed all four checks) are merged. #320 (catering hero from owner-approved `048A1416`, ref T0066) is a green draft (head `384132b`, CI 47056541764 all jobs, Cloudflare preview built) awaiting owner review; media is owner-gated and it is not merged. Hero image encoder quality for the split hero is 56 to stay inside the unchanged 90,000-byte D2 ceiling. Pending owner decisions are listed in [launch decisions](launch-decisions.md).
+- Local e2e note: another project on this machine can hold port 4321, which breaks the default Playwright web server. Serve this build on a free port and run with `PLAYWRIGHT_BASE_URL` (no web server is started then). Local Chromium desktop+mobile on #319's build: 376 passed, 86 configured skips, 0 failed.
 
 Earlier checkpoints are historical.
 
