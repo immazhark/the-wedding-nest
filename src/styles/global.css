@@ -57,6 +57,14 @@
   unicode-range: U+20-7E, U+A0-FF, U+2013-2026, U+20B9, U+2190-2193;
 }
 @font-face {
+  font-family: "Fraunces Variable";
+  font-style: italic;
+  font-display: swap;
+  font-weight: 300 700;
+  src: url("../assets/fonts/fraunces-accent-italic.woff2") format("woff2-variations");
+  unicode-range: U+20, U+2E, U+61-69, U+6C, U+6E-6F, U+72-74, U+77;
+}
+@font-face {
   font-family: "Instrument Sans Variable";
   font-style: normal;
   font-display: swap;
