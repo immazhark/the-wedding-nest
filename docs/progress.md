@@ -496,3 +496,10 @@ Reproduced from the owner's laptop screenshots (about 1900x870 Chrome) and Playw
 - Owner confirmation items (spellings kept as written): Pancko Chicken, Mulayam Luqmi, Joyzi Halwa, Zafraani vs Zaffrani, Malai/Malayi, Mulayam Naan. Arabian Champagne contents not inferred.
 - Environment note: a foreign node server may hold port 4321 locally; Playwright reuses it. Use a different port or stop it.
 - Shahi prominence: "Our most premium menu" label, larger title and gold rules on the Shahi card (`menu-card--premium`). Photo audit: Deccani rolls/fried chicken, Nawabi biryani (blurred menu stand in frame), Daawat grilled chicken, Shahi saffron biryani — none contradicts its menu.
+
+### 10 Dec — Catering menu fix merged (#346, `fa63d6e`)
+- CI on the PR head `6d5839a`: verify, cross-browser-layout, editorial-fixtures and Workers build all passed. Local full Playwright run: 460 passed, 48 skipped, 0 failed (local `format:check` fails on `main` too: line endings, not a regression; `npm run build:submit` needs bash env syntax on Windows).
+- Main preview https://the-wedding-nest.mazharkhan-it.workers.dev/services/hyderabadi-wedding-catering/ checked after merge: Counters, Arabian Champagne, premium label and the brochure spellings present; still noindex.
+- Axe (WCAG 2.2 AA) on the catering page: no violations before or after. Page-weight comparison was not rigorous (lazy images not scrolled): no performance claim.
+- Before/after screenshots: before desktop not captured; before mobile shows the haleem photo and summary sentences.
+- Open for owner: spelling confirmations (Pancko, Luqmi, Joyzi, Zafraani/Zaffrani, Malai/Malayi); whether to move menus to a structured data model (currently parsed text bodies, guarded by `tests/unit/catering-menus-exact.test.ts`).
