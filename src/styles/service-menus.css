@@ -33,8 +33,7 @@
   color: var(--color-saffron);
 }
 .menu-course ul {
-  display: flex;
-  flex-wrap: wrap;
+  display: block;
   list-style: none;
   padding: 0;
   margin: 0;
@@ -42,7 +41,6 @@
   line-height: 1.7;
 }
 .menu-course li {
-  margin-right: 1.15rem;
   white-space: normal;
 }
 .menu-course li::before {

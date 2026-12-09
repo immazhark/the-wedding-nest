@@ -42,7 +42,7 @@ export const servicePageSchema = z
         z
           .object({
             title: z.string().min(8).max(80),
-            body: z.string().min(70).max(600),
+            body: z.string().min(70).max(800),
           })
           .strict(),
       )

@@ -70,7 +70,7 @@ const SOURCES: Record<string, Source> = {
       `${ev}catering/menu-deccani-platter/01-rolls-platter.jpg`,
       `${ev}catering/menu-nawabi-biryani/01-biryani-with-menu-stand.jpg`,
       `${ev}catering/menu-daawat-grill/01-grilled-chicken-platter.jpg`,
-      `${ev}catering/menu-shahi-haleem/01-haleem-cashew-topping.jpg`,
+      `${ev}catering/saffron-biryani/01-saffron-biryani-plate.jpg`,
     ],
     dessert: `${ev}catering/dessert-saffron-bowl/01-saffron-dessert-almonds.jpg`,
     team: `${ev}catering/service-team/01-service-team-with-banner.jpg`,

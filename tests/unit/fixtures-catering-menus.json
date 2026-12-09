@@ -1,0 +1,189 @@
+[
+  {
+    "title": "Deccani Delight",
+    "tagline": "Simple flavors, true Hyderabadi soul.",
+    "categories": [
+      {
+        "label": "Platter",
+        "items": ["Veg Rolls", "Stick Chicken", "Chicken Pakoda", "Chicken Strips"]
+      },
+      {
+        "label": "Main Course",
+        "items": [
+          "Chicken Harees",
+          "Tandoori Chicken",
+          "Dum Ka Chicken",
+          "Kashmiri Pulao",
+          "Mirchi Ka Salan",
+          "Dahi Ki Chatni"
+        ]
+      },
+      {
+        "label": "Salads",
+        "items": ["Green Salad"]
+      },
+      {
+        "label": "Breads",
+        "items": ["Rumali Roti"]
+      },
+      {
+        "label": "Desserts",
+        "items": ["5 Star Qubani", "Kashmiri Rabdi"]
+      },
+      {
+        "label": "Main Table",
+        "items": ["Chicken Leg Roast", "Kaddu Ka Meetha"]
+      },
+      {
+        "label": "Beverages",
+        "items": ["Water Bottles"]
+      }
+    ]
+  },
+  {
+    "title": "Nawabi Zaiqa",
+    "tagline": "A Royal touch in every bite.",
+    "categories": [
+      {
+        "label": "Platter",
+        "items": ["Veg Rolls", "Crispy Fish", "Pancko Chicken", "Tandoori Chicken"]
+      },
+      {
+        "label": "Main Course",
+        "items": [
+          "Mutton Harees/Mutton Marag",
+          "Achari Chicken",
+          "Pepper Chicken",
+          "Zaffrani Mutton Biryani",
+          "Mirchi Ka Salan",
+          "Dahi Ki Chatni"
+        ]
+      },
+      {
+        "label": "Salads",
+        "items": ["Green Salad", "Russian Salad"]
+      },
+      {
+        "label": "Breads",
+        "items": ["Mulayam Naan", "Laccha Paratha"]
+      },
+      {
+        "label": "Desserts",
+        "items": ["Cream Fruit Salad", "Litchi Rabdi"]
+      },
+      {
+        "label": "Main Table",
+        "items": ["Chicken Leg Roast", "Mutton Mandi", "Joyzi Halwa"]
+      },
+      {
+        "label": "Beverages",
+        "items": ["Water Bottles"]
+      }
+    ]
+  },
+  {
+    "title": "Daawat-E-Khaas",
+    "tagline": "For those who savor the special.",
+    "categories": [
+      {
+        "label": "Sea Food Platter",
+        "items": ["Golden Fried Prawns", "Crispy Fish"]
+      },
+      {
+        "label": "Mix Platter",
+        "items": ["Veg Rolls", "Malai Cheese Roll", "Chicken Tikka Kebab"]
+      },
+      {
+        "label": "Main Course",
+        "items": [
+          "Mutton Marag",
+          "Achari Chicken",
+          "Pepper Chicken",
+          "Zaffrani Mutton Biryani",
+          "Mirchi Ka Salan",
+          "Dahi Ki Chatni"
+        ]
+      },
+      {
+        "label": "Salads",
+        "items": ["Green Salad", "Russian Salad"]
+      },
+      {
+        "label": "Breads",
+        "items": ["Afghani Naan", "Laccha Paratha"]
+      },
+      {
+        "label": "Desserts",
+        "items": ["Fruit Punch", "Malayi Rabdi"]
+      },
+      {
+        "label": "Main Table",
+        "items": ["Chicken Leg Roast", "Mutton Mandi", "Mutton Kareli", "Joyzi Halwa"]
+      },
+      {
+        "label": "Beverages",
+        "items": ["Water Bottles", "Arabian Champagne"]
+      }
+    ]
+  },
+  {
+    "title": "Shahi Dastarkhwaan",
+    "tagline": "The grandeur of Hyderabad on your table.",
+    "categories": [
+      {
+        "label": "Shahi Platter",
+        "items": ["Adana Kebab", "Mulayam Luqmi"]
+      },
+      {
+        "label": "Sea Food Platter",
+        "items": ["Golden Fried Prawns", "Crispy Fish"]
+      },
+      {
+        "label": "Mix Platter",
+        "items": ["Veg Rolls", "Zafraani Cheese Roll", "Malayi Kebab"]
+      },
+      {
+        "label": "Main Course",
+        "items": [
+          "Mutton Marag",
+          "Achari Chicken",
+          "Pepper Chicken",
+          "Kadayi Mutton",
+          "Zaffrani Mutton Biryani",
+          "Mirchi Ka Salan",
+          "Dahi Ki Chatni"
+        ]
+      },
+      {
+        "label": "Salads",
+        "items": ["Green Salad", "Russian Salad"]
+      },
+      {
+        "label": "Breads",
+        "items": ["Afghani Naan", "Laccha Paratha"]
+      },
+      {
+        "label": "Desserts",
+        "items": ["Fruit Punch", "Kaddu Ka Meetha", "Kashmiri Rabdi"]
+      },
+      {
+        "label": "Main Table",
+        "items": [
+          "Chicken Leg Roast",
+          "Mutton Mandi",
+          "Mutton Kareli",
+          "Mutton Chops",
+          "Joyzi Halwa"
+        ]
+      },
+      {
+        "label": "Beverages",
+        "items": ["Water Bottles", "Arabian Champagne"]
+      },
+      {
+        "label": "Counters",
+        "items": ["Tea", "Paan"]
+      }
+    ]
+  }
+]
