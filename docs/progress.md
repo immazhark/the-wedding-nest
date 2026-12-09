@@ -495,3 +495,4 @@ Reproduced from the owner's laptop screenshots (about 1900x870 Chrome) and Playw
 - Tests: `tests/unit/catering-menus-exact.test.ts` (independent fixture `tests/unit/fixtures-catering-menus.json`), `tests/e2e/catering-menus-render.spec.ts` (32 headings, 90 dishes, no overflow).
 - Owner confirmation items (spellings kept as written): Pancko Chicken, Mulayam Luqmi, Joyzi Halwa, Zafraani vs Zaffrani, Malai/Malayi, Mulayam Naan. Arabian Champagne contents not inferred.
 - Environment note: a foreign node server may hold port 4321 locally; Playwright reuses it. Use a different port or stop it.
+- Shahi prominence: "Our most premium menu" label, larger title and gold rules on the Shahi card (`menu-card--premium`). Photo audit: Deccani rolls/fried chicken, Nawabi biryani (blurred menu stand in frame), Daawat grilled chicken, Shahi saffron biryani — none contradicts its menu.
