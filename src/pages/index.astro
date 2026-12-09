@@ -8,6 +8,7 @@ import { approvedHomePhotos, approvedEventPhotos } from "../lib/media/catalog";
 import { OCCASIONS, SERVICES, STAGES } from "../lib/enquiry/schema";
 import { ENQUIRIES } from "../lib/site/config";
 import { publishedServicePages, servicePageHref } from "../lib/services/publication";
+import { parseMenuBody } from "../lib/services/menu";
 import { publishedStories, featuredStoryPath } from "../lib/stories/publication";
 import { publishedTestimonials } from "../lib/testimonials/publication";
 import Testimonials from "../components/Testimonials.astro";
@@ -120,6 +121,13 @@ const doorFilms: Record<string, string> = {
 };
 const thresholdPhoto =
   approvedEventPhotos["../../assets/events/catering/menu-table-details/04-white-dessert-glass.jpg"];
+// One source: the approved catering page. Names and taglines are never retyped here.
+const cateringMenus = (
+  publishedServicePages.find((p) => p.plannerService === "catering")?.sections ?? []
+).flatMap((s) => {
+  const m = parseMenuBody(s.body);
+  return m?.tagline ? [{ name: s.title, line: m.tagline }] : [];
+});
 ---
 
 <BaseLayout>
@@ -232,12 +240,7 @@ const thresholdPhoto =
           family.
         </p>
         <ul class="menu-rail mt-10" role="list">
-          {[
-            ["Deccani Delight", "Simple flavors, true Hyderabadi soul."],
-            ["Nawabi Zaiqa", "A royal touch in every bite."],
-            ["Daawat-E-Khaas", "For those who savor the special."],
-            ["Shahi Dastarkhwaan", "The grandeur of Hyderabad on your table."],
-          ].map(([name, line]) => (
+          {cateringMenus.map(({ name, line }) => (
             <li>
               <a href={servicePageHref("catering", publishedServicePages)} class="menu-rail-link">
                 <span class="menu-rail-name">{name}</span>

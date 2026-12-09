@@ -49,6 +49,8 @@ const desserts = [
     ),
   ),
 ];
+// Owner positioning: Shahi Dastarkhwaan is the most premium of the four menus.
+const PREMIUM_MENU = "Shahi Dastarkhwaan";
 const showcase = menus.length === 0 && photos.gallery.length > 0;
 interface GalleryCopy {
   eyebrow: string;
@@ -272,12 +274,22 @@ const cta =
         )}
         <div class="svc-panels mt-14 md:mt-20">
           {menus.map(({ section, menu }, i) => (
-            <div class="svc-panel menu-card" id={`menu-${i + 1}`} tabindex="-1">
+            <div
+              class:list={[
+                "svc-panel menu-card",
+                section.title === PREMIUM_MENU && "menu-card--premium",
+              ]}
+              id={`menu-${i + 1}`}
+              tabindex="-1"
+            >
               <div class="menu-card-side">
                 <span class="svc-numeral" aria-hidden="true">
                   {String(i + 1).padStart(2, "0")}
                 </span>
                 <div class="menu-head">
+                  {section.title === PREMIUM_MENU && (
+                    <p class="menu-premium-mark">Our most premium menu</p>
+                  )}
                   <h3 class="svc-panel-title">{section.title}</h3>
                   {menu.tagline && <p class="menu-tagline">“{menu.tagline}”</p>}
                 </div>

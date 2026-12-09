@@ -33,8 +33,7 @@
   color: var(--color-saffron);
 }
 .menu-course ul {
-  display: flex;
-  flex-wrap: wrap;
+  display: block;
   list-style: none;
   padding: 0;
   margin: 0;
@@ -42,7 +41,6 @@
   line-height: 1.7;
 }
 .menu-course li {
-  margin-right: 1.15rem;
   white-space: normal;
 }
 .menu-course li::before {
@@ -203,4 +201,21 @@
   font-size: 0.55em;
   vertical-align: 0.25em;
   color: var(--color-saffron);
+}
+
+/* The most premium menu: a gold-ruled card with a quiet label and a larger title. */
+.menu-card--premium {
+  border-top: 1px solid var(--color-saffron);
+  border-bottom: 1px solid var(--color-saffron);
+}
+.menu-card--premium .svc-panel-title {
+  font-size: clamp(2rem, 1.5rem + 2vw, 3rem);
+}
+.menu-premium-mark {
+  margin-bottom: 0.6rem;
+  font-size: 0.75rem;
+  font-weight: 560;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--color-sand);
 }
