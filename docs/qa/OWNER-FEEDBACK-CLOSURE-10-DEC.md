@@ -6,22 +6,22 @@ Verification note: the local test runner and build failed on a Windows bundler r
 
 | ID | Outcome | Evidence | Status |
 |---|---|---|---|
-| TWN-01 | Occasion order Engagement, Pre-Wedding, Nikah, Valima, Post-Wedding; Mehendi under Pre-Wedding | `src/lib/enquiry/schema.ts`, `tests/unit/owner-feedback-10-dec.test.ts`. Reception and Shaadi/Wedding kept after the five pending an owner decision | PR #349 |
-| TWN-02 | Valima, Mehendi | Labels changed; ids `walima`/`mehndi-artist` kept as stable technical ids | PR #349 |
-| TWN-03 | Sangeet removed | Occasion and service gates removed; stale `?occasion=sangeet` ignored (unit test) | PR #349 |
-| TWN-04 | Enquiry form | "Something else" removed, labels synchronised, validation rejects retired ids | PR #349 |
-| TWN-05 | Footer arch | Empty nested-arch ornament removed from the footer (other hero uses unchanged) | PR #349 |
-| TWN-06 | Footer redesign | Invitation beside a concierge panel; `src/components/SiteFooter.astro`, `src/styles/footer.css` | PR #349 — subjective acceptance is the owner's |
-| TWN-07 | Both numbers | +91 99669 73113 (business) and +91 86867 73095 (founder) as `tel:` links in the footer panel; WhatsApp stays on the business number | PR #349 |
-| TWN-08 | Social icons | SVG Instagram, Facebook, WhatsApp with accessible labels, existing approved links only | PR #349 |
-| TWN-09–12 | Catering data | 32 categories, 90 entries; independent test `tests/unit/catering-owner-transcription.test.ts` | PR #349 |
+| TWN-01 | Occasion order Engagement, Pre-Wedding, Nikah, Valima, Post-Wedding; Mehendi under Pre-Wedding | `src/lib/enquiry/schema.ts`, `tests/unit/owner-feedback-10-dec.test.ts`. Reception and Shaadi/Wedding kept after the five pending an owner decision | merged #349 |
+| TWN-02 | Valima, Mehendi | Labels changed; ids `walima`/`mehndi-artist` kept as stable technical ids | merged #349 |
+| TWN-03 | Sangeet removed | Occasion and service gates removed; stale `?occasion=sangeet` ignored (unit test) | merged #349 |
+| TWN-04 | Enquiry form | "Something else" removed, labels synchronised, validation rejects retired ids | merged #349 |
+| TWN-05 | Footer arch | Empty nested-arch ornament removed from the footer (other hero uses unchanged) | merged #349 |
+| TWN-06 | Footer redesign | Invitation beside a concierge panel; `src/components/SiteFooter.astro` | PR #349 — subjective acceptance is the owner's |
+| TWN-07 | Both numbers | +91 99669 73113 (business) and +91 86867 73095 (founder) as `tel:` links in the footer panel; WhatsApp stays on the business number | merged #349 |
+| TWN-08 | Social icons | SVG Instagram, Facebook, WhatsApp with accessible labels, existing approved links only | merged #349 |
+| TWN-09–12 | Catering data | 32 categories, 90 entries; independent test `tests/unit/catering-owner-transcription.test.ts` | merged #349 |
 | TWN-13 | Menu presentation | One dish per line and independent headings (#346); jump bar present | on main |
 | TWN-14 | Catering photographs | Shahi photo is the saffron biryani plate; no Harees photograph on Shahi | on main — images inspected by name only, owner to review visually |
-| TWN-15–22 | Service pages | Seven pages with description and photographs, linked from the home doors and the planner | PR (services) |
-| TWN-18 | Seven photography offerings | All seven listed in `wedding-photography-videography.json` | PR (services) |
+| TWN-15–22 | Service pages | Seven pages with description and photographs, linked from the home doors and the planner | PRs #349, #350, #351 |
+| TWN-18 | Seven photography offerings | All seven listed in `wedding-photography-videography.json` | PRs #349, #350, #351 |
 | TWN-19 | Non-bridal makeup | Label, page and slug are non-bridal; no bridal makeup offer; henna photo removed from its door; no makeup photograph exists in `TWNMedia` | text-led page, MEDIA MISSING |
-| TWN-21 | Invitations removed | Removed from the service list, doors, planner and tests | PR #349 |
-| TWN-23 | Headline | "Nikah to Valima, and every day in between." | PR #349 |
+| TWN-21 | Invitations removed | Removed from the service list, doors, planner and tests | merged #349 |
+| TWN-23 | Headline | "Nikah to Valima, and every day in between." | merged #349 |
 | TWN-26 | Visual review | Owner review on staging | owner |
 
 ## Media register (new in this change)
@@ -34,3 +34,9 @@ Verification note: the local test runner and build failed on a Windows bundler r
 | Venue / décor | `decor/hall-stage-white-gold/01–03` | Hall stage, ballroom, long table | TWNMedia/Mix | refs TM0001–TM0010 | APPROVED AND AVAILABLE |
 | Makeup | none | Non-bridal makeup | none supplied | n/a | MISSING |
 | Hospitality | Valima team photographs | Team at Ubaid Bhai's Valima | not identified in `TWNMedia` | n/a | MISSING |
+
+## Final state (10 Dec 2026)
+
+- Merged to `main` and deployed to staging: #349 (`fd1fafd`), #350 (`efec234`, in-page service overview with photographs), #351 (`58af79a`, Mehendi artist page, ref TWN-PUB-2026-D0008).
+- Non-bridal makeup has a description and no photographs (none exist).
+- Owner-only: makeup photographs, Valima team photographs, Reception and Shaadi decision, wording and reference confirmation (D0001–D0008, TM0001–TM0010), footer acceptance, gates M01–M14.
