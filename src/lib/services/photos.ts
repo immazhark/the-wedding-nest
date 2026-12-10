@@ -154,6 +154,19 @@ const SOURCES: Record<string, Source> = {
     ],
     // Existing edited films need attribution, audio and reuse review before this page embeds them.
   },
+  "venue-coordination-hyderabad": {
+    look: { hero: "split", tone: "dark", gallery: "duo" },
+    hero: `${ev}decor/hall-stage-decor/01-stage-wide.jpg`,
+    gallery: [
+      `${ev}decor/hall-ceiling-chandeliers/01-chandelier-ceiling.jpg`,
+      `${ev}decor/hall-stage-decor/02-stage-seating.jpg`,
+      `${ev}celebrations/banquet-table/01-long-banquet-table.jpg`,
+    ],
+  },
+  "wedding-cars-hyderabad": {
+    look: { hero: "split", tone: "dark", gallery: "mosaic" },
+    hero: `${ev}celebrations/decorated-car/01-garlanded-car.jpg`,
+  },
   "guest-hospitality-hyderabad": {
     look: { hero: "split", tone: "dark", gallery: "rows" },
     hero: `${ev}celebrations/banquet-table/01-long-banquet-table.jpg`,

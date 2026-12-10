@@ -11,6 +11,7 @@ import {
 } from "../../lib/enquiry/schema";
 import { LIMITS } from "../../lib/enquiry/validate";
 import { ENQUIRIES, ENQUIRY_CONTACT, SITE } from "../../lib/site/config";
+import { publishedServicePages } from "../../lib/services/publication";
 const sending = ENQUIRIES.enabled;
 
 // DRAFT COPY — labels, privacy wording and budget bands need owner approval.
@@ -155,6 +156,23 @@ const serviceOnlyFor = (s: (typeof SERVICES)[number]) => ("onlyFor" in s ? s.onl
               />
             ))}
           </div>
+          <p class="stage-note" data-service-examples>
+            See photographs and a description of each service:
+            {publishedServicePages.map((p, i) => (
+              <>
+                {i > 0 && " · "}
+                <a
+                  href={`/services/${p.slug}/`}
+                  target="_blank"
+                  rel="noopener"
+                  class="underline decoration-brass underline-offset-4"
+                >
+                  {SERVICES.find((s) => s.id === p.plannerService)?.label ?? p.title}
+                  <span class="sr-only"> (opens in a new tab)</span>
+                </a>
+              </>
+            ))}
+          </p>
           <p class="stage-note">
             Options are tailored to your occasion. Listing a service doesn’t confirm availability —
             we’ll talk it through with you.
