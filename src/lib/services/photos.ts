@@ -182,6 +182,9 @@ const SOURCES: Record<string, Source> = {
     gallery: [
       `${ev}catering/team-in-uniform/01-team-lined-up-hall.jpg`,
       `${ev}catering/team-in-uniform/02-team-with-banner-hall.jpg`,
+      `${ev}catering/team-in-uniform/03-team-member-beside-catering-banner.jpg`,
+      `${ev}catering/team-in-uniform/04-two-hosts-beside-banner-and-table.jpg`,
+      `${ev}catering/team-in-uniform/05-team-logo-shirt-facing-line.jpg`,
       `${ev}decor/hall-stage-white-gold/03-long-dining-table-hall.jpg`,
       `${ev}celebrations/table-settings/02-napkin-and-bowl-portrait.jpg`,
       `${ev}celebrations/table-settings/01-long-table-shallow-focus.jpg`,

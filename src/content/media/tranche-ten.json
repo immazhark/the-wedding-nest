@@ -1,0 +1,31 @@
+{
+  "images": [
+    {
+      "file": "../../assets/events/catering/team-in-uniform/03-team-member-beside-catering-banner.jpg",
+      "alt": "A member of The Wedding Nest team in a blue shirt giving a thumbs up beside the Catering Services banner in a gold and cream banquet hall.",
+      "category": "catering",
+      "focal": "center",
+      "orientation": "portrait",
+      "permission": true,
+      "releaseRef": "TWN-REL-2026-TM0011"
+    },
+    {
+      "file": "../../assets/events/catering/team-in-uniform/04-two-hosts-beside-banner-and-table.jpg",
+      "alt": "Two members of The Wedding Nest team in white standing beside the Catering Services banner and a round table laid with biryani, starters, desserts and drinks.",
+      "category": "catering",
+      "focal": "center",
+      "orientation": "landscape",
+      "permission": true,
+      "releaseRef": "TWN-REL-2026-TM0012"
+    },
+    {
+      "file": "../../assets/events/catering/team-in-uniform/05-team-logo-shirt-facing-line.jpg",
+      "alt": "A Wedding Nest team member in a black logo shirt and hair net seen from behind, facing the rest of the team lined up beside a Wedding Services banner at a lit venue entrance.",
+      "category": "catering",
+      "focal": "center",
+      "orientation": "landscape",
+      "permission": true,
+      "releaseRef": "TWN-REL-2026-TM0013"
+    }
+  ]
+}

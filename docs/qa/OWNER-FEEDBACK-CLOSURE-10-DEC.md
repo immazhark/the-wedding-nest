@@ -40,3 +40,7 @@ Verification note: the local test runner and build failed on a Windows bundler r
 - Merged to `main` and deployed to staging: #349 (`fd1fafd`), #350 (`efec234`, in-page service overview with photographs), #351 (`58af79a`, Mehendi artist page, ref TWN-PUB-2026-D0008).
 - Non-bridal makeup has a description and no photographs (none exist).
 - Owner-only: makeup photographs, Valima team photographs, Reception and Shaadi decision, wording and reference confirmation (D0001–D0008, TM0001–TM0010), footer acceptance, gates M01–M14.
+
+## Team photographs added (10 Dec 2026)
+
+Three more photographs from `TWNMedia/TWN` (TWN-REL-2026-TM0011 to TM0013) were added to the Guest hospitality gallery: a team member beside the Catering Services banner, two team members beside the banner and a laid table, and the team lined up behind a logo shirt. They are captioned as the team, because the files do not say who is who. The owner may name individuals.
