@@ -43,6 +43,11 @@ Verification note: the local test runner and build failed on a Windows bundler r
 
 ## Team photographs added (10 Dec 2026)
 
-Three more photographs from `TWNMedia/TWN` (TWN-REL-2026-TM0011 to TM0013) were added to the Guest hospitality gallery: the owner beside the Catering Services banner (file 048A1309), the owner and a partner beside the banner and a laid table (048A1419), and the team lined up behind a logo shirt. The owner identified the people in the first two on 10 Dec 2026; no names are published.
+Three more photographs from `TWNMedia/TWN` (TWN-REL-2026-TM0011 to TM0013) were added to the Guest hospitality gallery: the owner beside the Catering Services banner (file 048A1309), the owner and a partner beside the banner and a laid table (048A1419), and the team lined up behind a logo shirt. The owner identified himself in the first two on 10 Dec 2026 and is named in their captions.
 
 Dish photographs (TWN-REL-2026-TM0014 to TM0026) from `TWNMedia/TWN` were added to the catering page as "The dishes, up close", named exactly as the owner listed them (spelling corrected: Mirchi ka Salan, Russian Salad). The owner is named in the two owner captions (Mohammed Ather Khan), as given by the owner on 10 Dec 2026.
+
+## Owner decisions after staging review (10 Dec 2026)
+
+- Reception and Shaadi stay in the occasion list.
+- The Mehendi artist page wording (TWN-PUB-2026-D0008) is approved as written.
