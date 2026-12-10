@@ -1,6 +1,6 @@
 # Owner-feedback closure — 10 December 2026
 
-Basis: the owner's review of 8 Dec and the closure directive of 10 Dec 2026. Service approval refs (`TWN-PUB-2026-D0001`–`D0007`) and the media release ref (`TWN-REL-2026-TM0001`–`TM0009`) record that directive and the owner's authorisation of the `TWNMedia` folder as their basis; the owner should confirm them.
+Basis: the owner's review of 8 Dec and the closure directive of 10 Dec 2026. Service approval refs (`TWN-PUB-2026-D0001`–`D0007`) and the media release ref (`TWN-REL-2026-TM0001`–`TM0010`) record that directive and the owner's authorisation of the `TWNMedia` folder as their basis; the owner should confirm them.
 
 Verification note: the local test runner and build failed on a Windows bundler resolution fault from mid-session, so verification is GitHub CI on the exact PR head.
 
@@ -28,9 +28,9 @@ Verification note: the local test runner and build failed on a Windows bundler r
 
 | Service | Asset | Subject | Source | Approval | Status |
 |---|---|---|---|---|---|
-| Cars | `celebrations/wedding-cars/01,02,03,05,06` | Decorated wedding cars | TWNMedia/Cars | Owner-authorised, refs TM0001–TM0009; licence plates blurred | APPROVED AND AVAILABLE |
+| Cars | `celebrations/wedding-cars/01,02,03,05,06` | Decorated wedding cars | TWNMedia/Cars | Owner-authorised, refs TM0001–TM0010; licence plates blurred | APPROVED AND AVAILABLE |
 | Cars | `IMG-20251022-WA0022` | Car with a social-media watermark | TWNMedia/Cars | not used | UNSUITABLE |
-| Hospitality | `catering/team-in-uniform/01,02` | The Wedding Nest service team in uniform | TWNMedia/TWN | refs TM0001–TM0009 | AVAILABLE — REVIEW REQUIRED (people are shown) |
-| Venue / décor | `decor/hall-stage-white-gold/01–03` | Hall stage, ballroom, long table | TWNMedia/Mix | refs TM0001–TM0009 | APPROVED AND AVAILABLE |
+| Hospitality | `catering/team-in-uniform/01,02` | The Wedding Nest service team in uniform | TWNMedia/TWN | refs TM0001–TM0010 | AVAILABLE — REVIEW REQUIRED (people are shown) |
+| Venue / décor | `decor/hall-stage-white-gold/01–03` | Hall stage, ballroom, long table | TWNMedia/Mix | refs TM0001–TM0010 | APPROVED AND AVAILABLE |
 | Makeup | none | Non-bridal makeup | none supplied | n/a | MISSING |
 | Hospitality | Valima team photographs | Team at Ubaid Bhai's Valima | not identified in `TWNMedia` | n/a | MISSING |
