@@ -39,9 +39,13 @@ Verification note: the local test runner and build failed on a Windows bundler r
 
 - Merged to `main` and deployed to staging: #349 (`fd1fafd`), #350 (`efec234`, in-page service overview with photographs), #351 (`58af79a`, Mehendi artist page, ref TWN-PUB-2026-D0008).
 - Non-bridal makeup has a description and no photographs (none exist).
-- Owner-only: makeup photographs, Valima team photographs, Reception and Shaadi decision, wording and reference confirmation (D0001–D0008, TM0001–TM0010), footer acceptance, gates M01–M14.
+- Owner-only: makeup photographs, Valima team photographs, wording and reference confirmation (D0001–D0008, TM0001–TM0010), footer acceptance, gates M01–M14.
 
 ## Owner decisions after staging review (10 Dec 2026)
 
-- Reception and Shaadi stay in the occasion list.
+- ~~Reception and Shaadi stay in the occasion list.~~ **Superseded 11 Dec 2026:** the owner confirmed the latest decision is removal of both (Nikah and Valima already cover them); PR #357.
 - The Mehendi artist page wording (TWN-PUB-2026-D0008) is approved as written.
+
+## Owner decision, 10 Dec 2026 (later): Shaadi and Reception removed
+
+Shaadi / Wedding and Reception are removed from the occasion list: Nikah already means the wedding, and Valima is the reception. They no longer appear in the planner or on the home page, old `?occasion=shaadi` and `?occasion=reception` links are ignored, and the service gates that named them were updated. The photo folders named `shaadi` and `reception` are internal media categories and are unchanged. This replaces the earlier decision to keep them.

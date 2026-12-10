@@ -22,8 +22,6 @@ export const OCCASIONS = [
   // Stable technical id "walima"; the public spelling is Valima.
   { id: "walima", label: "Valima", group: "wedding" },
   { id: "post-wedding", label: "Post-Wedding Festivities", group: "wedding" },
-  { id: "shaadi", label: "Shaadi / Wedding", group: "wedding" },
-  { id: "reception", label: "Reception", group: "wedding" },
   { id: "birthday", label: "Birthday", group: "celebration" },
   { id: "anniversary", label: "Anniversary", group: "celebration" },
   { id: "corporate", label: "Corporate event", group: "celebration" },
@@ -66,13 +64,13 @@ export const SERVICES = [
   {
     id: "ceremony-coordination",
     label: "Ceremony coordination",
-    onlyFor: ["nikah", "shaadi", "engagement", "walima", "reception"],
+    onlyFor: ["nikah", "engagement", "walima"],
   },
-  { id: "mehndi-artist", label: "Mehendi artist", onlyFor: ["pre-wedding", "shaadi"] },
+  { id: "mehndi-artist", label: "Mehendi artist", onlyFor: ["pre-wedding"] },
   {
     id: "av-production",
     label: "Sound, lighting & AV",
-    onlyFor: ["corporate", "reception", "private", "birthday", "anniversary"],
+    onlyFor: ["corporate", "private", "birthday", "anniversary"],
   },
 ] as const satisfies readonly ServiceDef[];
 

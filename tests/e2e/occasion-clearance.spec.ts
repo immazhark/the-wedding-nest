@@ -29,7 +29,7 @@ test("mobile occasion text clears its decorative numeral column", async ({ page 
     for (const clearance of await measure()) {
       expect(clearance, `Resting clearance at ${width}px`).toBeGreaterThanOrEqual(8);
     }
-    const wedding = rows.getByRole("link", { name: "Shaadi / Wedding" });
+    const wedding = rows.getByRole("link").first();
     await wedding.focus();
     await expect(wedding).toBeFocused();
     for (const clearance of await measure()) {
