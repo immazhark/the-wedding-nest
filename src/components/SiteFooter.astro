@@ -1,7 +1,6 @@
 ---
 import lockup from "../assets/brand/twn-lockup-ivory.svg?url";
 import { NAV, SITE } from "../lib/site/config";
-import "../styles/footer.css";
 interface Props {
   invite?: boolean;
 }
@@ -17,7 +16,7 @@ const social = [
 <footer class="on-dark bg-kohl text-stone">
   {invite && (
     <div class="footer-invite mx-auto max-w-[90rem] px-4 sm:px-8 lg:px-12 pt-20 md:pt-32">
-      <div class="footer-invite-grid">
+      <div class="grid items-end gap-12 lg:grid-cols-[1.4fr_1fr] lg:gap-20">
         <div>
           <p class="eyebrow text-saffron">Begin planning</p>
           <p class="footer-invite-title mt-5 text-ivory">
@@ -30,14 +29,17 @@ const social = [
             </span>
           </a>
         </div>
-        <section class="footer-concierge" aria-labelledby="footer-concierge-title">
+        <section class="border-y border-saffron/40 py-6" aria-labelledby="footer-concierge-title">
           <h2 id="footer-concierge-title" class="eyebrow text-saffron font-sans">
             Speak with us
           </h2>
           <ul class="mt-5 grid gap-5">
             <li>
               <span class="block text-sm text-sand">The Wedding Nest</span>
-              <a href={`tel:${SITE.phone}`} class="footer-concierge-number">
+              <a
+                href={`tel:${SITE.phone}`}
+                class="block min-h-11 font-display text-[1.75rem] text-ivory whitespace-nowrap hover:text-saffron focus-visible:text-saffron"
+              >
                 {SITE.phoneDisplay}
               </a>
             </li>
@@ -45,7 +47,10 @@ const social = [
               <span class="block text-sm text-sand">
                 {SITE.founder.role}, {SITE.founder.name}
               </span>
-              <a href={`tel:${SITE.founder.phone}`} class="footer-concierge-number">
+              <a
+                href={`tel:${SITE.founder.phone}`}
+                class="block min-h-11 font-display text-[1.75rem] text-ivory whitespace-nowrap hover:text-saffron focus-visible:text-saffron"
+              >
                 {SITE.founder.phoneDisplay}
               </a>
             </li>
@@ -70,7 +75,7 @@ const social = [
         <p class="mt-6 max-w-sm text-sand">
           Weddings and celebrations, planned and styled in {SITE.region}.
         </p>
-        <ul class="footer-social mt-8" aria-label="The Wedding Nest on social media">
+        <ul class="mt-8 flex list-none gap-3 p-0" aria-label="The Wedding Nest on social media">
           {social.map((s) => (
             <li>
               <a

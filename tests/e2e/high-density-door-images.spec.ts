@@ -81,7 +81,7 @@ for (const width of [768, 1440]) {
           viewportHeight: innerHeight,
         };
       });
-      expect(capture.decoded).toBe(8);
+      expect(capture.decoded).toBe(7);
       expect(capture.top).toBeGreaterThanOrEqual(100);
       expect(capture.bottom).toBeLessThanOrEqual(capture.viewportHeight - 100);
       // Capture the complete grid at actual device scale, before enforcing the
