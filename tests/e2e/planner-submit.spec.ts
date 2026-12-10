@@ -141,7 +141,7 @@ for (const failure of ["uuid", "form-data"] as const) {
 }
 
 async function toReview(page: Page) {
-  await page.getByRole("checkbox", { name: "Walima" }).check();
+  await page.getByRole("checkbox", { name: "Valima" }).check();
   await next(page);
   await page.getByRole("radio", { name: /End-to-end planning/ }).check();
   await next(page);

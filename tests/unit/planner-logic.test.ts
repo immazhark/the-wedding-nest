@@ -5,7 +5,7 @@ import { summarise } from "../../src/lib/enquiry/summary";
 
 const filled = (): EnquiryState => ({
   ...emptyEnquiry(),
-  occasions: ["mehndi", "nikah"],
+  occasions: ["pre-wedding", "nikah"],
   scope: "specific-services",
   services: ["mehndi-artist", "catering"],
   styles: ["heritage"],
@@ -65,8 +65,8 @@ describe("stageError (plain-language messages)", () => {
 describe("summarise", () => {
   it("lists readable labels for every answered stage and marks optional gaps", () => {
     const rows = Object.fromEntries(summarise(filled()).map((r) => [r.label, r.value]));
-    expect(rows["Occasion"]).toBe("Mehndi, Nikah");
-    expect(rows["Help needed"]).toBe("Specific services: Mehndi artist, Catering & menus");
+    expect(rows["Occasion"]).toBe("Pre-Wedding (including Mehendi), Nikah");
+    expect(rows["Help needed"]).toBe("Specific services: Mehendi artist, Catering & menus");
     expect(rows["Style"]).toBe("Hyderabadi heritage");
     expect(rows["Date"]).toBe("14 February 2027");
     expect(rows["Guests"]).toBe("250");

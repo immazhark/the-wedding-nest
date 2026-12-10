@@ -6,7 +6,7 @@ describe("review summary edit destinations", () => {
   it("maps every answer to its editable questionnaire stage", () => {
     const rows = summarise({
       ...emptyEnquiry(),
-      occasions: ["mehndi"],
+      occasions: ["pre-wedding"],
       scope: "full-planning",
       notes: "A fictional note",
       name: "Sample",

@@ -21,12 +21,12 @@ const occasionServices = SERVICES.filter((s) => "onlyFor" in s);
 // Plain descriptions of each tradition (general cultural meaning, not claims about TWN).
 const occasionNotes: Record<string, string> = {
   nikah: "The marriage ceremony",
-  walima: "The reception hosted by the groom’s family",
-  mehndi: "The henna evening",
-  shaadi: "The wedding day itself",
   engagement: "Often the first time both families gather",
+  "pre-wedding": "Mehendi and the celebrations before the wedding",
+  walima: "The reception hosted by the groom’s family",
+  "post-wedding": "The festivities that follow the wedding",
+  shaadi: "The wedding day itself",
   reception: "The celebration after the ceremony",
-  sangeet: "An evening of music and dance",
 };
 const weddingOccasions = OCCASIONS.filter((o) => o.group === "wedding");
 const otherOccasions = OCCASIONS.filter((o) => o.group === "celebration");
@@ -40,7 +40,6 @@ const doorTones: Record<string, string> = {
   "photo-film": "bronze",
   makeup: "rose",
   transport: "teal",
-  invitations: "plum",
   gifting: "bronze",
 };
 // Slot sizes include the maximum 1.12x hover enlargement; keep phone hints.
@@ -161,10 +160,10 @@ const cateringMenus = (
             class="mt-5 text-[length:var(--text-display)] leading-[0.98] text-ivory"
           >
             <span class="line-mask grand-line">
-              <span class="[--i:6]">Nikah to Walima,</span>
+              <span class="[--i:6]">Nikah to Valima,</span>
             </span>
             <span class="line-mask grand-line">
-              <span class="[--i:7]">and every day</span>
+              <span class="[--i:7]">and every day in</span>
             </span>
             <span class="line-mask grand-line md:pl-[1.6em]">
               <span class="[--i:8]">
@@ -278,7 +277,7 @@ const cateringMenus = (
             <strong class="font-display text-[length:var(--text-title)] font-normal block text-ink">
               One part, or a few
             </strong>
-            Catering for the Walima, décor for the Mehndi, cars for the baraat — ask for exactly
+            Catering for the Valima, décor for the Mehendi, cars for the baraat — ask for exactly
             what you need.
           </p>
         </div>

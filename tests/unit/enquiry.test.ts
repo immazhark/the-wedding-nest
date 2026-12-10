@@ -72,7 +72,7 @@ describe("preview planning-choice sharing", () => {
     };
     const text = previewPlanText(state);
     expect(text).toContain("The Wedding Nest — Planning choices");
-    expect(text).toContain("Occasion: Nikah, Walima");
+    expect(text).toContain("Occasion: Nikah, Valima");
     expect(text).toContain("Help needed: End-to-end planning");
     expect(text).toContain("Guests: 350");
     expect(text).toContain("14 February 2027");
@@ -100,14 +100,14 @@ describe("question tree", () => {
 
   it("includes Hyderabad wedding traditions and non-wedding occasions", () => {
     const ids = OCCASIONS.map((o) => o.id);
-    for (const id of ["nikah", "walima", "mehndi", "shaadi", "corporate", "other"]) {
+    for (const id of ["nikah", "walima", "pre-wedding", "post-wedding", "shaadi", "corporate"]) {
       expect(ids).toContain(id);
     }
   });
 
-  it("offers mehndi-specific services only when a Mehndi occasion is chosen", () => {
+  it("offers mehndi-specific services only when a pre-wedding occasion is chosen", () => {
     const base = serviceOptionsFor(["corporate"]).map((s) => s.id);
-    const withMehndi = serviceOptionsFor(["mehndi"]).map((s) => s.id);
+    const withMehndi = serviceOptionsFor(["pre-wedding"]).map((s) => s.id);
     expect(base).not.toContain("mehndi-artist");
     expect(withMehndi).toContain("mehndi-artist");
   });
@@ -122,7 +122,9 @@ describe("question tree", () => {
 describe("flow", () => {
   it("requires at least one occasion", () => {
     expect(isStageComplete("occasion", emptyEnquiry())).toBe(false);
-    expect(isStageComplete("occasion", { ...emptyEnquiry(), occasions: ["mehndi"] })).toBe(true);
+    expect(isStageComplete("occasion", { ...emptyEnquiry(), occasions: ["pre-wedding"] })).toBe(
+      true,
+    );
   });
 
   it("requires services only when specific services are chosen", () => {

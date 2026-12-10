@@ -5,7 +5,7 @@ describe("published event-story enquiry links", () => {
   it("preselects a known occasion without skipping the planner", () => {
     expect(storyPlannerHref("walima")).toBe("/plan-your-event/?occasion=walima");
     expect(storyPlannerHref("nikah")).toBe("/plan-your-event/?occasion=nikah");
-    expect(storyPlannerHref("mehndi")).toBe("/plan-your-event/?occasion=mehndi");
+    expect(storyPlannerHref("mehndi")).toBe("/plan-your-event/?occasion=pre-wedding");
   });
 
   it("never invents an occasion for non-occasion photo categories", () => {

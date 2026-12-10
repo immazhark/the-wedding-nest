@@ -6,8 +6,8 @@ describe("contextual planner links", () => {
   it("accepts only single, known occasion and service identifiers", () => {
     expect(readPlannerIntent("?occasion=nikah")).toEqual({ occasion: "nikah" });
     expect(readPlannerIntent("?service=catering")).toEqual({ service: "catering" });
-    expect(readPlannerIntent("?occasion=mehndi&service=mehndi-artist")).toEqual({
-      occasion: "mehndi",
+    expect(readPlannerIntent("?occasion=pre-wedding&service=mehndi-artist")).toEqual({
+      occasion: "pre-wedding",
       service: "mehndi-artist",
     });
     expect(readPlannerIntent("?occasion=nikah&occasion=walima")).toEqual({});
@@ -60,10 +60,10 @@ describe("contextual planner links", () => {
     expect(specific.services).toEqual(["catering"]);
     expect(specific.occasions).toEqual([]);
     const contextual = applyPlannerIntent(base, {
-      occasion: "mehndi",
+      occasion: "pre-wedding",
       service: "mehndi-artist",
     });
-    expect(contextual.occasions).toEqual(["mehndi"]);
+    expect(contextual.occasions).toEqual(["pre-wedding"]);
     expect(contextual.services).toEqual(["mehndi-artist"]);
     expect(applyPlannerIntent(base, { service: "mehndi-artist" })).toBe(base);
   });

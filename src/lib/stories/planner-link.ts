@@ -7,7 +7,9 @@ import type { MediaEntry } from "../media/schema";
 
 /** Non-event image categories must not be guessed into an occasion. */
 export function storyPlannerHref(category: MediaEntry["category"]): string {
-  return isOneOf(OCCASIONS, category)
-    ? `/plan-your-event/?occasion=${category}`
+  // Mehendi is classified under Pre-Wedding (owner decision, 8 Dec 2026).
+  const occasion = category === "mehndi" ? "pre-wedding" : category;
+  return isOneOf(OCCASIONS, occasion)
+    ? `/plan-your-event/?occasion=${occasion}`
     : "/plan-your-event/";
 }

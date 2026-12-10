@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 test("planner selections remain distinguishable in forced colors", async ({ page }) => {
   await page.emulateMedia({ forcedColors: "active", reducedMotion: "reduce" });
   await page.goto("/plan-your-event/");
-  const checkbox = page.getByRole("checkbox", { name: "Mehndi" });
+  const checkbox = page.getByRole("checkbox", { name: "Pre-Wedding" });
   await expect(checkbox).toHaveCSS("opacity", "1");
   await expect(checkbox).toHaveCSS("appearance", "auto");
   await expect(checkbox.locator("..").locator(".choice-mark")).toBeHidden();

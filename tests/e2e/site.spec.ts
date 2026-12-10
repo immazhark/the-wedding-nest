@@ -112,10 +112,10 @@ test("occasion-specific service enquiries are discoverable without publishing un
 }) => {
   await page.goto("/");
   const specialists = page.getByRole("list", { name: "Occasion-specific services" });
-  for (const label of ["Ceremony coordination", "Mehndi artist", "Sound, lighting & AV"]) {
+  for (const label of ["Ceremony coordination", "Mehendi artist", "Sound, lighting & AV"]) {
     await expect(specialists.getByRole("link", { name: label })).toBeVisible();
   }
-  const mehndi = specialists.getByRole("link", { name: "Mehndi artist" });
+  const mehndi = specialists.getByRole("link", { name: "Mehendi artist" });
   const approved = publishedServiceSlugs().includes("mehndi-artist-hyderabad");
   await expect(mehndi).toHaveAttribute(
     "href",
@@ -127,11 +127,11 @@ test("occasion-specific service enquiries are discoverable without publishing un
     await page.getByRole("link", { name: "Begin planning" }).click();
   }
   await expect(page).toHaveURL(/\/plan-your-event\/\?service=mehndi-artist$/);
-  await expect(page.getByRole("checkbox", { name: "Mehndi" })).not.toBeChecked();
-  await page.getByRole("checkbox", { name: "Mehndi" }).check();
+  await expect(page.getByRole("checkbox", { name: "Pre-Wedding" })).not.toBeChecked();
+  await page.getByRole("checkbox", { name: "Pre-Wedding" }).check();
   await page.getByRole("button", { name: "Continue" }).click();
   await expect(page.getByRole("radio", { name: /Specific services/ })).toBeChecked();
-  await expect(page.getByRole("checkbox", { name: "Mehndi artist" })).toBeChecked();
+  await expect(page.getByRole("checkbox", { name: "Mehendi artist" })).toBeChecked();
 });
 
 test("other celebrations are linked directly to their exact planner occasions", async ({
@@ -139,13 +139,7 @@ test("other celebrations are linked directly to their exact planner occasions", 
 }) => {
   await page.goto("/");
   const occasions = page.getByRole("list", { name: "Other celebrations" });
-  for (const name of [
-    "Birthday",
-    "Anniversary",
-    "Corporate event",
-    "Private gathering",
-    "Something else",
-  ]) {
+  for (const name of ["Birthday", "Anniversary", "Corporate event", "Private gathering"]) {
     await expect(occasions.getByRole("link", { name })).toBeVisible();
   }
   await occasions.getByRole("link", { name: "Corporate event" }).click();
@@ -573,7 +567,7 @@ test("with reduced motion the opening is fully composed and nothing animates", a
   );
   expect(animated).toBe(0);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-    /Nikah to Walima,\s*and every day\s*between\./,
+    /Nikah to Valima,\s*and every day in\s*between\./,
   );
 });
 

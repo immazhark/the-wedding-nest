@@ -5,10 +5,10 @@ const next = (page: Page) => page.getByRole("button", { name: /^(Continue|Review
 const heading = (page: Page) => page.locator("[data-stage]:not([hidden]) .stage-title");
 
 async function completeToContact(page: Page) {
-  await page.getByRole("checkbox", { name: "Mehndi" }).check();
+  await page.getByRole("checkbox", { name: "Pre-Wedding" }).check();
   await next(page);
   await page.getByRole("radio", { name: /Specific services/ }).check();
-  await page.getByRole("checkbox", { name: "Mehndi artist" }).check();
+  await page.getByRole("checkbox", { name: "Mehendi artist" }).check();
   await next(page);
   await page.getByRole("checkbox", { name: /Hyderabadi heritage/ }).check();
   await next(page);
@@ -30,15 +30,15 @@ test("conditional service link waits for a compatible occasion without guessing 
   page,
 }) => {
   await page.goto("/plan-your-event/?service=mehndi-artist");
-  await expect(page.getByRole("checkbox", { name: "Mehndi" })).not.toBeChecked();
+  await expect(page.getByRole("checkbox", { name: "Pre-Wedding" })).not.toBeChecked();
   await page.getByRole("checkbox", { name: "Nikah" }).check();
   await next(page);
   await expect(page.getByRole("radio", { name: /Specific services/ })).not.toBeChecked();
   await page.getByRole("button", { name: "← Back" }).click();
-  await page.getByRole("checkbox", { name: "Mehndi" }).check();
+  await page.getByRole("checkbox", { name: "Pre-Wedding" }).check();
   await next(page);
   await expect(page.getByRole("radio", { name: /Specific services/ })).toBeChecked();
-  await expect(page.getByRole("checkbox", { name: "Mehndi artist" })).toBeChecked();
+  await expect(page.getByRole("checkbox", { name: "Mehendi artist" })).toBeChecked();
 });
 
 test("start again discards a pending service link before any occasion is chosen", async ({
@@ -47,7 +47,7 @@ test("start again discards a pending service link before any occasion is chosen"
   await page.goto("/plan-your-event/?service=mehndi-artist");
   await page.getByRole("button", { name: "Start again" }).click();
   await expect(page).not.toHaveURL(/service=/);
-  await page.getByRole("checkbox", { name: "Mehndi" }).check();
+  await page.getByRole("checkbox", { name: "Pre-Wedding" }).check();
   await next(page);
   await expect(page.getByRole("radio", { name: /Specific services/ })).not.toBeChecked();
 });
@@ -60,10 +60,10 @@ test("explicit full-planning choice overrides an earlier conditional service lin
   await next(page);
   await page.getByRole("radio", { name: /End-to-end planning/ }).check();
   await page.getByRole("button", { name: "← Back" }).click();
-  await page.getByRole("checkbox", { name: "Mehndi" }).check();
+  await page.getByRole("checkbox", { name: "Pre-Wedding" }).check();
   await next(page);
   await expect(page.getByRole("radio", { name: /End-to-end planning/ })).toBeChecked();
-  await expect(page.getByRole("checkbox", { name: "Mehndi artist" })).toBeHidden();
+  await expect(page.getByRole("checkbox", { name: "Mehendi artist" })).toBeHidden();
 });
 
 test("walks through all five stages to a review, without sending anything", async ({ page }) => {
@@ -83,8 +83,8 @@ test("walks through all five stages to a review, without sending anything", asyn
   await expect(heading(page)).toHaveText("Review your plan");
   await expect(heading(page)).toBeFocused();
   const summary = page.locator("[data-summary]");
-  await expect(summary).toContainText("Mehndi");
-  await expect(summary).toContainText("Specific services: Mehndi artist");
+  await expect(summary).toContainText("Pre-Wedding");
+  await expect(summary).toContainText("Specific services: Mehendi artist");
   await expect(summary).toContainText("14 February 2027");
   await expect(summary).toContainText("Not shared");
   await expect(summary).toContainText("Test Visitor");
@@ -231,13 +231,13 @@ test("editing a copied plan clears the previous clipboard-success message", asyn
   await expect(page.locator("[data-copy-status]")).toContainText("Planning choices copied");
   const originalShare = await page.locator("[data-share-whatsapp]").getAttribute("href");
   await page.getByRole("button", { name: "Edit occasion" }).click();
-  await page.getByRole("checkbox", { name: "Walima" }).check();
+  await page.getByRole("checkbox", { name: "Valima" }).check();
   await page.getByRole("button", { name: "Return to review" }).click();
-  await expect(page.locator("[data-summary]")).toContainText("Walima");
+  await expect(page.locator("[data-summary]")).toContainText("Valima");
   await expect(page.locator("[data-copy-status]")).toBeEmpty();
   const editedShare = await page.locator("[data-share-whatsapp]").getAttribute("href");
   expect(editedShare).not.toBe(originalShare);
-  expect(new URL(editedShare!).searchParams.get("text")).toContain("Walima");
+  expect(new URL(editedShare!).searchParams.get("text")).toContain("Valima");
 });
 
 test("clipboard denial exposes a selectable privacy-safe manual copy fallback", async ({
@@ -274,7 +274,7 @@ test("clipboard denial exposes a selectable privacy-safe manual copy fallback", 
   expect(text).not.toContain("Location:");
   expect(text).not.toContain("Contact:");
   await page.getByRole("button", { name: "Edit occasion" }).click();
-  await page.getByRole("checkbox", { name: "Walima" }).check();
+  await page.getByRole("checkbox", { name: "Valima" }).check();
   await page.getByRole("button", { name: "Return to review" }).click();
   await expect(fallback).toBeHidden();
   await expect(page.locator("[data-copy-fallback-text]")).toHaveValue("");
@@ -309,9 +309,9 @@ for (const outcome of ["resolve", "reject"] as const) {
       () => typeof (window as Window & { settleCopy?: unknown }).settleCopy === "function",
     );
     await page.getByRole("button", { name: "Edit occasion" }).click();
-    await page.getByRole("checkbox", { name: "Walima" }).check();
+    await page.getByRole("checkbox", { name: "Valima" }).check();
     await page.getByRole("button", { name: "Return to review" }).click();
-    await expect(page.locator("[data-summary]")).toContainText("Walima");
+    await expect(page.locator("[data-summary]")).toContainText("Valima");
     await page.evaluate((deny) => {
       const gate = window as Window & { settleCopy?: (reject: boolean) => void };
       gate.settleCopy?.(deny);
@@ -352,7 +352,7 @@ test("homepage occasion links open the planner with only the chosen occasion sel
   await page.getByRole("link", { name: "Nikah" }).click();
   await expect(page).toHaveURL(/\/plan-your-event\/\?occasion=nikah$/);
   await expect(page.getByRole("checkbox", { name: "Nikah" })).toBeChecked();
-  await expect(page.getByRole("checkbox", { name: "Walima" })).not.toBeChecked();
+  await expect(page.getByRole("checkbox", { name: "Valima" })).not.toBeChecked();
   await expect(page.getByLabel("Your name")).toHaveValue("");
   expect(await page.evaluate(() => localStorage.getItem("twn:enquiry-draft"))).not.toContain(
     "phone",
@@ -367,7 +367,7 @@ test("homepage service links begin a specific-service enquiry without skipping o
   await page.getByRole("link", { name: "Begin planning" }).click();
   await expect(page).toHaveURL(/\/plan-your-event\/\?service=catering$/);
   await expect(page.getByRole("checkbox", { name: "Nikah" })).not.toBeChecked();
-  await page.getByRole("checkbox", { name: "Walima" }).check();
+  await page.getByRole("checkbox", { name: "Valima" }).check();
   await next(page);
   await expect(page.getByRole("radio", { name: /Specific services/ })).toBeChecked();
   await expect(page.getByRole("checkbox", { name: "Catering & menus" })).toBeChecked();
@@ -483,13 +483,13 @@ test("tailors services to the chosen occasions", async ({ page }) => {
   await next(page);
   await page.getByRole("radio", { name: /Specific services/ }).check();
   await expect(page.getByRole("checkbox", { name: "Sound, lighting & AV" })).toBeVisible();
-  await expect(page.getByRole("checkbox", { name: "Mehndi artist" })).toBeHidden();
+  await expect(page.getByRole("checkbox", { name: "Mehendi artist" })).toBeHidden();
   await expect(page.getByRole("checkbox", { name: "Ceremony coordination" })).toBeHidden();
 
   await page.getByRole("button", { name: "← Back" }).click();
-  await page.getByRole("checkbox", { name: "Mehndi" }).check();
+  await page.getByRole("checkbox", { name: "Pre-Wedding" }).check();
   await next(page);
-  await expect(page.getByRole("checkbox", { name: "Mehndi artist" })).toBeVisible();
+  await expect(page.getByRole("checkbox", { name: "Mehendi artist" })).toBeVisible();
 });
 
 test("correcting guest count clears validation feedback before the field loses focus", async ({
@@ -673,18 +673,18 @@ test("keeps choices after reload but never stores contact details", async ({ pag
   await page.getByLabel("Your name").fill("Test Visitor");
   await page.getByLabel("Phone or WhatsApp number").fill("9876543210");
   const draft = await page.evaluate(() => localStorage.getItem("twn:enquiry-draft") ?? "");
-  expect(draft).toContain("mehndi");
+  expect(draft).toContain("pre-wedding");
   expect(draft).not.toContain("Test Visitor");
   expect(draft).not.toContain("9876543210");
   expect(draft).not.toContain("location");
   expect(draft).not.toContain("Sample Venue");
 
   await page.reload();
-  await expect(page.getByRole("checkbox", { name: "Mehndi" })).toBeChecked();
+  await expect(page.getByRole("checkbox", { name: "Pre-Wedding" })).toBeChecked();
   await expect(page.getByLabel("Your name")).toHaveValue("");
 
   await page.getByRole("button", { name: "Start again" }).click();
-  await expect(page.getByRole("checkbox", { name: "Mehndi" })).not.toBeChecked();
+  await expect(page.getByRole("checkbox", { name: "Pre-Wedding" })).not.toBeChecked();
   expect(await page.evaluate(() => localStorage.getItem("twn:enquiry-draft"))).toBeNull();
 });
 
@@ -717,7 +717,7 @@ test("revisiting unchanged planner intent preserves draft expiry", async ({ page
   await expect(page.getByRole("checkbox", { name: "Nikah" })).toBeChecked();
   expect(await timestamp()).toBe(savedAt);
   await page.goto("/plan-your-event/?occasion=walima&service=catering");
-  await expect(page.getByRole("checkbox", { name: "Walima" })).toBeChecked();
+  await expect(page.getByRole("checkbox", { name: "Valima" })).toBeChecked();
   await expect(page.getByRole("checkbox", { name: "Nikah" })).toBeChecked();
   expect(await timestamp()).toBeGreaterThan(savedAt);
 });
@@ -732,7 +732,7 @@ test("start again clears URL preselection so reload stays reset", async ({ page 
 
   await page.reload();
   await expect(page.getByRole("checkbox", { name: "Nikah" })).not.toBeChecked();
-  await page.getByRole("checkbox", { name: "Walima" }).check();
+  await page.getByRole("checkbox", { name: "Valima" }).check();
   await page.getByRole("button", { name: /^Continue/ }).click();
   await expect(page.getByRole("radio", { name: /Specific services/ })).not.toBeChecked();
 });
@@ -795,9 +795,9 @@ test("scrubs unapproved fields from valid legacy drafts without resetting expiry
 });
 
 test("can be completed with the keyboard alone", async ({ page }) => {
-  await page.getByRole("checkbox", { name: "Walima" }).focus();
+  await page.getByRole("checkbox", { name: "Valima" }).focus();
   await page.keyboard.press("Space");
-  await expect(page.getByRole("checkbox", { name: "Walima" })).toBeChecked();
+  await expect(page.getByRole("checkbox", { name: "Valima" })).toBeChecked();
   await page.getByRole("button", { name: /^Continue/ }).focus();
   await page.keyboard.press("Enter");
   await expect(heading(page)).toHaveText("How can we help?");
