@@ -451,31 +451,6 @@ const cta =
       </section>
     )}
 
-    {menus.length > 0 && photos.gallery.length > 0 && (
-      <section class="svc-gallery on-dark" aria-labelledby="dishes-title">
-        <div class="mx-auto max-w-[90rem] px-4 sm:px-8 lg:px-12 py-20 md:py-28">
-          <p class="eyebrow text-saffron">From the table</p>
-          <h2
-            id="dishes-title"
-            class="mt-6 text-[length:var(--text-headline)] max-w-[16ch] text-ivory"
-          >
-            The dishes, up close.
-          </h2>
-          <p class="mt-6 max-w-xl text-stone">
-            Select a photograph to view it larger. Menus are confirmed with you before anything is
-            booked.
-          </p>
-          <div class="mt-12 md:mt-16">
-            <Gallery
-              photos={photos.gallery}
-              label="Catering dishes: photographs"
-              layout={look.gallery}
-            />
-          </div>
-        </div>
-      </section>
-    )}
-
     <aside class="svc-close on-dark" aria-labelledby="service-planner-title">
       <div class="mx-auto max-w-3xl px-4 sm:px-8 py-24 md:py-36 text-center">
         <p class="eyebrow text-saffron">Start a conversation</p>
