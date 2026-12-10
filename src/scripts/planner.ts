@@ -299,7 +299,25 @@ export function initPlanner(form: HTMLFormElement) {
       if (!show) input.checked = false;
     });
     dateField.hidden = s.date.kind !== "date";
+    showServicePreview();
   }
+
+  // Overview of the most recently chosen service, shown in place so no navigation is needed.
+  let lastPicked = "";
+  function showServicePreview() {
+    const picked = [
+      ...servicesBox.querySelectorAll<HTMLInputElement>('input[name="services"]:checked'),
+    ].map((i) => i.value);
+    if (!picked.includes(lastPicked)) lastPicked = picked[picked.length - 1] ?? "";
+    servicesBox.querySelectorAll<HTMLElement>("[data-service-preview]").forEach((el) => {
+      el.hidden = el.dataset.servicePreview !== lastPicked;
+    });
+  }
+  servicesBox.addEventListener("change", (e) => {
+    const t = e.target as HTMLInputElement;
+    if (t.name === "services" && t.checked) lastPicked = t.value;
+    showServicePreview();
+  });
 
   function renderSummary() {
     const state = readState(form);

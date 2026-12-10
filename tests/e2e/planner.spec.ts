@@ -882,3 +882,20 @@ test("keyboard Next does not intercept an IME composition or modified Enter", as
     await expect(name).toBeFocused();
   }
 });
+
+test("shows the chosen service's description and photos in place, without leaving the planner", async ({
+  page,
+}) => {
+  await page.goto("/plan-your-event/");
+  await page.getByRole("checkbox", { name: "Nikah" }).check();
+  await next(page);
+  await page.getByRole("radio", { name: /Specific services/ }).check();
+  const preview = page.locator('[data-service-preview="decor"]');
+  await expect(preview).toBeHidden();
+  await page.getByRole("checkbox", { name: "Décor, florals & staging" }).check();
+  await expect(preview).toBeVisible();
+  await expect(preview.locator("img").first()).toBeVisible();
+  await expect(page).toHaveURL(/plan-your-event/);
+  await page.getByRole("checkbox", { name: "Décor, florals & staging" }).uncheck();
+  await expect(preview).toBeHidden();
+});

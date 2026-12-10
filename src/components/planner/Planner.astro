@@ -11,12 +11,19 @@ import {
 } from "../../lib/enquiry/schema";
 import { LIMITS } from "../../lib/enquiry/validate";
 import { ENQUIRIES, ENQUIRY_CONTACT, SITE } from "../../lib/site/config";
+import Frame from "../media/Frame.astro";
 import { publishedServicePages } from "../../lib/services/publication";
+import { servicePhotos } from "../../lib/services/photos";
 const sending = ENQUIRIES.enabled;
 
 // DRAFT COPY — labels, privacy wording and budget bands need owner approval.
 const weddings = OCCASIONS.filter((o) => o.group === "wedding");
 const celebrations = OCCASIONS.filter((o) => o.group === "celebration");
+const servicePreviews = publishedServicePages.map((p) => {
+  const ph = servicePhotos(p.slug);
+  const shots = [ph.hero, ...ph.gallery].filter((x): x is NonNullable<typeof x> => Boolean(x));
+  return { ...p, shots: shots.filter((x, i) => shots.indexOf(x) === i).slice(0, 3) };
+});
 const serviceOnlyFor = (s: (typeof SERVICES)[number]) => ("onlyFor" in s ? s.onlyFor : undefined);
 ---
 
@@ -156,23 +163,42 @@ const serviceOnlyFor = (s: (typeof SERVICES)[number]) => ("onlyFor" in s ? s.onl
               />
             ))}
           </div>
-          <p class="stage-note" data-service-examples>
-            See photographs and a description of each service:
-            {publishedServicePages.map((p, i) => (
-              <>
-                {i > 0 && " · "}
-                <a
-                  href={`/services/${p.slug}/`}
-                  target="_blank"
-                  rel="noopener"
-                  class="underline decoration-brass underline-offset-4"
-                >
-                  {SERVICES.find((s) => s.id === p.plannerService)?.label ?? p.title}
-                  <span class="sr-only"> (opens in a new tab)</span>
-                </a>
-              </>
+          <div class="mt-8" data-service-previews aria-live="polite">
+            {servicePreviews.map((p) => (
+              <section
+                class="border-saffron/40 bg-ivory/5 rounded-sm border p-5 sm:p-6"
+                data-service-preview={p.plannerService}
+                hidden
+              >
+                <h3 class="font-display text-2xl">{p.title}</h3>
+                <p class="mt-3 max-w-prose">{p.introduction}</p>
+                {p.shots.length > 0 && (
+                  <ul class="mt-5 grid gap-3 sm:grid-cols-3">
+                    {p.shots.map((photo) => (
+                      <li>
+                        <Frame
+                          photo={photo}
+                          ratio="landscape"
+                          sizes="(min-width: 640px) 30vw, 90vw"
+                        />
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                <p class="mt-4">
+                  <a
+                    href={`/services/${p.slug}/`}
+                    target="_blank"
+                    rel="noopener"
+                    class="underline decoration-brass underline-offset-4"
+                  >
+                    More photographs and detail
+                    <span class="sr-only"> for {p.title} (opens in a new tab)</span>
+                  </a>
+                </p>
+              </section>
             ))}
-          </p>
+          </div>
           <p class="stage-note">
             Options are tailored to your occasion. Listing a service doesn’t confirm availability —
             we’ll talk it through with you.
