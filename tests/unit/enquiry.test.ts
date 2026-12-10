@@ -100,7 +100,7 @@ describe("question tree", () => {
 
   it("includes Hyderabad wedding traditions and non-wedding occasions", () => {
     const ids = OCCASIONS.map((o) => o.id);
-    for (const id of ["nikah", "walima", "pre-wedding", "post-wedding", "shaadi", "corporate"]) {
+    for (const id of ["nikah", "walima", "pre-wedding", "post-wedding", "corporate"]) {
       expect(ids).toContain(id);
     }
   });
@@ -128,7 +128,7 @@ describe("flow", () => {
   });
 
   it("requires services only when specific services are chosen", () => {
-    const s = { ...emptyEnquiry(), occasions: ["shaadi" as const] };
+    const s = { ...emptyEnquiry(), occasions: ["nikah" as const] };
     expect(isStageComplete("scope", { ...s, scope: "full-planning" })).toBe(true);
     expect(isStageComplete("scope", { ...s, scope: "specific-services" })).toBe(false);
     expect(

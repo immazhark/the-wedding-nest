@@ -7,13 +7,7 @@ import { validateEnquiry } from "../../src/lib/enquiry/validate";
 describe("owner feedback: occasions and services", () => {
   it("orders the five primary occasions Engagement, Pre-Wedding, Nikah, Valima, Post-Wedding", () => {
     const ids = OCCASIONS.filter((o) => o.group === "wedding").map((o) => o.id);
-    expect(ids.slice(0, 5)).toEqual([
-      "engagement",
-      "pre-wedding",
-      "nikah",
-      "walima",
-      "post-wedding",
-    ]);
+    expect(ids).toEqual(["engagement", "pre-wedding", "nikah", "walima", "post-wedding"]);
     expect(OCCASIONS.find((o) => o.id === "pre-wedding")?.label).toMatch(/Mehendi/);
   });
 
@@ -26,14 +20,14 @@ describe("owner feedback: occasions and services", () => {
 
   it("removes Sangeet, Something else and Invitations & stationery, and keeps makeup non-bridal", () => {
     const ids = [...OCCASIONS, ...SERVICES].map((x) => x.id as string);
-    for (const retired of ["sangeet", "other", "mehndi", "invitations"]) {
+    for (const retired of ["sangeet", "other", "mehndi", "invitations", "shaadi", "reception"]) {
       expect(ids).not.toContain(retired);
     }
     expect(SERVICES.find((s) => s.id === "makeup")?.label).toBe("Non-Bridal Makeup & Beauty");
   });
 
   it("ignores stale links to retired offerings", () => {
-    expect(readPlannerIntent("?occasion=sangeet")).toEqual({});
+    expect(readPlannerIntent("?occasion=shaadi")).toEqual({});
     expect(readPlannerIntent("?service=invitations")).toEqual({});
   });
 

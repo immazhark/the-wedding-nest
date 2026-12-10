@@ -45,3 +45,7 @@ Verification note: the local test runner and build failed on a Windows bundler r
 
 - Reception and Shaadi stay in the occasion list.
 - The Mehendi artist page wording (TWN-PUB-2026-D0008) is approved as written.
+
+## Owner decision, 10 Dec 2026 (later): Shaadi and Reception removed
+
+Shaadi / Wedding and Reception are removed from the occasion list: Nikah already means the wedding, and Valima is the reception. They no longer appear in the planner or on the home page, old `?occasion=shaadi` and `?occasion=reception` links are ignored, and the service gates that named them were updated. The photo folders named `shaadi` and `reception` are internal media categories and are unchanged. This replaces the earlier decision to keep them.
