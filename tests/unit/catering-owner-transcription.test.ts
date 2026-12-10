@@ -109,7 +109,7 @@ describe("catering menus match the owner transcription exactly", () => {
       expect(menu.tagline).toBe(want.tagline);
       expect(menu.courses.map((c) => c.label)).toEqual(Object.keys(want.courses));
       for (const c of menu.courses)
-        expect(c.items, `${name} / ${c.label}`).toEqual(want.courses[c.name]);
+        expect(c.items, `${name} / ${c.label}`).toEqual(want.courses[c.label]);
     });
   }
   it("totals 32 categories and 90 entries", () => {
