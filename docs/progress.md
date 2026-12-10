@@ -4,8 +4,8 @@
 
 ## Current state — 11 December 2026
 
-- `main` `4a7a3f2` (#356, CI: `verify` and `cross-browser-layout` job time limits raised to 25 minutes, because `verify` had taken about 15 minutes and earlier runs failed or were cancelled). #356 `verify` passed (14m42s). The `main` CI run for `4a7a3f2` and #356's `cross-browser-layout` result were still in progress when this was written and are not confirmed.
-- Open PRs: **#357** Remove Shaadi and Reception from the occasion list (branch `feat/remove-shaadi-reception`, commit `b803982`; rationale: Nikah and Valima already cover them). **Owner confirmed 11 Dec: removal is the latest decision** (supersedes the 10 Dec "keep" decision, now struck through in [OWNER-FEEDBACK-CLOSURE-10-DEC](qa/OWNER-FEEDBACK-CLOSURE-10-DEC.md)); merge on green `verify`. **#355** Footer: social handles under the email address (not reviewed in this session).
+- `main` `870b0c0` after #357 (Shaadi and Reception removed from the occasions; Nikah and Valima already cover them). Owner confirmed 11 Dec that removal is the latest decision, superseding the 10 Dec "keep" decision (struck through in [OWNER-FEEDBACK-CLOSURE-10-DEC](qa/OWNER-FEEDBACK-CLOSURE-10-DEC.md)). #357 `verify` passed (11m39s) and `cross-browser-layout` passed (13m5s) before the squash merge. Before it, #356 (`4a7a3f2`) raised the `verify` and `cross-browser-layout` job limits to 25 minutes.
+- Open PRs: **#355** Footer: social handles under the email address (not reviewed in this session). #358 is this docs update.
 - Owner-gated and untouched: production domain, search indexing, live enquiry submission, business facts/media/claims, gates M01-M14, confirmation of approval refs D0001-D0008 and TM0001-TM0010.
 - Local Windows test runner and build have been unreliable (bundler resolution fault); verification is GitHub CI on the exact head.
 
