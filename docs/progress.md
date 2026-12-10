@@ -1,4 +1,13 @@
-# Project progress — updated 10 December 2026
+# Project progress — updated 11 December 2026
+
+> **Handoff rule:** update this file (and the "Current state" line in HANDOFF.md) after every merge, owner decision or change of open work, so any new agent (Claude, ChatGPT, Codex) or auditor starts from the actual latest state. Record what is merged, open, held and unverified; never an unverified PASS.
+
+## Current state — 11 December 2026
+
+- `main` `4a7a3f2` (#356, CI: `verify` and `cross-browser-layout` job time limits raised to 25 minutes, because `verify` had taken about 15 minutes and earlier runs failed or were cancelled). #356 `verify` passed (14m42s). The `main` CI run for `4a7a3f2` and #356's `cross-browser-layout` result were still in progress when this was written and are not confirmed.
+- Open PRs: **#357** Remove Shaadi and Reception from the occasion list (branch `feat/remove-shaadi-reception`, commit `b803982`; rationale: Nikah and Valima already cover them). It **supersedes** the 10 Dec owner decision below that kept both; the owner's later direction is not yet recorded in docs, so confirm it, then merge on green `verify` and update [OWNER-FEEDBACK-CLOSURE-10-DEC](qa/OWNER-FEEDBACK-CLOSURE-10-DEC.md) (its "Reception and Shaadi stay" and "decision on Reception and Shaadi" lines become stale). **#355** Footer: social handles under the email address (not reviewed in this session).
+- Owner-gated and untouched: production domain, search indexing, live enquiry submission, business facts/media/claims, gates M01-M14, confirmation of approval refs D0001-D0008 and TM0001-TM0010.
+- Local Windows test runner and build have been unreliable (bundler resolution fault); verification is GitHub CI on the exact head.
 
 ## Owner-feedback closure — 10 December 2026
 

@@ -1,6 +1,8 @@
 # Current handoff
 
-> **Current state (8 Dec 2026, late):** main `a1e25ac`, CI run 48020350822 green; no open PRs; #320 merged (`1db7b6d`), #64 closed (M02). Remaining work is owner-gated: see progress.md.
+> **Latest (11 Dec 2026):** main `4a7a3f2`; open PRs #357 (remove Shaadi/Reception) and #355 (footer social handles). The canonical state is the top of [progress.md](progress.md); the dated entries below are history and may be stale.
+>
+> **Earlier state (8 Dec 2026, late):** main `a1e25ac`, CI run 48020350822 green; no open PRs; #320 merged (`1db7b6d`), #64 closed (M02). Remaining work is owner-gated: see progress.md.
 >
 > **Earlier (8 Dec 2026):** main `afefaa1`, CI run 47880207230 green. The canonical current status is [progress.md](progress.md); entries below are dated history. Baseline 8 Dec: astro check 0 errors, 536 unit tests pass, build passes, `npm audit --omit=dev` 0 vulnerabilities. #300/#302/#303 merged and dormant (migration 0007 not applied); #64 draft and conflicting; #320 draft and held for owner review.
 
