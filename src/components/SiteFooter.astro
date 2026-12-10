@@ -7,9 +7,9 @@ interface Props {
 const { invite = true } = Astro.props;
 const year = new Date().getFullYear();
 const social = [
-  { href: SITE.instagram, label: "Instagram — @twn.events", icon: "instagram" },
-  { href: SITE.facebook, label: "Facebook — twn.events", icon: "facebook" },
-  { href: SITE.whatsapp, label: "WhatsApp — message The Wedding Nest", icon: "whatsapp" },
+  { href: SITE.instagram, name: "Instagram", handle: "@twn.events", icon: "instagram" },
+  { href: SITE.facebook, name: "Facebook", handle: "twn.events", icon: "facebook" },
+  { href: SITE.whatsapp, name: "WhatsApp", handle: SITE.phoneDisplay, icon: "whatsapp" },
 ] as const;
 ---
 
@@ -75,14 +75,41 @@ const social = [
         <p class="mt-6 max-w-sm text-sand">
           Weddings and celebrations, planned and styled in {SITE.region}.
         </p>
-        <ul class="mt-8 flex list-none gap-3 p-0" aria-label="The Wedding Nest on social media">
+      </div>
+      <nav aria-label="Footer" class="md:col-span-3">
+        <h2 class="eyebrow text-sand font-sans">Explore</h2>
+        <ul class="footer-links mt-5 md:space-y-3">
+          {NAV.map((item) => (
+            <li>
+              <a href={item.href} class="link-underline">
+                {item.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+      <div class="md:col-span-4">
+        <h2 class="eyebrow text-sand font-sans">Visit and write</h2>
+        <address class="mt-5 text-sand/90 not-italic">
+          {SITE.address.street}
+          <br />
+          {SITE.address.locality}, {SITE.address.region} {SITE.address.postalCode}
+        </address>
+        <ul class="footer-links mt-5">
+          <li>
+            <a href={`mailto:${SITE.email}`} class="link-underline break-words">
+              {SITE.email}
+            </a>
+          </li>
+        </ul>
+        <ul class="mt-4 grid list-none gap-1 p-0" aria-label="The Wedding Nest on social media">
           {social.map((s) => (
             <li>
               <a
                 href={s.href}
                 rel="noopener"
                 target="_blank"
-                aria-label={`${s.label} (opens in a new tab)`}
+                class="link-underline inline-flex min-h-11 items-center gap-3"
               >
                 <svg
                   viewBox="0 0 24 24"
@@ -113,36 +140,14 @@ const social = [
                     </>
                   )}
                 </svg>
+                <span>
+                  <span class="sr-only">{s.name}: </span>
+                  {s.handle}
+                  <span class="sr-only"> (opens in a new tab)</span>
+                </span>
               </a>
             </li>
           ))}
-        </ul>
-      </div>
-      <nav aria-label="Footer" class="md:col-span-3">
-        <h2 class="eyebrow text-sand font-sans">Explore</h2>
-        <ul class="footer-links mt-5 md:space-y-3">
-          {NAV.map((item) => (
-            <li>
-              <a href={item.href} class="link-underline">
-                {item.label}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </nav>
-      <div class="md:col-span-4">
-        <h2 class="eyebrow text-sand font-sans">Visit and write</h2>
-        <address class="mt-5 text-sand/90 not-italic">
-          {SITE.address.street}
-          <br />
-          {SITE.address.locality}, {SITE.address.region} {SITE.address.postalCode}
-        </address>
-        <ul class="footer-links mt-5">
-          <li>
-            <a href={`mailto:${SITE.email}`} class="link-underline break-words">
-              {SITE.email}
-            </a>
-          </li>
         </ul>
       </div>
     </div>
