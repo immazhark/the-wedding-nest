@@ -7,7 +7,7 @@
       "focal": "center",
       "orientation": "landscape",
       "permission": true,
-      "releaseRef": "TWN-REL-2026-TWNMEDIA10"
+      "releaseRef": "TWN-REL-2026-TM0001"
     },
     {
       "file": "../../assets/events/celebrations/wedding-cars/02-sedan-orange-flowers.jpg",
@@ -16,7 +16,7 @@
       "focal": "center",
       "orientation": "portrait",
       "permission": true,
-      "releaseRef": "TWN-REL-2026-TWNMEDIA10"
+      "releaseRef": "TWN-REL-2026-TM0002"
     },
     {
       "file": "../../assets/events/celebrations/wedding-cars/03-sedan-at-venue-entrance.jpg",
@@ -25,7 +25,7 @@
       "focal": "center",
       "orientation": "landscape",
       "permission": true,
-      "releaseRef": "TWN-REL-2026-TWNMEDIA10"
+      "releaseRef": "TWN-REL-2026-TM0003"
     },
     {
       "file": "../../assets/events/celebrations/wedding-cars/05-black-white-sedan-flowers.jpg",
@@ -34,7 +34,7 @@
       "focal": "center",
       "orientation": "landscape",
       "permission": true,
-      "releaseRef": "TWN-REL-2026-TWNMEDIA10"
+      "releaseRef": "TWN-REL-2026-TM0004"
     },
     {
       "file": "../../assets/events/celebrations/wedding-cars/06-sedan-red-sash-flowers.jpg",
@@ -43,7 +43,7 @@
       "focal": "center",
       "orientation": "portrait",
       "permission": true,
-      "releaseRef": "TWN-REL-2026-TWNMEDIA10"
+      "releaseRef": "TWN-REL-2026-TM0005"
     },
     {
       "file": "../../assets/events/catering/team-in-uniform/01-team-lined-up-hall.jpg",
@@ -52,7 +52,7 @@
       "focal": "center",
       "orientation": "landscape",
       "permission": true,
-      "releaseRef": "TWN-REL-2026-TWNMEDIA10"
+      "releaseRef": "TWN-REL-2026-TM0006"
     },
     {
       "file": "../../assets/events/catering/team-in-uniform/02-team-with-banner-hall.jpg",
@@ -61,7 +61,7 @@
       "focal": "center",
       "orientation": "landscape",
       "permission": true,
-      "releaseRef": "TWN-REL-2026-TWNMEDIA10"
+      "releaseRef": "TWN-REL-2026-TM0007"
     },
     {
       "file": "../../assets/events/decor/hall-stage-white-gold/01-stage-white-florals-wide.jpg",
@@ -70,7 +70,7 @@
       "focal": "center",
       "orientation": "landscape",
       "permission": true,
-      "releaseRef": "TWN-REL-2026-TWNMEDIA10"
+      "releaseRef": "TWN-REL-2026-TM0008"
     },
     {
       "file": "../../assets/events/decor/hall-stage-white-gold/02-ballroom-chandeliers-seating.jpg",
@@ -79,7 +79,7 @@
       "focal": "center",
       "orientation": "landscape",
       "permission": true,
-      "releaseRef": "TWN-REL-2026-TWNMEDIA10"
+      "releaseRef": "TWN-REL-2026-TM0009"
     },
     {
       "file": "../../assets/events/decor/hall-stage-white-gold/03-long-dining-table-hall.jpg",
@@ -88,7 +88,7 @@
       "focal": "center",
       "orientation": "landscape",
       "permission": true,
-      "releaseRef": "TWN-REL-2026-TWNMEDIA10"
+      "releaseRef": "TWN-REL-2026-TM0010"
     }
   ]
 }
