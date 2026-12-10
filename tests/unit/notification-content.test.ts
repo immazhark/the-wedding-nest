@@ -25,7 +25,7 @@ describe("dormant owner-only operational notice", () => {
     expect(alert.enquiryId).toBe(ID);
     expect(alert.subject).toBe("The Wedding Nest | New enquiry 11111111");
     expect(alert.text).toContain("Reference: " + ID);
-    expect(alert.text).toContain("Occasion: Nikah, Walima");
+    expect(alert.text).toContain("Occasion: Nikah, Valima");
     expect(alert.text).toContain(
       "Help needed: Specific services: Catering & menus, Décor, florals & staging",
     );

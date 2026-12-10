@@ -154,10 +154,35 @@ const SOURCES: Record<string, Source> = {
     ],
     // Existing edited films need attribution, audio and reuse review before this page embeds them.
   },
+  "venue-coordination-hyderabad": {
+    look: { hero: "split", tone: "dark", gallery: "duo" },
+    hero: `${ev}decor/hall-stage-decor/01-stage-wide.jpg`,
+    gallery: [
+      `${ev}decor/hall-ceiling-chandeliers/01-chandelier-ceiling.jpg`,
+      `${ev}decor/hall-stage-decor/02-stage-seating.jpg`,
+      `${ev}celebrations/banquet-table/01-long-banquet-table.jpg`,
+      `${ev}decor/hall-stage-white-gold/01-stage-white-florals-wide.jpg`,
+      `${ev}decor/hall-stage-white-gold/02-ballroom-chandeliers-seating.jpg`,
+    ],
+  },
+  "wedding-cars-hyderabad": {
+    look: { hero: "split", tone: "dark", gallery: "mosaic" },
+    hero: `${ev}celebrations/wedding-cars/03-sedan-at-venue-entrance.jpg`,
+    gallery: [
+      `${ev}celebrations/decorated-car/01-garlanded-car.jpg`,
+      `${ev}celebrations/wedding-cars/01-white-sedan-night.jpg`,
+      `${ev}celebrations/wedding-cars/02-sedan-orange-flowers.jpg`,
+      `${ev}celebrations/wedding-cars/05-black-white-sedan-flowers.jpg`,
+      `${ev}celebrations/wedding-cars/06-sedan-red-sash-flowers.jpg`,
+    ],
+  },
   "guest-hospitality-hyderabad": {
     look: { hero: "split", tone: "dark", gallery: "rows" },
     hero: `${ev}celebrations/banquet-table/01-long-banquet-table.jpg`,
     gallery: [
+      `${ev}catering/team-in-uniform/01-team-lined-up-hall.jpg`,
+      `${ev}catering/team-in-uniform/02-team-with-banner-hall.jpg`,
+      `${ev}decor/hall-stage-white-gold/03-long-dining-table-hall.jpg`,
       `${ev}celebrations/table-settings/02-napkin-and-bowl-portrait.jpg`,
       `${ev}celebrations/table-settings/01-long-table-shallow-focus.jpg`,
       `${ev}celebrations/table-settings/04-gold-rim-bowl.jpg`,

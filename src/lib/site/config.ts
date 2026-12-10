@@ -9,7 +9,7 @@ export const SITE = {
   url: "https://theweddingnest.in",
   tagline: "Weddings & celebrations in Hyderabad",
   description:
-    "The Wedding Nest plans and styles weddings and celebrations in Hyderabad — from Nikah, Walima and Mehndi to engagements, receptions and private events.",
+    "The Wedding Nest plans and styles weddings and celebrations in Hyderabad — from engagements and pre-wedding Mehendi to Nikah, Valima and post-wedding festivities, plus private events.",
   locale: "en_IN",
   region: "Hyderabad, Telangana",
   instagram: "https://www.instagram.com/twn.events/",

@@ -26,9 +26,7 @@ for (const width of [768, 1440]) {
       const inventory = await grid.evaluate(async (element, tablet) => {
         const images = Array.from(
           element.querySelectorAll<HTMLImageElement>(
-            tablet
-              ? "img.door-photo"
-              : ".door-4 img.door-photo, .door-6 img.door-photo, .door-9 img.door-photo",
+            tablet ? "img.door-photo" : ".door-4 img.door-photo, .door-8 img.door-photo",
           ),
         );
         for (const image of images) image.loading = "eager";
@@ -81,7 +79,7 @@ for (const width of [768, 1440]) {
           viewportHeight: innerHeight,
         };
       });
-      expect(capture.decoded).toBe(8);
+      expect(capture.decoded).toBe(7);
       expect(capture.top).toBeGreaterThanOrEqual(100);
       expect(capture.bottom).toBeLessThanOrEqual(capture.viewportHeight - 100);
       // Capture the complete grid at actual device scale, before enforcing the
@@ -91,7 +89,7 @@ for (const width of [768, 1440]) {
         contentType: "image/png",
       });
       expect(inventory.dpr).toBe(2);
-      expect(inventory.cards).toHaveLength(width === 768 ? 8 : 3);
+      expect(inventory.cards).toHaveLength(width === 768 ? 7 : 2);
       for (const card of inventory.cards) {
         expect(card.slotWidth, card.selected).toBeGreaterThan(0);
         expect(card.encodedBytes, card.selected).toBeGreaterThan(0);

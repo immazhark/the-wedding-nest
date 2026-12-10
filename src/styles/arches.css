@@ -1,0 +1,52 @@
+/* Closing invitation: three nested arches, drawn in saffron hairlines, behind the headline's right. */
+.footer-arches {
+  position: absolute;
+  z-index: -1;
+  right: clamp(1rem, 6vw, 6rem);
+  bottom: 0;
+  width: clamp(12rem, 26vw, 24rem);
+  /* Sized from the host, never from its own aspect: the arches always fit inside the section they
+     decorate (they used to grow taller than the footer invitation and poke into the section above). */
+  height: calc(100% - clamp(1.5rem, 4vw, 3.5rem));
+  max-height: 36rem;
+  pointer-events: none;
+  display: none;
+}
+@media (min-width: 48rem) {
+  .footer-arches {
+    display: block;
+  }
+}
+.footer-arches span {
+  position: absolute;
+  inset: 0;
+  border: 1px solid color-mix(in srgb, var(--color-saffron) 55%, transparent);
+  border-bottom: 0;
+  border-radius: 999px 999px 0 0;
+}
+.footer-arches span:nth-child(2) {
+  inset: 9% 9% 0;
+  border-color: color-mix(in srgb, var(--color-saffron) 35%, transparent);
+}
+.footer-arches span:nth-child(3) {
+  inset: 18% 18% 0;
+  border-color: color-mix(in srgb, var(--color-saffron) 20%, transparent);
+  background: radial-gradient(
+    circle at 50% 100%,
+    color-mix(in srgb, var(--color-saffron) 14%, transparent),
+    transparent 70%
+  );
+}
+
+/* Plan page hero: the nested-arch ornament, held to the right and clipped inside the hero. */
+.hero-arches-host {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+}
+.hero-arches-host .footer-arches {
+  right: clamp(1rem, 8vw, 8rem);
+  bottom: 0;
+  width: clamp(12rem, 28vw, 24rem);
+  opacity: 0.8;
+}

@@ -128,9 +128,9 @@ test("approved content is discoverable; unrelated unapproved routes remain absen
     "href",
     `/stories/${publishedStorySlugs()[0]}/`,
   );
-  const makeup = await request.get("/services/bridal-makeup-hyderabad/");
+  const makeup = await request.get("/services/non-bridal-makeup-beauty-hyderabad/");
   expect(makeup.status()).toBe(
-    publishedServiceSlugs().includes("bridal-makeup-hyderabad") ? 200 : 404,
+    publishedServiceSlugs().includes("non-bridal-makeup-beauty-hyderabad") ? 200 : 404,
   );
   expect((await request.get("/stories/unapproved-event/")).status()).toBe(404);
 });

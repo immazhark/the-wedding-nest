@@ -44,21 +44,13 @@ test.describe("catering page art direction", () => {
     await expect(page.locator(".footer-invite")).toHaveCount(1);
   });
 
-  test("footer arches stay inside the invitation they decorate", async ({ page, isMobile }) => {
-    test.skip(isMobile, "Arches are a tablet and desktop ornament");
-    for (const size of [
-      { width: 1440, height: 900 },
-      { width: 820, height: 1100 },
-    ]) {
-      await page.setViewportSize(size);
-      await page.goto("/");
-      const invite = (await page.locator(".footer-invite").boundingBox())!;
-      const arches = (await page.locator(".footer-arches").first().boundingBox())!;
-      expect(arches.y, `top @${size.width}`).toBeGreaterThanOrEqual(invite.y - 0.5);
-      expect(arches.y + arches.height, `bottom @${size.width}`).toBeLessThanOrEqual(
-        invite.y + invite.height + 0.5,
-      );
-    }
+  test("the footer invitation carries no empty arch ornament and shows both numbers", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    await expect(page.locator("footer .footer-arches")).toHaveCount(0);
+    await expect(page.locator("footer a[href='tel:+919966973113']")).toBeVisible();
+    await expect(page.locator("footer a[href='tel:+918686773095']")).toBeVisible();
   });
 
   test("the kitchen film is a poster under reduced motion and offers no controls to hide", async ({

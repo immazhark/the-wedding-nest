@@ -1,4 +1,12 @@
-# Project progress — reconciled 8 December 2026
+# Project progress — updated 10 December 2026
+
+## Owner-feedback closure — 10 December 2026
+
+Directive: owner review of 8 Dec plus the 10 Dec closure directive (TWN-01..28). PR #349 carries occasions (Engagement, Pre-Wedding incl. Mehendi, Nikah, Valima, Post-Wedding Festivities; Reception and Shaadi/Wedding kept pending an owner decision), Valima/Mehendi spellings, removal of Sangeet, "Something else" and Invitations & stationery, the Non-Bridal Makeup & Beauty label, the corrected headline, a redesigned footer (empty arch removed, both numbers, SVG social icons), seven service pages (décor, hospitality, venue coordination, photography and film, non-bridal makeup, cars, gifts) and ten TWNMedia photographs (licence plates blurred). Catering data (32 categories, 90 entries) was already exact; an independent transcription test now guards it. Matrix and media register: [OWNER-FEEDBACK-CLOSURE-10-DEC](qa/OWNER-FEEDBACK-CLOSURE-10-DEC.md).
+
+Basis recorded for approvals: service refs `TWN-PUB-2026-D0001`-`D0007` and media refs `TWN-REL-2026-TM0001`-`TM0010` cite the owner's 10 Dec directive and TWNMedia authorisation; the owner should confirm them. The local Windows test runner and build failed on a bundler resolution fault from mid-session, so verification is GitHub CI on the exact head.
+
+Owner-only: non-bridal makeup photographs (none supplied), team photographs from the Valima, confirmation of the approval references, decision on Reception and Shaadi/Wedding, subjective acceptance of the footer.
 
 ## Part 1 audit baseline and fixes — 8 December 2026
 

@@ -39,7 +39,7 @@ test("service door labels keep readable clearance from arrows at responsive widt
         };
       }),
     );
-    expect(cards).toHaveLength(9);
+    expect(cards).toHaveLength(8);
     for (const card of cards) {
       expect(card.fragments, `${width}px: ${card.label}`).toBeGreaterThan(0);
       expect(card.contained, `${width}px: ${card.label}`).toBe(true);

@@ -16,18 +16,18 @@ export const STAGES = [
 export type StageId = (typeof STAGES)[number]["id"];
 
 export const OCCASIONS = [
-  { id: "nikah", label: "Nikah", group: "wedding" },
-  { id: "walima", label: "Walima", group: "wedding" },
-  { id: "mehndi", label: "Mehndi", group: "wedding" },
-  { id: "shaadi", label: "Shaadi / Wedding", group: "wedding" },
   { id: "engagement", label: "Engagement", group: "wedding" },
+  { id: "pre-wedding", label: "Pre-Wedding (including Mehendi)", group: "wedding" },
+  { id: "nikah", label: "Nikah", group: "wedding" },
+  // Stable technical id "walima"; the public spelling is Valima.
+  { id: "walima", label: "Valima", group: "wedding" },
+  { id: "post-wedding", label: "Post-Wedding Festivities", group: "wedding" },
+  { id: "shaadi", label: "Shaadi / Wedding", group: "wedding" },
   { id: "reception", label: "Reception", group: "wedding" },
-  { id: "sangeet", label: "Sangeet", group: "wedding" },
   { id: "birthday", label: "Birthday", group: "celebration" },
   { id: "anniversary", label: "Anniversary", group: "celebration" },
   { id: "corporate", label: "Corporate event", group: "celebration" },
   { id: "private", label: "Private gathering", group: "celebration" },
-  { id: "other", label: "Something else", group: "celebration" },
 ] as const;
 
 export type OccasionId = (typeof OCCASIONS)[number]["id"];
@@ -60,20 +60,19 @@ export const SERVICES = [
   { id: "hospitality", label: "Guest hospitality" },
   { id: "venue-coordination", label: "Venue coordination" },
   { id: "photo-film", label: "Photography & film" },
-  { id: "makeup", label: "Makeup & beauty" },
+  { id: "makeup", label: "Non-Bridal Makeup & Beauty" },
   { id: "transport", label: "Cars & guest transport" },
-  { id: "invitations", label: "Invitations & stationery" },
   { id: "gifting", label: "Gifts, favours & trousseau packing" },
   {
     id: "ceremony-coordination",
     label: "Ceremony coordination",
-    onlyFor: ["nikah", "shaadi", "engagement", "walima", "reception", "sangeet"],
+    onlyFor: ["nikah", "shaadi", "engagement", "walima", "reception"],
   },
-  { id: "mehndi-artist", label: "Mehndi artist", onlyFor: ["mehndi", "shaadi", "sangeet"] },
+  { id: "mehndi-artist", label: "Mehendi artist", onlyFor: ["pre-wedding", "shaadi"] },
   {
     id: "av-production",
     label: "Sound, lighting & AV",
-    onlyFor: ["corporate", "sangeet", "reception", "private", "birthday", "anniversary"],
+    onlyFor: ["corporate", "reception", "private", "birthday", "anniversary"],
   },
 ] as const satisfies readonly ServiceDef[];
 
