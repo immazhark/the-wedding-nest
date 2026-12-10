@@ -1,0 +1,94 @@
+{
+  "images": [
+    {
+      "file": "../../assets/events/celebrations/wedding-cars/01-white-sedan-night.jpg",
+      "alt": "A white luxury sedan decorated with flowers and purple ribbons, parked on a street at night for a wedding.",
+      "category": "celebrations",
+      "focal": "center",
+      "orientation": "landscape",
+      "permission": true,
+      "releaseRef": "TWN-REL-2026-TWNMEDIA10"
+    },
+    {
+      "file": "../../assets/events/celebrations/wedding-cars/02-sedan-orange-flowers.jpg",
+      "alt": "The front of a white sedan with a bonnet arrangement of orange and pink flowers, in front of a decorated wedding entrance with umbrellas.",
+      "category": "celebrations",
+      "focal": "center",
+      "orientation": "portrait",
+      "permission": true,
+      "releaseRef": "TWN-REL-2026-TWNMEDIA10"
+    },
+    {
+      "file": "../../assets/events/celebrations/wedding-cars/03-sedan-at-venue-entrance.jpg",
+      "alt": "A white sedan with red ribbons at the pillared, lit entrance of a wedding venue at dusk.",
+      "category": "celebrations",
+      "focal": "center",
+      "orientation": "landscape",
+      "permission": true,
+      "releaseRef": "TWN-REL-2026-TWNMEDIA10"
+    },
+    {
+      "file": "../../assets/events/celebrations/wedding-cars/05-black-white-sedan-flowers.jpg",
+      "alt": "A black and white sedan with a colourful flower arrangement on the bonnet, parked at night.",
+      "category": "celebrations",
+      "focal": "center",
+      "orientation": "landscape",
+      "permission": true,
+      "releaseRef": "TWN-REL-2026-TWNMEDIA10"
+    },
+    {
+      "file": "../../assets/events/celebrations/wedding-cars/06-sedan-red-sash-flowers.jpg",
+      "alt": "The front of a white sedan with a wide red sash and purple flower bouquet on the bonnet.",
+      "category": "celebrations",
+      "focal": "center",
+      "orientation": "portrait",
+      "permission": true,
+      "releaseRef": "TWN-REL-2026-TWNMEDIA10"
+    },
+    {
+      "file": "../../assets/events/catering/team-in-uniform/01-team-lined-up-hall.jpg",
+      "alt": "The Wedding Nest catering and service team in black uniforms and hair nets, lined up beside a Wedding Services banner in a gold and cream hall.",
+      "category": "catering",
+      "focal": "center",
+      "orientation": "landscape",
+      "permission": true,
+      "releaseRef": "TWN-REL-2026-TWNMEDIA10"
+    },
+    {
+      "file": "../../assets/events/catering/team-in-uniform/02-team-with-banner-hall.jpg",
+      "alt": "Four members of The Wedding Nest service team in black uniforms standing beside a catering services banner in a banquet hall with red chairs.",
+      "category": "catering",
+      "focal": "center",
+      "orientation": "landscape",
+      "permission": true,
+      "releaseRef": "TWN-REL-2026-TWNMEDIA10"
+    },
+    {
+      "file": "../../assets/events/decor/hall-stage-white-gold/01-stage-white-florals-wide.jpg",
+      "alt": "A wide wedding stage dressed in white drapes and flowers with two dark sofas, beneath a chandelier ceiling.",
+      "category": "decor",
+      "focal": "center",
+      "orientation": "landscape",
+      "permission": true,
+      "releaseRef": "TWN-REL-2026-TWNMEDIA10"
+    },
+    {
+      "file": "../../assets/events/decor/hall-stage-white-gold/02-ballroom-chandeliers-seating.jpg",
+      "alt": "A large ballroom with rows of chairs facing a red stage under a coffered ceiling of chandeliers.",
+      "category": "decor",
+      "focal": "center",
+      "orientation": "landscape",
+      "permission": true,
+      "releaseRef": "TWN-REL-2026-TWNMEDIA10"
+    },
+    {
+      "file": "../../assets/events/decor/hall-stage-white-gold/03-long-dining-table-hall.jpg",
+      "alt": "A very long dining table set with flower centrepieces and white chairs under a wooden beamed ceiling hung with lights.",
+      "category": "decor",
+      "focal": "center",
+      "orientation": "landscape",
+      "permission": true,
+      "releaseRef": "TWN-REL-2026-TWNMEDIA10"
+    }
+  ]
+}
