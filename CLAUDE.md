@@ -28,7 +28,7 @@ Astro + TypeScript + Tailwind CSS, static-first; progressive islands only where 
 - Plan multi-file changes briefly before editing; make the smallest change that meets the need; no new dependencies, agents or automation without demonstrated need.
 - Run focused tests while iterating and the full `npm run verify` once before proposing a merge; don't re-run unchanged expensive checks.
 - Report per task: changes, commit SHA/PR, commands and outcomes, preview URL, blockers/next action. No long narration or code dumps.
-- Update docs/progress.md (and docs/decisions.md if a decision was made) after meaningful work so a fresh session can resume; start a fresh session for unrelated follow-on work.
+- Update docs/progress.md (top "Current state" block) and the HANDOFF.md "Latest" line after every merge, owner decision or change in open PRs, so ChatGPT/Codex/auditors are never behind; also docs/decisions.md if a decision was made. Do it so a fresh session can resume; start a fresh session for unrelated follow-on work.
 - Token-saving tools (rtk etc.) are trial-only, without global hooks/proxies, and are kept only if they don't hide diagnostics (see docs/engineering-tooling.md).
 
 ## Verified commands and paths
