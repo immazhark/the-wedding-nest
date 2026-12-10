@@ -43,4 +43,4 @@ Verification note: the local test runner and build failed on a Windows bundler r
 
 ## Team photographs added (10 Dec 2026)
 
-Three more photographs from `TWNMedia/TWN` (TWN-REL-2026-TM0011 to TM0013) were added to the Guest hospitality gallery: a team member beside the Catering Services banner, two team members beside the banner and a laid table, and the team lined up behind a logo shirt. They are captioned as the team, because the files do not say who is who. The owner may name individuals.
+Three more photographs from `TWNMedia/TWN` (TWN-REL-2026-TM0011 to TM0013) were added to the Guest hospitality gallery: the owner beside the Catering Services banner (file 048A1309), the owner and a partner beside the banner and a laid table (048A1419), and the team lined up behind a logo shirt. The owner identified the people in the first two on 10 Dec 2026; no names are published.
