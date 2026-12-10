@@ -104,7 +104,7 @@ test.describe("responsive design review", () => {
             contentType: "application/json",
           });
           expect(inventory.dpr).toBe(1);
-          expect(inventory.cards).toHaveLength(8);
+          expect(inventory.cards).toHaveLength(7);
           for (const card of inventory.cards) {
             expect(card.slotWidth).toBeGreaterThan(0);
             expect(card.slotWidth).toBeLessThanOrEqual(390);

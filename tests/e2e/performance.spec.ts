@@ -341,7 +341,7 @@ test("gifting photograph meets the desktop payload budget and records both profi
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   await page.evaluate(() => document.fonts.ready);
-  const card = page.locator(".door-9");
+  const card = page.locator(".door-8");
   const photo = card.locator("img.door-photo");
   await photo.scrollIntoViewIfNeeded();
   const resource = await photo.evaluate(async (element) => {

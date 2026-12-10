@@ -34,15 +34,15 @@ const social = [
           <h2 id="footer-concierge-title" class="eyebrow text-saffron font-sans">
             Speak with us
           </h2>
-          <ul>
+          <ul class="mt-5 grid gap-5">
             <li>
-              <span class="footer-concierge-role">The Wedding Nest</span>
+              <span class="block text-sm text-sand">The Wedding Nest</span>
               <a href={`tel:${SITE.phone}`} class="footer-concierge-number">
                 {SITE.phoneDisplay}
               </a>
             </li>
             <li>
-              <span class="footer-concierge-role">
+              <span class="block text-sm text-sand">
                 {SITE.founder.role}, {SITE.founder.name}
               </span>
               <a href={`tel:${SITE.founder.phone}`} class="footer-concierge-number">
@@ -50,7 +50,7 @@ const social = [
               </a>
             </li>
           </ul>
-          <p class="footer-concierge-hours">Open {SITE.hours}</p>
+          <p class="mt-5 text-sm text-sand">Open {SITE.hours}</p>
         </section>
       </div>
     </div>

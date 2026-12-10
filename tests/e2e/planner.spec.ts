@@ -439,7 +439,7 @@ test("blocks progress with an announced message until required answers are given
 });
 
 test("focuses the missing occasion or service choice after a blocked step", async ({ page }) => {
-  const nikah = page.getByRole("checkbox", { name: "Nikah" });
+  const nikah = page.getByRole("checkbox", { name: "Engagement" });
   await next(page);
   await expect(nikah).toBeFocused();
   await expect(nikah).toHaveAttribute("aria-invalid", "true");

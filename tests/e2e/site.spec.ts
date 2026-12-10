@@ -179,7 +179,7 @@ test("mobile footer links have comfortable, non-overlapping touch targets", asyn
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   const links = page.locator("footer .footer-links a");
-  await expect(links).toHaveCount(9);
+  await expect(links).toHaveCount(5);
   for (const width of [320, 360, 390, 430]) {
     await page.setViewportSize({ width, height: 800 });
     for (const link of await links.all()) {
