@@ -56,6 +56,34 @@ test("service gallery opens a keyboard-operable lightbox with described photogra
   await expect(tiles.first()).toBeFocused();
 });
 
+test("every enlarged photograph fits one screen without scrolling", async ({ page }) => {
+  for (const [width, height] of [
+    [390, 700],
+    [1280, 720],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await page.goto(SERVICE);
+    const tiles = page.locator("[data-gallery-open]");
+    const total = await tiles.count();
+    await tiles.first().click();
+    const dialog = page.locator("dialog[data-lightbox]");
+    await expect(dialog).toBeVisible();
+    for (let i = 0; i < total; i++) {
+      const photo = dialog.locator("img");
+      await photo.evaluate((img: HTMLImageElement) => img.decode());
+      const box = (await photo.boundingBox())!;
+      expect(box.x).toBeGreaterThanOrEqual(0);
+      expect(box.y).toBeGreaterThanOrEqual(0);
+      expect(box.x + box.width).toBeLessThanOrEqual(width + 0.5);
+      expect(box.y + box.height).toBeLessThanOrEqual(height + 0.5);
+      const scrolls = await dialog.evaluate((d) => d.scrollHeight > d.clientHeight + 1);
+      expect(scrolls).toBe(false);
+      await page.keyboard.press("ArrowRight");
+    }
+    await page.keyboard.press("Escape");
+  }
+});
+
 test("gallery returns focus to the invoking tile after activation without prior focus", async ({
   page,
 }) => {
