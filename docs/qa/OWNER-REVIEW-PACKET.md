@@ -43,3 +43,14 @@ Contacts: footer and planner use +91 99669 73113 (business) and +91 86867 73095 
 ## M08 — fictional email receipt
 
 Workflow `.github/workflows/email-receipt.yml` (manual). `mock` mode runs offline. `send` mode needs the protected environment `twn-email-receipt` with secret `TWN_RESEND_STAGING_API_KEY`, the approval phrase `SEND ONE FICTIONAL RECEIPT`, `domain_verified` ticked, a UUID `reference` and a millisecond UTC `created_at`. The owner enters the secret in GitHub directly. After one send, check the inbox, spam folder and message headers (SPF and DKIM pass). Provider acceptance is not inbox delivery, and this proves the provider path only, not Worker delivery.
+
+## What is left, 11 December 2026 (owner actions only)
+
+Everything Claude can do alone is merged and checked. The items below need the owner or a physical device.
+
+- **Footer and gallery visual acceptance.** Open the staging site on a phone and a laptop. Check the footer (social handles under the email) and any service page gallery (open a photograph, swipe or press the arrows, close it). Reply "accepted" or say what to change.
+- **M05, a real-device check.** On a mid-range Android phone with mobile data, open the staging home page, the catering page and one gallery page. Scroll slowly and open two photographs. Note any stutter, delay after a tap or jump in the layout. A lab test cannot replace this: lab TBT is 590-1,010 ms against a 150 ms goal and its cause is native rendering.
+- **M06, retention for booked, held and pending-delivery records.** The 90 days for unsuccessful enquiries is decided. The owner has not named periods for booked clients, held notifications, pending deliveries or the audit log, and Claude will not invent them. Reply with a number of days (or "keep until I delete") for each of the four, then the work on migration 0007 can be planned.
+- **Operator identity and resolver allowlist.** Name who may resolve held enquiries before migration 0007 is applied.
+- **M08 and DNS.** Approve the fictional email receipt run, and add a DMARC record for the sending domain at the DNS provider.
+- **M10, production release.** Enforcing the Content-Security-Policy, attaching the production domain, enabling indexing and switching on live enquiries are each a separate owner decision.
