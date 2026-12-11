@@ -41,6 +41,12 @@ Verification note: the local test runner and build failed on a Windows bundler r
 - Non-bridal makeup has a description and no photographs (none exist).
 - Owner-only: makeup photographs, Valima team photographs, wording and reference confirmation (D0001–D0008, TM0001–TM0010), footer acceptance, gates M01–M14.
 
+## Team photographs added (10 Dec 2026)
+
+Three more photographs from `TWNMedia/TWN` (TWN-REL-2026-TM0011 to TM0013) were added to the Guest hospitality gallery: the owner beside the Catering Services banner (file 048A1309), the owner and a partner beside the banner and a laid table (048A1419), and the team lined up behind a logo shirt. The owner identified himself in the first two on 10 Dec 2026 and is named in their captions.
+
+Dish names supplied by the owner on 10 Dec 2026 for photographs in `TWNMedia/TWN` (use where a caption needs them; not a display requirement): 048A1394 Lacha Paratha; 048A1399 Dahi ki Chatni (Raita), Green Salad and Mirchi ka Salan; 048A1402/1403 Matka Chicken; 048A1377/1378/1379/1400 Mutton Zafrani Biryani; 048A1363/1401 Mutton Haleem; 048A1364/1365 Russian Salad; 048A1366/1408 Mango Rabdi; 048A1367/1368 Cream Fruit Salad; 048A1373/1374 Tandoori Chicken; 048A1395/1396/1397 Mulayam Cheese Kabab and Corn Fish; 048A1392/1393 Veg Rolls and Panko Chicken Strips. None of these photographs is published yet.
+
 ## Owner decisions after staging review (10 Dec 2026)
 
 - ~~Reception and Shaadi stay in the occasion list.~~ **Superseded 11 Dec 2026:** the owner confirmed the latest decision is removal of both (Nikah and Valima already cover them); PR #357.
