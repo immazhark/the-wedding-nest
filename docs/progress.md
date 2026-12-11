@@ -4,6 +4,8 @@
 
 ## Current state — 11 December 2026
 
+- 11 Dec: owner approved the footer and the service gallery/lightbox on staging (visual acceptance closed).
+
 - `main` `c275e24` after #365 (default meta description shortened to 149 characters) and #366 (docs), on top of `82c1469` after #355 footer social handles, #354 team photographs TM0011-TM0013, #360 service gallery and lightbox, #361 dependency overrides and #362 lightbox centring (all squash-merged under the standing authorisation, each on exact-head `verify`, `editorial-fixtures` and `cross-browser-layout` success; combined main `28c0049` passed all three).
 - Service gallery (owner feedback 11 Dec): the "cropped background" was a CSS collision. The gallery grid shared the class `gallery` with the home page section, so the home emerald gradient painted a second panel inside the garnet section; the grid no longer uses that class and a test asserts it has no background. The arch on the section is also removed. The enlarged photograph now fits one screen: its height is capped by the viewport (a percentage inside `min()` was ignored when the container height was unresolved), the dialog cannot scroll, the photograph is centred with flexbox, and the caption is clamped to three lines. New editorial tests: every photograph fits the viewport with no scroll at 390x700 and 1280x720, is centred, and the grid paints no background. Startup CSS on the catering page was 61,422 B (budget 60,000) after the first version; trimmed until CI passed.
 - Dependencies: `npm audit` reported 4 moderate advisories (css-what via astro > svgo > css-select; the 8 Dec "0 vulnerabilities" was stale). Overrides `css-what` 8.1.0 and `css-select` 7.0.0 give 0 vulnerabilities locally; build and e2e verified by CI.
