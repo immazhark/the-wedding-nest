@@ -76,6 +76,11 @@ test("every enlarged photograph fits one screen without scrolling", async ({ pag
       expect(box.y).toBeGreaterThanOrEqual(0);
       expect(box.x + box.width).toBeLessThanOrEqual(width + 0.5);
       expect(box.y + box.height).toBeLessThanOrEqual(height + 0.5);
+      // The photograph is centred in the space between the top bar and the caption.
+      const stage = (await dialog.locator("[data-lightbox-stage]").boundingBox())!;
+      const above = box.y - (stage.y + 64);
+      const below = stage.y + stage.height - (box.y + box.height);
+      expect(Math.abs(above - below)).toBeLessThanOrEqual(2);
       const scrolls = await dialog.evaluate((d) => d.scrollHeight > d.clientHeight + 1);
       expect(scrolls).toBe(false);
       await page.keyboard.press("ArrowRight");

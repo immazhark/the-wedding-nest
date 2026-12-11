@@ -134,9 +134,9 @@
 }
 /* Size the photograph against the space actually left by the wrapping caption. */
 .lightbox-stage picture {
-  display: grid;
-  place-items: center;
-  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  display: flex;
+  align-items: center;
+  justify-content: center;
   width: 100%;
   height: 100%;
   min-width: 0;
@@ -144,6 +144,7 @@
 }
 .lightbox-img {
   display: block;
+  flex: none;
   max-width: min(100%, 1600px);
   /* Cap by the viewport, not by a percentage: a percentage inside min() is ignored when the container height is unresolved. Reserves the top bar and a three-line caption. */
   max-height: calc(100dvh - 11.5rem - var(--safe-top) - var(--safe-bottom));
@@ -154,7 +155,8 @@
 }
 .lightbox-caption {
   max-width: 48rem;
-  padding: 1rem 1.25rem 1.5rem;
+  margin: 1rem 0 1.5rem;
+  padding: 0 1.25rem;
   text-align: center;
   font-size: 0.9375rem;
   color: var(--color-sand);
