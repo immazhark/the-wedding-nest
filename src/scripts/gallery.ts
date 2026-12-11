@@ -75,6 +75,26 @@ if (root && dialog && stage && caption && typeof dialog.showModal === "function"
     if (event.key === "ArrowLeft") show(current - 1);
     if (event.key === "ArrowRight") show(current + 1);
   });
+  // Swipe left or right on touch screens to move between photographs.
+  let swipeX: number | undefined;
+  dialog.addEventListener(
+    "touchstart",
+    (event) => {
+      swipeX = event.touches.length === 1 ? event.touches[0]?.clientX : undefined;
+    },
+    { passive: true },
+  );
+  dialog.addEventListener(
+    "touchend",
+    (event) => {
+      const end = event.changedTouches[0]?.clientX;
+      if (swipeX !== undefined && end !== undefined && Math.abs(end - swipeX) > 56) {
+        show(current + (end < swipeX ? 1 : -1));
+      }
+      swipeX = undefined;
+    },
+    { passive: true },
+  );
   // A click on the dark backdrop (the dialog element itself) closes it.
   dialog.addEventListener("click", (event) => {
     if (event.target === dialog) dialog.close();
