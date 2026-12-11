@@ -39,7 +39,7 @@ Verification note: the local test runner and build failed on a Windows bundler r
 
 - Merged to `main` and deployed to staging: #349 (`fd1fafd`), #350 (`efec234`, in-page service overview with photographs), #351 (`58af79a`, Mehendi artist page, ref TWN-PUB-2026-D0008).
 - Non-bridal makeup has a description and no photographs (none exist).
-- Owner-only: makeup photographs, Valima team photographs, wording and reference confirmation (D0001–D0008, TM0001–TM0010), footer acceptance, gates M01–M14.
+- Owner-only: makeup photographs, Valima team photographs, wording and reference confirmation (D0001–D0008, TM0001–TM0013), footer acceptance, gates M01–M14.
 
 ## Team photographs added (10 Dec 2026)
 
