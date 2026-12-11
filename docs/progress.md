@@ -4,8 +4,8 @@
 
 ## Current state — 11 December 2026
 
-- `main` `870b0c0` after #357 (Shaadi and Reception removed from the occasions; Nikah and Valima already cover them). Owner confirmed 11 Dec that removal is the latest decision, superseding the 10 Dec "keep" decision (struck through in [OWNER-FEEDBACK-CLOSURE-10-DEC](qa/OWNER-FEEDBACK-CLOSURE-10-DEC.md)). #357 `verify` passed (11m39s) and `cross-browser-layout` passed (13m5s) before the squash merge. Before it, #356 (`4a7a3f2`) raised the `verify` and `cross-browser-layout` job limits to 25 minutes.
-- Open PRs: **#355** Footer: social handles under the email address (not reviewed in this session). #358 is this docs update.
+- `main` `d78547d` after #355 (footer social handles under the email, `cc74089`) and #354 (team photographs TM0011-TM0013 in the hospitality gallery, `d78547d`). Before them: #357 removed Shaadi and Reception (`870b0c0`, owner decision 11 Dec). #355 passed `verify`, `editorial-fixtures` and `cross-browser-layout` on its exact head and combined main `cc74089` passed all three plus the Workers builds. #354's earlier `verify` run was cancelled (old time limit); the branch was updated from main by GitHub's merge, and exact head `24fe8c6` then passed all three jobs. Combined-main CI for `d78547d` is not yet confirmed.
+- Open PRs: none besides this docs update. Rendered desktop/mobile screenshots of the #355 footer and #354 gallery are not yet taken; owner visual acceptance of both is pending. Deployed staging SHA not yet verified after these merges.
 - Owner-gated and untouched: production domain, search indexing, live enquiry submission, business facts/media/claims, gates M01-M14, confirmation of approval refs D0001-D0008 and TM0001-TM0010.
 - Local Windows test runner and build have been unreliable (bundler resolution fault); verification is GitHub CI on the exact head.
 
