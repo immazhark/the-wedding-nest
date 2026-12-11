@@ -18,7 +18,7 @@ interface Props {
 const { photos, label, layout = "mosaic" } = Astro.props;
 ---
 
-<div class:list={["gallery", `gallery-${layout}`]} role="group" aria-label={label} data-gallery>
+<div class:list={[`gallery-${layout}`]} role="group" aria-label={label} data-gallery>
   {photos.map((photo, index) => (
     <a
       href={photo.image.src}

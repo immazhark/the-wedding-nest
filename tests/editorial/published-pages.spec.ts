@@ -56,6 +56,15 @@ test("service gallery opens a keyboard-operable lightbox with described photogra
   await expect(tiles.first()).toBeFocused();
 });
 
+test("the service gallery container paints no background of its own", async ({ page }) => {
+  // The home page's .gallery section gradient must not leak into the service gallery grid.
+  await page.goto(SERVICE);
+  const bg = await page
+    .locator("[data-gallery]")
+    .evaluate((el) => getComputedStyle(el).backgroundImage);
+  expect(bg).toBe("none");
+});
+
 test("every enlarged photograph fits one screen without scrolling", async ({ page }) => {
   for (const [width, height] of [
     [390, 700],
