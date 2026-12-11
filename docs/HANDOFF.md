@@ -1,6 +1,6 @@
 # Current handoff
 
-> **Latest (11 Dec 2026):** main `d78547d`; #357, #355 (footer social handles) and #354 (team photos TM0011-TM0013) merged; no other open PRs. The canonical state is the top of [progress.md](progress.md); the dated entries below are history and may be stale.
+> **Latest (11 Dec 2026):** main `82c1469`; #355, #354, #360 (service gallery), #361 (css-what advisories) and #362 (lightbox centring) merged; no other open PRs besides the docs update. The canonical state is the top of [progress.md](progress.md); the dated entries below are history and may be stale.
 >
 > **Earlier state (8 Dec 2026, late):** main `a1e25ac`, CI run 48020350822 green; no open PRs; #320 merged (`1db7b6d`), #64 closed (M02). Remaining work is owner-gated: see progress.md.
 >
