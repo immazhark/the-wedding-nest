@@ -44,14 +44,13 @@ Contacts: footer and planner use +91 99669 73113 (business) and +91 86867 73095 
 
 Workflow `.github/workflows/email-receipt.yml` (manual). `mock` mode runs offline. `send` mode needs the protected environment `twn-email-receipt` with secret `TWN_RESEND_STAGING_API_KEY`, the approval phrase `SEND ONE FICTIONAL RECEIPT`, `domain_verified` ticked, a UUID `reference` and a millisecond UTC `created_at`. The owner enters the secret in GitHub directly. After one send, check the inbox, spam folder and message headers (SPF and DKIM pass). Provider acceptance is not inbox delivery, and this proves the provider path only, not Worker delivery.
 
-## What is left, 11 December 2026 (owner actions only)
+## What is left, 12 December 2026 (owner actions only)
 
-Everything Claude can do alone is merged and checked. The items below need the owner or a physical device.
+Footer and gallery are accepted (11 Dec). Resolver emails were supplied (not stored in this public repo). M06 periods are delegated and encoded as an inert check in `src/worker/retention-policy.ts`.
 
-- **Footer and gallery visual acceptance.** Open the staging site on a phone and a laptop. Check the footer (social handles under the email) and any service page gallery (open a photograph, swipe or press the arrows, close it). Reply "accepted" or say what to change.
-- **M05, a real-device check.** On a mid-range Android phone with mobile data, open the staging home page, the catering page and one gallery page. Scroll slowly and open two photographs. Note any stutter, delay after a tap or jump in the layout. A lab test cannot replace this: lab TBT is 590-1,010 ms against a 150 ms goal and its cause is native rendering.
-- **M06, retention.** Owner delegated: "whatever is the standard". Recorded defaults (decisions.md, 11 Dec): held 30 days after resolution, pending delivery 30 days after delivery or failure, booked clients 6 years from the event, audit log 12 months, unsuccessful enquiries 90 days. Reply only if you want a different number. Not yet implemented in code.
-- **Held-enquiry resolver.** Decided: the owner. Still needed: the email you sign in with to Cloudflare Access, for the allowlist.
-- **Operator identity and resolver allowlist.** Name who may resolve held enquiries before migration 0007 is applied.
-- **M08 and DNS.** Approve the fictional email receipt run, and add a DMARC record for the sending domain at the DNS provider.
-- **M10, production release.** Enforcing the Content-Security-Policy, attaching the production domain, enabling indexing and switching on live enquiries are each a separate owner decision.
+- **Apply migration 0007 and set the resolver variables.** Claude has no Cloudflare credentials on the working machine. Either run it yourself, or give Claude a scoped Cloudflare API token (D1 edit on the staging database only) and say which environment. Then set `OPERATOR_HELD_RESOLVERS` (your two emails, comma-separated) and `OPERATOR_HELD_RESOLUTION_ENABLED=true`.
+- **M05, a real-device check.** On a mid-range Android phone with mobile data, open the staging home page, the catering page and one gallery page; scroll slowly and open two photographs. Note any stutter or delay, and run Lighthouse from Chrome on the phone if you can.
+- **M06.** Confirm the recorded periods with your accountant when convenient (decisions.md, 11 Dec). No purge is active.
+- **DMARC.** At your DNS provider, add a TXT record named `_dmarc.<sending domain>` with value `v=DMARC1; p=none; rua=mailto:<a mailbox you read>`. Start at `p=none`; tighten after a few weeks of reports.
+- **M08.** Approve the fictional email receipt run (environment `twn-email-receipt`).
+- **M10 and release.** Enforcing the CSP, attaching the production domain, enabling indexing and switching on live enquiries are each a separate owner decision. The report-only policy showed zero violations with the Turnstile test key; enforcement is a one-line change after a live-key check.
