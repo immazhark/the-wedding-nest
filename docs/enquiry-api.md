@@ -29,7 +29,7 @@ Every response: `Cache-Control: no-store`, `X-Content-Type-Options: nosniff`. En
 
 ## Enabled-intake host and abuse-control boundary
 
-The Worker entry rejects enabled POST intake on every host except the exact isolated staging origin and `https://theweddingnest.in`. Production also requires a callable `ENQUIRY_RATE_LIMITER` binding before the handler reads the request or contacts Turnstile or D1. Missing or malformed configuration returns `503 not_configured`; the normal method and disabled-intake behavior is preserved. The existing staging-only exception keeps fictional acceptance available while the separate binding-entitlement hold (#64) remains unresolved. This is a fail-closed source guard, not an enabled production limiter, new binding, or deployment authorization.
+The Worker entry rejects enabled POST intake on every host except the exact isolated staging origin and `https://theweddingnest.in`. Production also requires a callable `ENQUIRY_RATE_LIMITER` binding before the handler reads the request or contacts Turnstile or D1. Missing or malformed configuration returns `503 not_configured`; the normal method and disabled-intake behavior is preserved. The existing staging-only exception keeps fictional acceptance available while the production abuse-control choice stays open (see launch-decisions.md, V3-03; #64 itself is closed). This is a fail-closed source guard, not an enabled production limiter, new binding, or deployment authorization.
 
 ## Turnstile verification context
 
