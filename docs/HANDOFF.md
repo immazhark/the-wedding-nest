@@ -1,6 +1,8 @@
 # Current handoff
 
-> **Latest (11 Dec 2026):** main `c275e24`; #355, #354, #360 (service gallery), #361 (css-what advisories) and #362 (lightbox centring), #365 (meta description) and #366 (audit notes) merged; no other open PRs besides the docs update. The canonical state is the top of [progress.md](progress.md); the dated entries below are history and may be stale.
+> **Latest (12 Dec 2026):** main `7e0408a` (#369), CI 48850689104 green, no open PRs; footer and gallery owner-accepted. Workflow pinning fix in progress on `docs/reconcile-12dec`. See progress.md.
+>
+> **Earlier (11 Dec 2026):** main `c275e24`; #355, #354, #360 (service gallery), #361 (css-what advisories) and #362 (lightbox centring), #365 (meta description) and #366 (audit notes) merged; no other open PRs besides the docs update. The canonical state is the top of [progress.md](progress.md); the dated entries below are history and may be stale.
 >
 > **Earlier state (8 Dec 2026, late):** main `a1e25ac`, CI run 48020350822 green; no open PRs; #320 merged (`1db7b6d`), #64 closed (M02). Remaining work is owner-gated: see progress.md.
 >

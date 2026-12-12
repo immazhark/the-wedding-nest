@@ -1,8 +1,11 @@
-# Project progress — updated 11 December 2026
+# Project progress — updated 12 December 2026
 
 > **Handoff rule:** update this file (and the "Current state" line in HANDOFF.md) after every merge, owner decision or change of open work, so any new agent (Claude, ChatGPT, Codex) or auditor starts from the actual latest state. Record what is merged, open, held and unverified; never an unverified PASS.
 
-## Current state — 11 December 2026
+## Current state — 12 December 2026
+
+- **Reconciled 12 Dec (Master Directive v2 audit).** Verified: `main` `7e0408a` (#369), exact-main CI 48850689104 green (verify, editorial-fixtures, cross-browser-layout); no open PRs; #64 closed; #300/#302/#303 merged but dormant (migration 0007 not applied, resolver flags off). Staging workflow `staging.yml` used mutable `@v4` tags and persisted checkout credentials; now pinned by SHA with `persist-credentials: false` in every workflow, guarded by `tests/unit/workflow-pinning.test.ts` (SUP-01). Owner-accepted: footer and service gallery/lightbox; the "pending" wording below is superseded. Reception and Shaadi/Wedding were removed from the occasion list; the 10 Dec paragraph naming them is historical. Not verified here: deployed staging SHA, real devices, field CWV, provider settings.
+- The 11 Dec block below is dated history; where it says `main` `c275e24`, open PRs, or acceptance "pending", this block supersedes it.
 
 - 11 Dec: owner approved the footer and the service gallery/lightbox on staging (visual acceptance closed).
 
