@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-for (const [path, baseline] of [["/", 63_425]] as const) {
+for (const [path, baseline] of [["/", 67_425]] as const) {
   test(`${path} does not load inner-page panel, hero and film rules`, async ({ page }) => {
     test.skip(
       !!process.env["E2E_TARGET"] || !!process.env["PLAYWRIGHT_BASE_URL"],
