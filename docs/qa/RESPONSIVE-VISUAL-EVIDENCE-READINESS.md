@@ -1,7 +1,0 @@
-# Responsive visual evidence readiness — 29 November 2026
-
-Independent verification phase from main `a87b8e0`. Downloaded and inspected GitHub Actions artifact 15295608478 (responsive-review, PR #196 head `7d348b9`, run 46225363085). Twelve real built-preview screenshots: home, planner and catering, each at 360, 768, 1024 and 1440 CSS px. Several below-fold image frames appeared blank; the capture test waited for network idle and fonts, but did not force lazy images to load. This evidence alone does not establish a production media defect.
-
-Real Chromium isolated reproduction at 360×900: a routed synthetic SVG positioned 7000px below the top remained incomplete with naturalWidth 0 before and after a full-page screenshot. After switching the existing image to eager loading and awaiting decode(), complete was true, naturalWidth 200, and the second full-page screenshot showed the image. Both captures were 360×7116; the bottom comparison was visually inspected. This demonstrates the capture mechanism, not the condition of each real photographic asset.
-
-The review test now activates existing images only within its browser session, waits for successful decoding, and fails with the failing asset URLs if anything remains unavailable. No production component, media, lazy-loading behavior, timing threshold, route or launch gate is changed. Fresh hosted screenshots and full-site visual acceptance remain required. Actual physical-device and Core Web Vitals evidence remain unverified.

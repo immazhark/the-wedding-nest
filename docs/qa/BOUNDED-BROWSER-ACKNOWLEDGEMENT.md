@@ -1,7 +1,0 @@
-# Bounded browser acknowledgement — 30 November 2026
-
-The browser submission controller previously used unbounded response.json() despite a 15-second request deadline. The exact main source blob 2e42b4b accepted an otherwise valid success acknowledgement larger than 16 KiB. The contract in docs/enquiry-api.md returns a UUID or finite enumerated validation/error codes, not arbitrary payloads. A 16 KiB decoded response ceiling is conservative defense-in-depth, not evidence of a live incident.
-
-Reuse the existing bounded stream reader in a shared HTTP module; the Worker compatibility export retains the existing default 10-second read deadline. The browser passes its existing abort signal, avoiding a second timer. Cancel excess/expired streams without awaiting cancellation. Preserve exact-size, JSON, UUID, redirect, retry and idempotency semantics. Existing timeout regressions now use real streams instead of mocked JSON decoders; add exact-limit and multi-chunk cancellation regressions.
-
-Exact original locally executed under Node 22 native type stripping: 8/10 isolated cases; exact candidate client blob 60edb54 and shared reader eee8e6d: 10/10. Additional shared-reader cases: 5/5 (caller abort with never-settling cancellation, already-aborted signal, multibyte exact/overflow and empty body). Standalone strict TypeScript check of shared reader passed. Full repository checks and render/field measurements remain unverified locally (GitHub checkout DNS unavailable). No new dependency, production flag, provider binding, real enquiry or retention activation.
