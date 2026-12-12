@@ -42,7 +42,7 @@ export function createAccessKeyReader(fetcher: typeof fetch = fetch) {
     });
     const retrieve = async (): Promise<AccessKey[]> => {
       const response = await fetcher(`https://${team}/cdn-cgi/access/certs`, {
-        redirect: "error",
+        redirect: "manual",
         signal: controller.signal,
       });
       if (controller.signal.aborted || !response.ok || response.redirected) {

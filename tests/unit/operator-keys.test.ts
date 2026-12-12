@@ -17,7 +17,7 @@ describe("Access signing key retrieval", () => {
     expect(await read(TEAM)).toEqual([KEY]);
     expect(fetcher).toHaveBeenCalledTimes(2);
     expect(fetcher.mock.calls[1]?.[0]).toBe(`https://${TEAM}/cdn-cgi/access/certs`);
-    expect(fetcher.mock.calls[1]?.[1]).toMatchObject({ redirect: "error" });
+    expect(fetcher.mock.calls[1]?.[1]).toMatchObject({ redirect: "manual" });
   });
 
   it("refreshes at the exact cache lifetime and when the clock predates the cached keys", async () => {
@@ -99,7 +99,7 @@ describe("Access signing key retrieval", () => {
     expect(await read(TEAM)).toEqual([KEY]);
     expect(await read(TEAM)).toEqual([KEY]);
     expect(fetcher).toHaveBeenCalledTimes(2);
-    expect(fetcher.mock.calls[0]?.[1]).toMatchObject({ redirect: "error" });
+    expect(fetcher.mock.calls[0]?.[1]).toMatchObject({ redirect: "manual" });
   });
 
   it("does not accept an oversized key response or an unrelated host", async () => {
