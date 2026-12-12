@@ -81,6 +81,8 @@ Put the printed id into `env.staging.d1_databases[0].database_id` in `wrangler.j
 npx wrangler d1 migrations apply twn-enquiries-staging --env staging --remote
 ```
 
+> **Existing staging database:** its `d1_migrations` tracking table is empty although migrations 0001-0006 are applied (read 13 Dec 2026). `migrations apply` there would re-run them and fail on the `ADD COLUMN` statements. Do not run it blindly; see the 13 Dec audit in `progress.md`. A newly created database is unaffected.
+
 ```bash
 npx wrangler secret put TURNSTILE_SECRET --env staging
 ```
