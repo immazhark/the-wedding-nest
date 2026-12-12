@@ -110,6 +110,7 @@
   --text-lede: clamp(1.1rem, 1rem + 0.45vw, 1.35rem);
 
   --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
+  --arrow-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.4' stroke-linecap='round'%3E%3Cpath d='M3 12h17M14 6l6 6-6 6'/%3E%3C/svg%3E");
 }
 
 @layer base {
@@ -225,12 +226,6 @@
     background: var(--color-sand);
     border-color: var(--color-sand);
   }
-  .btn .arrow {
-    transition: transform 0.35s var(--ease-editorial);
-  }
-  .btn:hover .arrow {
-    transform: translateX(4px);
-  }
 }
 
 /*
@@ -328,23 +323,26 @@
   border-radius: 50%;
   background: var(--color-kohl);
   color: var(--color-ivory);
-  font-size: 1.05rem;
-  letter-spacing: 0;
+  font-size: 0; /* the text arrow stays in the markup as a fallback */
   transition:
     transform 0.55s var(--ease-editorial),
     background-color 0.45s var(--ease-editorial),
     color 0.45s var(--ease-editorial);
 }
-.btn-grand:hover,
-.btn-grand:focus-visible {
+.btn-grand-chip::before {
+  content: "";
+  width: 1.15rem;
+  height: 1.15rem;
+  background: currentColor;
+  mask: var(--arrow-icon) center / contain no-repeat;
+}
+.btn-grand:is(:hover, :focus-visible) {
   color: var(--color-ivory);
 }
-.btn-grand:hover::before,
-.btn-grand:focus-visible::before {
+.btn-grand:is(:hover, :focus-visible)::before {
   transform: none;
 }
-.btn-grand:hover .btn-grand-chip,
-.btn-grand:focus-visible .btn-grand-chip {
+.btn-grand:is(:hover, :focus-visible) .btn-grand-chip {
   transform: rotate(-45deg);
   background: var(--color-saffron);
   color: var(--color-kohl);
@@ -356,20 +354,6 @@
   outline: 2px solid var(--color-saffron);
   outline-offset: 4px;
 }
-.btn-grand[aria-disabled="true"],
-.btn-grand:disabled {
-  opacity: 0.5;
-  pointer-events: none;
-}
-.btn-grand[aria-busy="true"] .btn-grand-chip {
-  animation: chip-spin 0.9s linear infinite;
-}
-@keyframes chip-spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
 /* The arch rises over the opening: the next sequence enters with a curved crown. */
 .arch-over {
   position: relative;
