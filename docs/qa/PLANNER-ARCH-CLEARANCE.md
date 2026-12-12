@@ -1,5 +1,0 @@
-# Planner arch clearance — 29 November 2026
-
-Independent phase from main `a87b8e0`. Inspected actual 360px planner screenshot from the hosted responsive-review artifact 15295608478, run 46225363085, head `7d348b9`. The final introduction line sits against the top of the ivory arch. Source inspection confirms the mobile hero reserves 4rem bottom padding while the next section overlaps by 4.5rem. Raise the mobile reserve to the already-established tablet value of 6rem; remove the now-redundant tablet padding override and retain desktop sizing, copy, color and decorative arch.
-
-Real isolated Chromium fixture with corresponding padding/overlap rules and fallback fonts: at 320, 360, 390 and 430px, clearance changes from -8px to +24px; at 640px it remains +24px, at 768px +56px. Original 2/6, candidate 6/6, with no horizontal overflow. Inspected the corrected fixture screenshot. This is not a post-change built-site capture. Added a full-page Playwright regression for the actual planner. Fresh hosted verification, visual acceptance and physical-device review remain required. No dependency, asset, content, form or production gate changes.

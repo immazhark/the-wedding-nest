@@ -1,5 +1,0 @@
-# Siteverify redirect boundary — 29 November 2026
-
-The verification POST contains a server-side credential. Its fixed destination must not be allowed to redirect that request to another URL. A loopback Node Fetch experiment using only a fictional marker reproduced default 307 redirect behavior: a second endpoint received the original POST and marker, returning HTTP 200. With `redirect: "error"`, Fetch rejected and the second endpoint received zero requests. This is an isolated transport experiment, not an observed vulnerability in Cloudflare or a live credential disclosure.
-
-Set the existing Siteverify request's redirect policy to error and independently reject a response marked redirected. Cancel rejected/late response streams without awaiting cancellation. Preserve the existing timeout, hostname/action verification, idempotency and generic error response. The regression checks redirect policy and rejects a simulated success-shaped redirected provider response without storage. Hosted CI remains required. No external configuration, credentials, intake, or deployment gates changed.
