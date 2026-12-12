@@ -1,0 +1,10 @@
+title = "The Wedding Nest"
+
+[extend]
+useDefault = true
+
+# Fictional idempotency-key UUIDs in unit tests (reviewed 12 Dec 2026; not credentials).
+[[allowlists]]
+description = "test idempotency-key UUID fixtures"
+paths = ['''tests/unit/(submit|worker-enquiry)\.test\.ts''']
+regexes = ['''KEY = "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"''']
