@@ -36,7 +36,7 @@ describe("dormant operator email adapter", () => {
     await sendOperatorEmail(config, event, now, fetcher);
     const [url, options] = fetcher.mock.calls[0]!;
     expect(url).toBe("https://api.resend.com/emails");
-    expect(options.redirect).toBe("error");
+    expect(options.redirect).toBe("manual");
     expect(options.headers["Idempotency-Key"]).toBe(`twn-enquiry/${event.id}`);
     expect(fetcher.mock.calls[1]![1].body).toBe(options.body);
     expect(JSON.parse(options.body)).toEqual({
@@ -88,6 +88,13 @@ describe("dormant operator email adapter", () => {
       ).toEqual({ status: "blocked", reason: "provider" });
     },
   );
+  it("treats a manual-mode 3xx as a retryable response problem", async () => {
+    const fetcher = vi.fn().mockResolvedValueOnce(new Response(null, { status: 302 }));
+    expect(await sendOperatorEmail(config, event, now, fetcher)).toEqual({
+      status: "retry",
+      reason: "response",
+    });
+  });
   it("does not acknowledge redirected success and preserves the retry key", async () => {
     const cancel = vi.fn();
     const response = new Response(
@@ -124,7 +131,7 @@ describe("dormant operator email adapter", () => {
     const second = fetcher.mock.calls[1]![1];
     expect(first.headers["Idempotency-Key"]).toBe(second.headers["Idempotency-Key"]);
     expect(first.body).toBe(second.body);
-    expect(first.redirect).toBe("error");
+    expect(first.redirect).toBe("manual");
   });
 
   it("returns retry on network failure without exposing exception content", async () => {

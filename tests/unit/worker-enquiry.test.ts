@@ -747,7 +747,7 @@ describe("POST /api/enquiry", () => {
     expect(db.enquiries.size).toBe(0);
     const [url, init] = turnstile.mock.calls[0]!;
     expect(String(url)).toBe("https://challenges.cloudflare.com/turnstile/v0/siteverify");
-    expect(init.redirect).toBe("error");
+    expect(init.redirect).toBe("manual");
     const sent = init.body as FormData;
     expect(sent.get("secret")).toBe("test-secret");
     expect(sent.get("response")).toBe("token-ok");

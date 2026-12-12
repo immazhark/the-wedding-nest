@@ -83,7 +83,7 @@ export async function sendOperatorEmail(
     try {
       response = await fetcher("https://api.resend.com/emails", {
         method: "POST",
-        redirect: "error",
+        redirect: "manual",
         signal: controller.signal,
         headers: {
           Authorization: `Bearer ${config.apiKey}`,
@@ -108,7 +108,8 @@ export async function sendOperatorEmail(
       void response.body?.cancel().catch(() => {});
       return { status: "retry", reason: "network" };
     }
-    if (response.redirected) {
+    // workerd rejects the "error" redirect mode; in "manual" mode a redirect arrives as a 3xx response.
+    if (response.redirected || (response.status >= 300 && response.status < 400)) {
       void response.body?.cancel().catch(() => {});
       return { status: "retry", reason: "response" };
     }

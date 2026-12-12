@@ -57,7 +57,7 @@ async function verifyTurnstile(form: FormData, fetcher: typeof fetch): Promise<u
     const response = await fetcher(SITEVERIFY, {
       method: "POST",
       body: form,
-      redirect: "error",
+      redirect: "manual",
       signal: controller.signal,
     });
     // A transport that ignores cancellation must not start consuming a late response.

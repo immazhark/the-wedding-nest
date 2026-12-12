@@ -29,7 +29,8 @@ test("fictional enquiry completes the deployed browser-to-D1 path", async ({ pag
   // Staging only permits its own exact origin; synthetic proxy browsers may differ.
   const requestHeaders = await response.request().allHeaders();
   expect(requestHeaders["origin"]).toBe(new URL(page.url()).origin);
-  expect(response.status()).toBe(201);
+  // The body is a fixed error code (never request data), so it is safe to print on failure.
+  expect(response.status(), `staging replied: ${await response.text()}`).toBe(201);
   const body = (await response.json()) as { id: string };
   expect(body.id).toMatch(/^[a-f0-9-]{36}$/);
   await expect(page.getByRole("heading", { name: /your enquiry has reached us/ })).toBeVisible();
