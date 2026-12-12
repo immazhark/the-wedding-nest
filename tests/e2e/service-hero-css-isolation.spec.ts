@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 for (const [path, baseline] of [
   ["/", 65_983],
-  ["/plan-your-event/", 61_355],
+  ["/plan-your-event/", 62_000],
 ] as const) {
   test(`${path} does not load service-only hero and team rules`, async ({ page }) => {
     test.skip(

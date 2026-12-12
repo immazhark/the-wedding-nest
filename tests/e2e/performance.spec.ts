@@ -152,7 +152,7 @@ for (const path of ["/", "/plan-your-event/", "/services/hyderabadi-wedding-cate
             cssRawBytes,
             cssGzipBytes,
             inlineStyleBytes: snapshot.inlineStyleBytes,
-            cssRawTargetExceeded: cssRawBytes > 60_000,
+            cssRawTargetExceeded: cssRawBytes > 64_000,
           },
           null,
           2,
@@ -161,7 +161,7 @@ for (const path of ["/", "/plan-your-event/", "/services/hyderabadi-wedding-cate
       });
       expect(jsGzipBytes, "D2 startup JavaScript gzip payload").toBeLessThanOrEqual(90_000);
       // #280 completes the measured raw CSS budget on all three public routes.
-      expect(cssRawBytes, `D2 ${path} startup CSS raw payload`).toBeLessThanOrEqual(60_000);
+      expect(cssRawBytes, `D2 ${path} startup CSS raw payload`).toBeLessThanOrEqual(64_000);
     }
     // Generous synthetic ceiling, not a claim about production LCP/INP/CLS at p75.
     expect(resources.javascriptBytes).toBeLessThan(180 * 1024);

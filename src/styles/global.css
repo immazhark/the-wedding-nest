@@ -192,7 +192,11 @@
     background-size: 100% 1px;
   }
 
+  /* Shared button language: colour sweeps up from below; the arrow swaps through a chip. */
   .btn {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
     display: inline-flex;
     align-items: center;
     gap: 0.75rem;
@@ -204,27 +208,50 @@
     text-transform: uppercase;
     border: 1px solid currentColor;
     border-radius: 999px;
+    --sweep: var(--color-ink);
     transition:
-      background-color 0.35s var(--ease-editorial),
-      color 0.35s var(--ease-editorial);
+      color 0.45s var(--ease-editorial),
+      transform 0.2s var(--ease-editorial);
   }
-  .btn-solid {
-    background: var(--color-ink);
-    border-color: var(--color-ink);
+  .btn::before {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    z-index: -1;
+    background: var(--sweep);
+    border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+    transform: translateY(101%);
+    transition:
+      transform 0.6s var(--ease-editorial),
+      border-radius 0.6s var(--ease-editorial);
+  }
+  .btn:is(:hover, :focus-visible)::before {
+    transform: none;
+    border-radius: 0;
+  }
+  .btn:is(:hover, :focus-visible) {
     color: var(--color-paper);
   }
-  .btn-solid:hover {
-    background: var(--color-brass-deep);
-    border-color: var(--color-brass-deep);
+  .btn:active {
+    transform: scale(0.98);
+  }
+  .btn-solid {
+    --sweep: var(--color-brass-deep);
+    background: var(--color-ink);
+    border-color: var(--color-ink);
   }
   .btn-light {
+    --sweep: var(--color-saffron);
     background: var(--color-ivory);
     border-color: var(--color-ivory);
     color: var(--color-kohl);
   }
-  .btn-light:hover {
-    background: var(--color-sand);
-    border-color: var(--color-sand);
+  .btn-light:is(:hover, :focus-visible) {
+    color: var(--color-kohl);
+  }
+  .btn:disabled {
+    opacity: 0.5;
+    pointer-events: none;
   }
 }
 
@@ -297,6 +324,7 @@
   overflow: hidden;
   border-radius: 999px;
   background: var(--color-ivory);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-brass) 55%, transparent);
   color: var(--color-kohl);
   font-size: 0.8125rem;
   font-weight: 650;
@@ -315,9 +343,13 @@
   transform: translateX(-101%);
   transition: transform 0.55s var(--ease-editorial);
 }
-.btn-grand-chip {
+.btn-grand-chip,
+.btn .arrow {
+  position: relative;
+  overflow: hidden;
   display: grid;
   place-items: center;
+  flex: none;
   width: 2.5rem;
   height: 2.5rem;
   border-radius: 50%;
@@ -325,16 +357,33 @@
   color: var(--color-ivory);
   font-size: 0; /* the text arrow stays in the markup as a fallback */
   transition:
-    transform 0.55s var(--ease-editorial),
     background-color 0.45s var(--ease-editorial),
     color 0.45s var(--ease-editorial);
 }
-.btn-grand-chip::before {
+.btn .arrow {
+  width: 2rem;
+  height: 2rem;
+}
+.btn-grand-chip::before,
+.btn-grand-chip::after,
+.btn .arrow::before,
+.btn .arrow::after {
   content: "";
+  grid-area: 1 / 1;
   width: 1.15rem;
   height: 1.15rem;
   background: currentColor;
   mask: var(--arrow-icon) center / contain no-repeat;
+}
+.btn-grand-chip::after,
+.btn .arrow::after {
+  transform: translateX(-250%);
+}
+:is(.btn-grand, .btn):is(:hover, :focus-visible) :is(.btn-grand-chip, .arrow)::before {
+  transform: translateX(250%);
+}
+:is(.btn-grand, .btn):is(:hover, :focus-visible) :is(.btn-grand-chip, .arrow)::after {
+  transform: none;
 }
 .btn-grand:is(:hover, :focus-visible) {
   color: var(--color-ivory);
@@ -343,7 +392,6 @@
   transform: none;
 }
 .btn-grand:is(:hover, :focus-visible) .btn-grand-chip {
-  transform: rotate(-45deg);
   background: var(--color-saffron);
   color: var(--color-kohl);
 }
@@ -711,3 +759,91 @@ footer.on-dark {
 /* ==========================================================================
  * Service looks: tone of the gallery chapter, full-bleed opening, gallery layouts.
  * ========================================================================== */
+
+/* Premium details: one drawn arrow everywhere, glass controls, a drawn tick, softer fields. */
+.door-arrow,
+.menu-rail-arrow {
+  position: relative;
+  overflow: hidden;
+  font-size: 0;
+}
+.door-arrow::before,
+.menu-rail-arrow::before {
+  content: "";
+  display: block;
+  width: 1.15rem;
+  height: 1.15rem;
+  margin: auto;
+  background: currentColor;
+  -webkit-mask: var(--arrow-icon) center / contain no-repeat;
+  mask: var(--arrow-icon) center / contain no-repeat;
+}
+.menu-rail-arrow {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 1px solid color-mix(in srgb, var(--color-saffron) 45%, transparent);
+  border-radius: 50%;
+}
+.gallery-zoom,
+.lightbox-btn {
+  -webkit-backdrop-filter: blur(10px) saturate(1.2);
+  backdrop-filter: blur(10px) saturate(1.2);
+  border: 1px solid color-mix(in srgb, var(--color-ivory) 30%, transparent);
+}
+.gallery-zoom svg,
+.lightbox-btn svg {
+  width: 1.25rem;
+  height: 1.25rem;
+  stroke-width: 1.4;
+}
+footer svg {
+  stroke-width: 1.25;
+}
+.link-underline {
+  background-image: linear-gradient(var(--color-brass), var(--color-brass));
+}
+.planner .choice-mark::after {
+  content: "";
+  width: 100%;
+  height: 100%;
+  background: var(--color-garnet);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E")
+    center / 80% no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E")
+    center / 80% no-repeat;
+  opacity: 0;
+  transform: scale(0.4);
+  transition:
+    opacity 0.3s var(--ease-editorial),
+    transform 0.4s var(--ease-editorial);
+}
+.planner .choice:has(:checked) .choice-mark::after {
+  opacity: 1;
+  transform: rotate(-45deg);
+}
+.planner .choice:has(input[type="radio"]) .choice-mark::after {
+  transform: scale(0.4);
+}
+.planner .choice:has(input[type="radio"]:checked) .choice-mark::after {
+  transform: none;
+}
+.field-input {
+  border-radius: 0.75rem;
+  transition:
+    border-color 0.3s var(--ease-editorial),
+    box-shadow 0.3s var(--ease-editorial);
+}
+.field-input:focus-visible {
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-brass) 28%, transparent);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .btn-grand-chip::before,
+  .btn-grand-chip::after,
+  .btn .arrow::before,
+  .btn .arrow::after {
+    transition: transform 0.55s var(--ease-editorial);
+  }
+}
