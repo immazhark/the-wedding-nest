@@ -85,12 +85,12 @@
  */
 /* Metric-matched fallbacks: the swap to the web fonts must not reflow text (CLS). Widths measured against Arial/Georgia. */
 @font-face {
-  font-family: "Instrument Sans Fallback";
+  font-family: twnsf;
   src: local("Arial");
   size-adjust: 101.7%;
 }
 @font-face {
-  font-family: "Fraunces Fallback";
+  font-family: twndf;
   src: local("Georgia");
   size-adjust: 95%;
 }
@@ -113,10 +113,8 @@
   --color-emerald-deep: #0d2b25;
 
   --font-display:
-    "Fraunces Variable", "Fraunces Fallback", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
-  --font-sans:
-    "Instrument Sans Variable", "Instrument Sans Fallback", ui-sans-serif, system-ui, "Segoe UI",
-    sans-serif;
+    "Fraunces Variable", twndf, "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --font-sans: "Instrument Sans Variable", twnsf, ui-sans-serif, system-ui, "Segoe UI", sans-serif;
 
   --text-display: clamp(2.75rem, 1.5rem + 4.6vw, 6.5rem);
   --text-headline: clamp(2.1rem, 1.4rem + 3.2vw, 4.25rem);
