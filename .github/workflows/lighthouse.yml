@@ -1,0 +1,61 @@
+name: Lighthouse lab median (read-only)
+
+# A05: five mobile runs per page on one runner; lab data only, never field data.
+on:
+  workflow_dispatch:
+    inputs:
+      origin:
+        description: "Origin to measure (preview or staging; never real submissions)"
+        default: "https://the-wedding-nest.mazharkhan-it.workers.dev"
+  pull_request:
+    paths:
+      - ".github/workflows/lighthouse.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  lighthouse:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      ORIGIN: ${{ inputs.origin || 'https://the-wedding-nest.mazharkhan-it.workers.dev' }}
+    steps:
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 24
+      - name: Five mobile runs per page
+        run: |
+          for path in / /plan-your-event/; do
+            for i in 1 2 3 4 5; do
+              npx -y lighthouse@12.8.2 "$ORIGIN$path" --only-categories=performance --output=json \
+                --output-path="lh-$(echo "$path" | tr -dc a-z)-$i.json" \
+                --chrome-flags="--headless=new --no-sandbox" --quiet || true
+            done
+          done
+      - name: Median summary
+        run: |
+          node -e '
+          const fs = require("fs");
+          const runs = fs.readdirSync(".").filter((f) => /^lh-.*\.json$/.test(f)).map((f) => [f, JSON.parse(fs.readFileSync(f))]);
+          const pages = {};
+          for (const [f, r] of runs) {
+            const key = r.finalDisplayedUrl || f;
+            if (r.runtimeError) { console.log(f, r.runtimeError.code); continue; }
+            const a = r.audits;
+            (pages[key] ??= []).push([r.categories.performance.score * 100, a["largest-contentful-paint"].numericValue, a["total-blocking-time"].numericValue, a["cumulative-layout-shift"].numericValue]);
+          }
+          const med = (xs) => xs.sort((x, y) => x - y)[Math.floor(xs.length / 2)];
+          let out = "| Page | valid runs | score | LCP ms | TBT ms | CLS |\n|---|---|---|---|---|---|\n";
+          for (const [k, rs] of Object.entries(pages)) {
+            const m = [0, 1, 2, 3].map((i) => med(rs.map((r) => r[i])));
+            out += `| ${k} | ${rs.length}/5 | ${m[0]} | ${Math.round(m[1])} | ${Math.round(m[2])} | ${m[3].toFixed(3)} |\n`;
+          }
+          console.log(out);
+          fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, out);
+          '
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: lighthouse-json
+          path: lh-*.json
+          retention-days: 14
