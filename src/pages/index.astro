@@ -12,6 +12,7 @@ import { parseMenuBody } from "../lib/services/menu";
 import { publishedStories, featuredStoryPath } from "../lib/stories/publication";
 import { publishedTestimonials } from "../lib/testimonials/publication";
 import Testimonials from "../components/Testimonials.astro";
+import kitchenPoster from "../assets/media/kitchen-loop-poster.jpg";
 
 // DRAFT COPY — editorial working draft pending owner approval (docs/creative-excellence-standards.md).
 // No claims about prices, clients, venues, awards or guarantees.
@@ -196,11 +197,12 @@ const cateringMenus = (
     <div class="mx-auto max-w-[90rem] px-4 sm:px-8 lg:px-12 py-24 md:py-36 grid gap-14 md:grid-cols-12 md:items-center">
       <div class="md:col-span-5">
         <div class="kitchen-arch" data-kitchen data-loop>
-          <img
-            src="/media/kitchen-loop-poster.jpg"
+          <Picture
+            src={kitchenPoster}
             alt=""
-            width="720"
-            height="900"
+            formats={["avif", "webp"]}
+            widths={[400, 720]}
+            sizes="(min-width: 768px) 34vw, 92vw"
             loading="lazy"
             decoding="async"
             class="kitchen-poster"
