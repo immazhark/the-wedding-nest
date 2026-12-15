@@ -28,21 +28,6 @@ const serviceOnlyFor = (s: (typeof SERVICES)[number]) => ("onlyFor" in s ? s.onl
 ---
 
 <div class="planner" data-planner>
-  <p class="planner-panel text-charcoal" data-planner-fallback>
-    If the planner doesn’t load, you can reach The Wedding Nest on{" "}
-    <a href={SITE.instagram} class="underline decoration-brass underline-offset-4">
-      Instagram
-    </a>{" "}
-    or call{" "}
-    <a
-      href={`tel:${SITE.phone}`}
-      class="underline decoration-brass underline-offset-4 whitespace-nowrap"
-    >
-      {SITE.phoneDisplay}
-    </a>{" "}
-    in the meantime.
-  </p>
-
   {!sending && (
     <div id="planner-disclosure" class="disclosure" role="note" aria-labelledby="disclosure-title">
       <p id="disclosure-title" class="eyebrow text-brass-deep">
@@ -69,6 +54,21 @@ const serviceOnlyFor = (s: (typeof SERVICES)[number]) => ("onlyFor" in s ? s.onl
       </p>
     </div>
   )}
+
+  <p class="planner-panel text-charcoal" data-planner-fallback>
+    If the planner doesn’t load, you can reach The Wedding Nest on{" "}
+    <a href={SITE.instagram} class="underline decoration-brass underline-offset-4">
+      Instagram
+    </a>{" "}
+    or call{" "}
+    <a
+      href={`tel:${SITE.phone}`}
+      class="underline decoration-brass underline-offset-4 whitespace-nowrap"
+    >
+      {SITE.phoneDisplay}
+    </a>{" "}
+    in the meantime.
+  </p>
 
   <div
     class="planner-interactive mt-7 sm:mt-12 grid gap-10 lg:grid-cols-12"

@@ -568,10 +568,18 @@ test("holding Continue through blur does not move its click target", async ({ pa
   await button.scrollIntoViewIfNeeded();
   const before = await button.boundingBox();
   expect(before).not.toBeNull();
-  await page.mouse.move(before!.x + before!.width / 2, before!.y + before!.height / 2);
+  const centerX = before!.x + before!.width / 2;
+  const centerY = before!.y + before!.height / 2;
+  await page.mouse.move(centerX, centerY);
   await page.mouse.down();
   await page.evaluate(() => new Promise<void>((resolve) => requestAnimationFrame(() => resolve())));
-  expect(await button.boundingBox()).toEqual(before);
+  const after = await button.boundingBox();
+  expect(after).not.toBeNull();
+  // The button scales on :active (transform: scale(0.98)) but its center must not shift.
+  const afterCenterX = after!.x + after!.width / 2;
+  const afterCenterY = after!.y + after!.height / 2;
+  expect(afterCenterX).toBeCloseTo(centerX, 1);
+  expect(afterCenterY).toBeCloseTo(centerY, 1);
   await page.mouse.up();
   await expect(guests).toBeFocused();
   await expect(page.getByRole("alert")).toContainText("whole number");

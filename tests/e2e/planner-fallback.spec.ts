@@ -36,6 +36,34 @@ test("planner contact fallback stays usable when modules fail", async ({ page })
   await expect(page.locator("[data-planner-interactive]")).toHaveAttribute("inert", "");
 });
 
+test("hiding the fallback after a late module load shifts nothing above the form", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 412, height: 823 });
+  // Hold scripts back so the browser paints the no-JS fallback first, as slow devices do.
+  await page.route("**/*.js", async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 600));
+    await route.continue();
+  });
+  await page.goto("/plan-your-event/");
+  await expect(page.locator("[data-planner-form]")).toBeVisible();
+  const cls = await page.evaluate(
+    () =>
+      new Promise<number>((resolve) => {
+        let sum = 0;
+        new PerformanceObserver((list) => {
+          for (const e of list.getEntries() as unknown as {
+            value: number;
+            hadRecentInput: boolean;
+          }[])
+            if (!e.hadRecentInput) sum += e.value;
+        }).observe({ type: "layout-shift", buffered: true });
+        setTimeout(() => resolve(sum), 300);
+      }),
+  );
+  expect(cls).toBeLessThanOrEqual(0.02);
+});
+
 test("planner reveals its form only after initialization", async ({ page }) => {
   await page.goto("/plan-your-event/");
   await expect(page.locator("[data-planner-form]")).toBeVisible();
