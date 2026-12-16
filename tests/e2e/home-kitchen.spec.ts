@@ -10,6 +10,16 @@ test("home kitchen keeps its poster when reduced motion is requested", async ({ 
   await expect(frame.locator("video")).toHaveJSProperty("paused", true);
 });
 
+// A05: the raw 82 KB JPEG poster was fetched inside the hero's LCP window on mobile.
+test("home kitchen poster is a responsive AVIF from the image pipeline", async ({ page }) => {
+  await page.goto("/");
+  const frame = page.locator("[data-kitchen]");
+  await expect(frame.locator('picture source[type="image/avif"]')).toHaveCount(1);
+  const poster = frame.locator("img.kitchen-poster");
+  await expect(poster).toHaveAttribute("loading", "lazy");
+  await expect(poster).not.toHaveAttribute("src", /^\/media\//);
+});
+
 test("home kitchen has a pause control and preserves the visitor's pause", async ({
   page,
   isMobile,
