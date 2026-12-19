@@ -17,5 +17,6 @@ test-results/
 .claude/handoff-nudge-state.json
 .claude/handoffs/
 dist-submit
+dist-release
 
 dist-editorial-fixtures/

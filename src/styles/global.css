@@ -251,6 +251,7 @@
     --sweep: var(--color-brass-deep);
     background: var(--color-ink);
     border-color: var(--color-ink);
+    color: var(--color-paper);
   }
   .btn-light {
     --sweep: var(--color-saffron);

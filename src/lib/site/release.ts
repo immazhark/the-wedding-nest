@@ -23,6 +23,19 @@ export function previewNoticeMode(flags: {
   return flags.publicRelease === "true" ? null : "design";
 }
 
+/**
+ * Which planner a build renders. "contact-only" is the approved public website with
+ * live intake off: four planning steps, no contact fields, visitor-initiated hand-off.
+ */
+export function plannerMode(flags: {
+  publicRelease?: string | undefined;
+  enquiriesEnabled?: string | undefined;
+  turnstileSiteKey?: string | undefined;
+}): "submit" | "contact-only" | "preview" {
+  if (flags.enquiriesEnabled === "true") return "submit";
+  return previewNoticeMode(flags) === null ? "contact-only" : "preview";
+}
+
 /** Build-time fail-closed guard. Actual domain/route state still requires release verification. */
 export function assertIndexableRelease(
   flags: {

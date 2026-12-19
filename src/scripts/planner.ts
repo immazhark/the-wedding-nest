@@ -4,7 +4,6 @@
  * non-sensitive draft. Submission is enabled only by the explicit build-time gate.
  */
 import {
-  STAGES,
   emptyEnquiry,
   serviceOptionsFor,
   type EnquiryState,
@@ -15,6 +14,7 @@ import {
   fieldError,
   firstIncompleteStage,
   nextStage,
+  plannerStages,
   previousStage,
   stageError,
   type PlannerField,
@@ -140,6 +140,11 @@ export function initPlanner(form: HTMLFormElement) {
   let copyAttempt = 0;
   let serverError: { field: keyof EnquiryState; value: string } | null = null;
   const sending = form.dataset["submit"] === "on" ? initSending() : null;
+  // Released website with intake off renders no contact stage at all.
+  const stages = plannerStages(
+    sending ? "submit" : "contactOnly" in form.dataset ? "contact-only" : "preview",
+  );
+  const lastStage = stages[stages.length - 1]!.id;
 
   /** Live submission (only when the build enables it). */
   function initSending() {
@@ -354,7 +359,7 @@ export function initPlanner(form: HTMLFormElement) {
     );
   }
 
-  const order: Panel[] = [...STAGES.map((s) => s.id), "review"];
+  const order: Panel[] = [...stages.map((s) => s.id), "review"];
 
   function show(panel: Panel, focus = true) {
     pendingBlur = null;
@@ -377,21 +382,21 @@ export function initPlanner(form: HTMLFormElement) {
     panels.forEach((p) => (p.hidden = p.dataset["stage"] !== panel));
     const index =
       panel === "review" || panel === "sent"
-        ? STAGES.length
-        : STAGES.findIndex((s) => s.id === panel);
+        ? stages.length
+        : stages.findIndex((s) => s.id === panel);
     if (stepCount)
       stepCount.textContent =
         panel === "sent"
           ? "Sent"
           : panel === "review"
             ? "Review"
-            : `Step ${index + 1} of ${STAGES.length}`;
-    progressTrack?.setAttribute("aria-valuenow", String(Math.min(index + 1, STAGES.length)));
+            : `Step ${index + 1} of ${stages.length}`;
+    progressTrack?.setAttribute("aria-valuenow", String(Math.min(index + 1, stages.length)));
     progressTrack?.setAttribute("aria-valuetext", stepCount?.textContent ?? "");
     // CSSOM writes are allowed by the CSP (inline style attributes in markup are not).
     progressBar?.style.setProperty(
       "transform",
-      `scaleX(${Math.min(index + 1, STAGES.length) / STAGES.length})`,
+      `scaleX(${Math.min(index + 1, stages.length) / stages.length})`,
     );
     root.querySelectorAll<HTMLElement>("[data-progress-item]").forEach((item, i) => {
       item.toggleAttribute("data-done", i < index);
@@ -403,7 +408,7 @@ export function initPlanner(form: HTMLFormElement) {
     nextBtn.hidden = panel === "review" || panel === "sent";
     resetBtn.hidden = panel === "sent";
     resetBtn.closest<HTMLElement>(".planner-nav")!.hidden = panel === "sent";
-    nextLabel.textContent = panel === "contact" ? "Review" : "Continue";
+    nextLabel.textContent = panel === lastStage ? "Review" : "Continue";
     errorEl.textContent = "";
     errorHome.insertBefore(errorEl, errorAnchor);
     serverError = null;
@@ -541,7 +546,7 @@ export function initPlanner(form: HTMLFormElement) {
       markInvalid(current, s);
       return;
     }
-    show(nextStage(current) ?? "review");
+    show(nextStage(current, stages) ?? "review");
   });
 
   // The non-sending design preview can be explored without entering fictional or
@@ -589,8 +594,8 @@ export function initPlanner(form: HTMLFormElement) {
 
   backBtn.addEventListener("click", () => {
     if (current === "sent") return;
-    if (current === "review") return show("contact");
-    const prev = previousStage(current);
+    if (current === "review") return show(lastStage);
+    const prev = previousStage(current, stages);
     if (prev) show(prev);
   });
 
@@ -706,7 +711,7 @@ export function initPlanner(form: HTMLFormElement) {
     if (current !== "review" || sending?.isBusy()) return;
     const button = (event.target as HTMLElement).closest<HTMLButtonElement>("[data-edit-stage]");
     const target = button?.dataset["editStage"];
-    if (!STAGES.some((stage) => stage.id === target)) return;
+    if (!stages.some((stage) => stage.id === target)) return;
     editingReview = true;
     show(target as StageId);
   });
@@ -714,7 +719,7 @@ export function initPlanner(form: HTMLFormElement) {
   reviewReturnBtn.addEventListener("click", () => {
     if (!editingReview || current === "review" || current === "sent") return;
     const state = readState(form);
-    const incomplete = firstIncompleteStage(state);
+    const incomplete = firstIncompleteStage(state, stages);
     if (incomplete && (sending || incomplete !== "contact")) {
       show(incomplete);
       errorEl.textContent = stageError(incomplete, state) ?? "Please review this step.";

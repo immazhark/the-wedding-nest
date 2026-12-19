@@ -6,15 +6,18 @@ import {
   OCCASIONS,
   SCOPES,
   SERVICES,
-  STAGES,
   STYLES,
 } from "../../lib/enquiry/schema";
 import { LIMITS } from "../../lib/enquiry/validate";
-import { ENQUIRIES, ENQUIRY_CONTACT, SITE } from "../../lib/site/config";
+import { ENQUIRIES, ENQUIRY_CONTACT, PLANNER_MODE, SITE } from "../../lib/site/config";
+import { plannerStages } from "../../lib/enquiry/flow";
 import Frame from "../media/Frame.astro";
 import { publishedServicePages } from "../../lib/services/publication";
 import { servicePhotos } from "../../lib/services/photos";
 const sending = ENQUIRIES.enabled;
+// Released website with intake off: no contact fields, visitor-initiated hand-off only.
+const contactOnly = PLANNER_MODE === "contact-only";
+const stages = plannerStages(PLANNER_MODE);
 
 // DRAFT COPY — labels, privacy wording and budget bands need owner approval.
 const weddings = OCCASIONS.filter((o) => o.group === "wedding");
@@ -28,7 +31,7 @@ const serviceOnlyFor = (s: (typeof SERVICES)[number]) => ("onlyFor" in s ? s.onl
 ---
 
 <div class="planner" data-planner>
-  {!sending && (
+  {!sending && !contactOnly && (
     <div id="planner-disclosure" class="disclosure" role="note" aria-labelledby="disclosure-title">
       <p id="disclosure-title" class="eyebrow text-brass-deep">
         Preview — enquiries can’t be sent yet
@@ -79,22 +82,22 @@ const serviceOnlyFor = (s: (typeof SERVICES)[number]) => ("onlyFor" in s ? s.onl
     <!-- Progress -->
     <nav class="lg:col-span-4" aria-label="Planner progress">
       <p class="eyebrow text-brass-deep" data-step-count>
-        Step 1 of 5
+        Step 1 of {stages.length}
       </p>
       <div
         class="mt-3 h-px w-full bg-ink/15 lg:hidden"
         role="progressbar"
         aria-label="Planner completion"
         aria-valuemin="0"
-        aria-valuemax="5"
+        aria-valuemax={stages.length}
         aria-valuenow="1"
-        aria-valuetext="Step 1 of 5"
+        aria-valuetext={`Step 1 of ${stages.length}`}
         data-progress-track
       >
         <div class="progress-bar h-px bg-brass-deep" data-progress-bar aria-hidden="true"></div>
       </div>
       <ol class="mt-6 hidden lg:block border-t border-ink/15">
-        {STAGES.map((stage, i) => (
+        {stages.map((stage, i) => (
           <li class="progress-item border-b border-ink/15" data-progress-item={stage.id}>
             <span class="progress-num font-display" aria-hidden="true">
               {String(i + 1).padStart(2, "0")}
@@ -109,8 +112,9 @@ const serviceOnlyFor = (s: (typeof SERVICES)[number]) => ("onlyFor" in s ? s.onl
       class="lg:col-span-8"
       novalidate
       data-planner-form
-      aria-describedby={sending ? undefined : "planner-disclosure"}
+      aria-describedby={sending || contactOnly ? undefined : "planner-disclosure"}
       data-submit={sending ? "on" : "off"}
+      data-contact-only={contactOnly ? "" : undefined}
       data-sitekey={sending ? ENQUIRIES.turnstileSiteKey : undefined}
     >
       <!-- 1. Occasion -->
@@ -311,94 +315,102 @@ const serviceOnlyFor = (s: (typeof SERVICES)[number]) => ("onlyFor" in s ? s.onl
       </fieldset>
 
       <!-- 5. Contact -->
-      <fieldset class="stage" data-stage="contact" hidden>
-        <legend class="stage-legend">
-          <h2 class="stage-title" tabindex="-1">
-            How should we reach you?
-          </h2>
-        </legend>
-        {!sending && (
-          <p class="stage-intro mb-6" data-contact-preview-note>
-            Preview: sample details are fine here — this form can’t send yet, and what you type is
-            not saved.
-          </p>
-        )}
-        {!sending && (
-          <button
-            type="button"
-            class="link-underline mb-8 text-brass-deep"
-            data-preview-skip-contact
-          >
-            Skip contact — preview only
-          </button>
-        )}
-        <div class="grid gap-6 sm:grid-cols-2">
-          <div class="field">
-            <label for="pl-name" class="field-label">
-              Your name
-            </label>
-            <input
-              id="pl-name"
-              name="name"
-              type="text"
-              enterkeyhint="next"
-              autocomplete={sending ? "name" : "off"}
-              maxlength={LIMITS.name}
-              class="field-input"
-              required
-            />
+      {!contactOnly && (
+        <fieldset class="stage" data-stage="contact" hidden>
+          <legend class="stage-legend">
+            <h2 class="stage-title" tabindex="-1">
+              How should we reach you?
+            </h2>
+          </legend>
+          {!sending && (
+            <p class="stage-intro mb-6" data-contact-preview-note>
+              Preview: sample details are fine here — this form can’t send yet, and what you type is
+              not saved.
+            </p>
+          )}
+          {!sending && (
+            <button
+              type="button"
+              class="link-underline mb-8 text-brass-deep"
+              data-preview-skip-contact
+            >
+              Skip contact — preview only
+            </button>
+          )}
+          <div class="grid gap-6 sm:grid-cols-2">
+            <div class="field">
+              <label for="pl-name" class="field-label">
+                Your name
+              </label>
+              <input
+                id="pl-name"
+                name="name"
+                type="text"
+                enterkeyhint="next"
+                autocomplete={sending ? "name" : "off"}
+                maxlength={LIMITS.name}
+                class="field-input"
+                required
+              />
+            </div>
+            <div class="field">
+              <label for="pl-phone" class="field-label">
+                Phone or WhatsApp number
+              </label>
+              <input
+                id="pl-phone"
+                name="phone"
+                type="tel"
+                autocomplete={sending ? "tel" : "off"}
+                maxlength={LIMITS.phone}
+                class="field-input"
+                required
+              />
+            </div>
           </div>
-          <div class="field">
-            <label for="pl-phone" class="field-label">
-              Phone or WhatsApp number
+          <fieldset class="mt-8">
+            <legend class="group-label">Preferred way to talk</legend>
+            <div class="choices">
+              {CONTACT_CHANNELS.map((c) => (
+                <Choice type="radio" name="contactChannel" value={c.id} label={c.label} />
+              ))}
+            </div>
+          </fieldset>
+          <div class="consent mt-8">
+            <p class="text-[0.9375rem] text-charcoal">
+              We will use your name and number only to respond to this enquiry. We don’t share them
+              for marketing.{" "}
+              <a href="/privacy/" class="link-underline">
+                Read the pre-launch privacy notice
+              </a>
+              .
+            </p>
+            <label class="check mt-5">
+              <input type="checkbox" name="consent" value="yes" required />
+              <span>I agree to The Wedding Nest using my details to respond to this enquiry.</span>
             </label>
-            <input
-              id="pl-phone"
-              name="phone"
-              type="tel"
-              autocomplete={sending ? "tel" : "off"}
-              maxlength={LIMITS.phone}
-              class="field-input"
-              required
-            />
-          </div>
-        </div>
-        <fieldset class="mt-8">
-          <legend class="group-label">Preferred way to talk</legend>
-          <div class="choices">
-            {CONTACT_CHANNELS.map((c) => (
-              <Choice type="radio" name="contactChannel" value={c.id} label={c.label} />
-            ))}
+            <label class="check mt-3">
+              <input type="checkbox" name="marketingConsent" value="yes" />
+              <span>
+                Optional: I’m happy to hear about future offers and events.{" "}
+                <span class="field-optional">You can say no and still enquire.</span>
+              </span>
+            </label>
           </div>
         </fieldset>
-        <div class="consent mt-8">
-          <p class="text-[0.9375rem] text-charcoal">
-            We will use your name and number only to respond to this enquiry. We don’t share them
-            for marketing.{" "}
-            <a href="/privacy/" class="link-underline">
-              Read the pre-launch privacy notice
-            </a>
-            .
-          </p>
-          <label class="check mt-5">
-            <input type="checkbox" name="consent" value="yes" required />
-            <span>I agree to The Wedding Nest using my details to respond to this enquiry.</span>
-          </label>
-          <label class="check mt-3">
-            <input type="checkbox" name="marketingConsent" value="yes" />
-            <span>
-              Optional: I’m happy to hear about future offers and events.{" "}
-              <span class="field-optional">You can say no and still enquire.</span>
-            </span>
-          </label>
-        </div>
-      </fieldset>
+      )}
 
       <!-- Review -->
       <section class="stage" data-stage="review" hidden aria-labelledby="review-title">
         <h2 id="review-title" class="stage-title" tabindex="-1">
-          Review your plan
+          {contactOnly ? "Your celebration starts with a conversation." : "Review your plan"}
         </h2>
+        {contactOnly && (
+          <p class="mt-4 max-w-2xl text-muted">
+            Share your planning preferences with our team. Together, we’ll discuss the details and
+            shape your celebration around what matters to you.
+          </p>
+        )}
         <dl class="summary mt-8" data-summary></dl>
         {sending ? (
           <div class="send-panel mt-10" data-send-panel>
@@ -421,50 +433,92 @@ const serviceOnlyFor = (s: (typeof SERVICES)[number]) => ("onlyFor" in s ? s.onl
             />
           </div>
         ) : (
-          <div class="notice mt-10" role="note">
-            <p class="eyebrow text-brass-deep">Preview only</p>
-            <p class="mt-3 text-charcoal">
-              Sending isn’t switched on yet, so nothing has been sent. Only your non-personal
-              choices are kept in this browser; “Start again” clears them. Once secure enquiries
-              open, this is where you’ll send your plan to The Wedding Nest.
-            </p>
-            <p class="mt-3 text-charcoal">
-              For now, you can reach the team on{" "}
-              <a href={SITE.instagram} class="underline decoration-brass underline-offset-4">
-                Instagram @twn.events
-              </a>
-              , message on{" "}
-              <a href={SITE.whatsapp} class="underline decoration-brass underline-offset-4">
-                WhatsApp
-              </a>
-              , call{" "}
-              <a
-                href={`tel:${SITE.phone}`}
-                class="underline decoration-brass underline-offset-4 whitespace-nowrap"
-              >
-                {SITE.phoneDisplay}
-              </a>{" "}
-              or email{" "}
-              <a
-                href={`mailto:${SITE.email}`}
-                class="underline decoration-brass underline-offset-4 break-words"
-              >
-                {SITE.email}
-              </a>
-              .
-            </p>
-            <div class="mt-6 flex flex-wrap gap-3">
-              <a href={ENQUIRY_CONTACT.whatsapp} class="btn btn-solid" data-share-whatsapp>
-                Open WhatsApp with choices
-              </a>
-              <a href={`mailto:${ENQUIRY_CONTACT.email}`} class="btn" data-share-email>
-                Prepare email with choices
-              </a>
-            </div>
-            <p class="mt-3 text-sm text-muted">
-              Opens a draft in your chosen app. Review it there and choose whether to send. Only
-              planning choices are included — no name, phone, venue or private notes.
-            </p>
+          <div
+            class={contactOnly ? "mt-10" : "notice mt-10"}
+            role={contactOnly ? undefined : "note"}
+          >
+            {contactOnly ? (
+              <div class="flex flex-wrap gap-3">
+                <a href={ENQUIRY_CONTACT.whatsapp} class="btn btn-solid" data-share-whatsapp>
+                  Continue on WhatsApp
+                  <span class="arrow" aria-hidden="true">
+                    →
+                  </span>
+                </a>
+                <a href={`mailto:${ENQUIRY_CONTACT.email}`} class="btn" data-share-email>
+                  Send by email
+                </a>
+              </div>
+            ) : (
+              <>
+                <p class="eyebrow text-brass-deep">Preview only</p>
+                <p class="mt-3 text-charcoal">
+                  Sending isn’t switched on yet, so nothing has been sent. Only your non-personal
+                  choices are kept in this browser; “Start again” clears them. Once secure enquiries
+                  open, this is where you’ll send your plan to The Wedding Nest.
+                </p>
+                <p class="mt-3 text-charcoal">
+                  For now, you can reach the team on{" "}
+                  <a href={SITE.instagram} class="underline decoration-brass underline-offset-4">
+                    Instagram @twn.events
+                  </a>
+                  , message on{" "}
+                  <a href={SITE.whatsapp} class="underline decoration-brass underline-offset-4">
+                    WhatsApp
+                  </a>
+                  , call{" "}
+                  <a
+                    href={`tel:${SITE.phone}`}
+                    class="underline decoration-brass underline-offset-4 whitespace-nowrap"
+                  >
+                    {SITE.phoneDisplay}
+                  </a>{" "}
+                  or email{" "}
+                  <a
+                    href={`mailto:${SITE.email}`}
+                    class="underline decoration-brass underline-offset-4 break-words"
+                  >
+                    {SITE.email}
+                  </a>
+                  .
+                </p>
+                <div class="mt-6 flex flex-wrap gap-3">
+                  <a href={ENQUIRY_CONTACT.whatsapp} class="btn btn-solid" data-share-whatsapp>
+                    Open WhatsApp with choices
+                  </a>
+                  <a href={`mailto:${ENQUIRY_CONTACT.email}`} class="btn" data-share-email>
+                    Prepare email with choices
+                  </a>
+                </div>
+              </>
+            )}
+            {contactOnly ? (
+              <>
+                <p class="mt-3 text-sm text-muted">
+                  Each opens a message in your chosen app with your planning choices filled in.
+                  Nothing is sent until you choose to send it there. Venue details and notes are not
+                  included.
+                </p>
+                <p class="mt-5 text-charcoal" data-booking-note>
+                  No booking is confirmed until we have discussed your requirements.
+                </p>
+                <p class="mt-3 text-sm text-muted">
+                  Prefer to talk? Call{" "}
+                  <a
+                    href={`tel:${SITE.phone}`}
+                    class="underline decoration-brass underline-offset-4 whitespace-nowrap"
+                  >
+                    {SITE.phoneDisplay}
+                  </a>
+                  .
+                </p>
+              </>
+            ) : (
+              <p class="mt-3 text-sm text-muted">
+                Opens a draft in your chosen app. Review it there and choose whether to send. Only
+                planning choices are included — no name, phone, venue or private notes.
+              </p>
+            )}
             <button type="button" class="btn mt-6" data-copy-choices>
               Copy planning choices
             </button>
