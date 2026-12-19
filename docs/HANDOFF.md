@@ -1,6 +1,8 @@
 # Current handoff
 
-> **Latest (15 Dec 2026):** owner ordered all open PRs merged and only `main` kept: #395 (planner CLS, `60856b4`), #394 (Lighthouse workflow) and #393 (this reconciliation) merged; no other branches remain. Before that: main `c5b0019` (#392), exact-main CI 49042537455 green. Production version `7011ef82…` (inferred `c5b0019` by deploy timing); staging `476982af…` (inferred `64266e8`). Staging D1 ledger empty, schema = 0001–0005, 0006 indexes missing; reconciliation plan + local rehearsal in staging-migration-reconciliation.md, awaiting owner approval. Merges only on explicit owner "merge it". Production domain, indexing, live intake, migrations, delivery and billing remain separately gated. See progress.md.
+> **Latest (20 Dec 2026):** launch checkpoint for proposed 21 Dec. Main `3db19d6` (#393), exact-main CI 49770642169 green. Production version `8c1ad416…` serves `3db19d6` (PROVEN by asset-hash comparison with a local build); staging `33616ceb…` = `50a7704` build (content-equal to `3db19d6`). Production: no D1, no secrets, intake off, noindex. `theweddingnest.in` on Cloudflare nameservers with no A record (not attached). Staging D1 unchanged: ledger 0, schema 0001–0005, 0006/0007 absent; approval A/B pending. Lighthouse after #396 (run 50547461284): home LCP 2,501 ms, planner 1,846 ms; 1.8 s budget unmet. New defect blocking website-only release: released intake-off build still collects name/phone/consent and shows preview/pre-launch wording (fix needs owner copy approval). Full intake NO-GO. Merges only on explicit owner approval. See progress.md.
+>
+> **Earlier (16 Dec 2026):** owner authorized merging all open PRs; #396 (`50a7704`), #395, #394, #393 (`3db19d6`) merged; exact-main CI 49770642169 green.
 >
 > **Earlier (13 Dec 2026):** main `64266e8` (#390).
 >
