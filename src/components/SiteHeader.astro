@@ -199,18 +199,19 @@ const dark = true;
   }
 </style>
 
-<script>
-  const header = document.querySelector<HTMLElement>("[data-site-header]");
-  const toggle = document.querySelector<HTMLButtonElement>("[data-menu-toggle]");
-  const menu = document.querySelector<HTMLElement>("[data-menu]");
-  const label = toggle?.querySelector<HTMLElement>("[data-menu-label]");
+<!-- Classic inline script: runs right after the header is parsed, before first paint, so the
+     collapsed mobile header never paints expanded first (layout shift). It still sets
+     data-menu-ready itself, so navigation stays native if this script fails. -->
+<script is:inline>
+  const header = document.querySelector("[data-site-header]");
+  const toggle = document.querySelector("[data-menu-toggle]");
+  const menu = document.querySelector("[data-menu]");
+  const label = toggle?.querySelector("[data-menu-label]");
   const mobile = window.matchMedia("(max-width: 47.99rem)");
-  const homeLink = document.querySelector<HTMLAnchorElement>("[data-site-header] a[href='/']");
+  const homeLink = document.querySelector("[data-site-header] a[href='/']");
   // A full-screen mobile navigation must not leave underlying page controls tabbable.
-  const background = [
-    document.querySelector<HTMLElement>("main"),
-    document.querySelector<HTMLElement>("footer"),
-  ];
+  // Looked up when locking: this script runs during parsing, before main and footer exist.
+  const background = () => [document.querySelector("main"), document.querySelector("footer")];
 
   let lockToken = 0;
 
@@ -219,7 +220,7 @@ const dark = true;
     menu.style.setProperty("--menu-top", `${header.getBoundingClientRect().bottom}px`);
   }
 
-  function setOpen(open: boolean, restoreFocus = false, afterUnlock?: () => void) {
+  function setOpen(open, restoreFocus = false, afterUnlock) {
     if (!toggle || !menu) return;
     // Keep the overlay aligned if the preview notice reflows or the page scrolls.
     // Listen only while open; CSSOM writes are CSP-safe.
@@ -243,13 +244,13 @@ const dark = true;
     requestAnimationFrame(() =>
       setTimeout(() => {
         if (token !== lockToken) return;
-        background.forEach((region) => region?.toggleAttribute("inert", lock));
+        background().forEach((region) => region?.toggleAttribute("inert", lock));
         document.body.style.overflow = open ? "hidden" : "";
         // Only the current close action may move focus behind the overlay.
         if (!lock) afterUnlock?.();
       }, 0),
     );
-    if (open) menu.querySelector<HTMLElement>("a")?.focus();
+    if (open) menu.querySelector("a")?.focus();
     else if (restoreFocus) toggle.focus();
   }
 
@@ -267,7 +268,7 @@ const dark = true;
       // Keep keyboard users within the visible header/navigation until they close it.
       // Include the brand link and toggle, which remain visible above the overlay.
       const first = homeLink ?? toggle;
-      const links = menu.querySelectorAll<HTMLAnchorElement>("a[href]");
+      const links = menu.querySelectorAll("a[href]");
       const last = links.item(links.length - 1) ?? toggle;
       if (e.shiftKey && document.activeElement === first) {
         e.preventDefault();
@@ -297,7 +298,7 @@ const dark = true;
       ) {
         return;
       }
-      const anchor = (e.target as Element | null)?.closest<HTMLAnchorElement>("a[href]");
+      const anchor = e.target?.closest("a[href]");
       if (
         !anchor ||
         anchor.hasAttribute("download") ||
@@ -327,7 +328,7 @@ const dark = true;
     // Remember only a blur caused during the breakpoint transition, never an
     // ordinary focus move or a blur within the same viewport mode.
     let previousMobile = mobile.matches;
-    let breakpointBlur: Node | null = null;
+    let breakpointBlur = null;
     document.addEventListener("focusout", (event) => {
       if (
         mobile.matches !== previousMobile &&

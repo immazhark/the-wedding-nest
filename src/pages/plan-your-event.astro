@@ -3,12 +3,15 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 import "../styles/inner-pages.css";
 import "../styles/arches.css";
 import Planner from "../components/planner/Planner.astro";
+import { PLANNER_MODE } from "../lib/site/config";
+
+const steps = PLANNER_MODE === "contact-only" ? "four" : "five";
 ---
 
 <BaseLayout
   invite={false}
   title="Plan your event"
-  description="Tell The Wedding Nest about your wedding or celebration in Hyderabad through a short, five-step guided planner."
+  description={`Tell The Wedding Nest about your wedding or celebration in Hyderabad through a short, ${steps}-step guided planner.`}
 >
   <div class="page-hero hero-arches-host on-dark">
     <div class="footer-arches" aria-hidden="true">
@@ -30,8 +33,8 @@ import Planner from "../components/planner/Planner.astro";
           </span>
         </h1>
         <p class="mt-4 sm:mt-6 max-w-xl text-[length:var(--text-lede)] text-stone fade-in [--i:5]">
-          Five short steps — about two minutes. Budget and style are optional, and you can go back
-          at any point.
+          {steps === "four" ? "Four" : "Five"} short steps — about two minutes. Budget and style are
+          optional, and you can go back at any point.
         </p>
       </header>
     </div>

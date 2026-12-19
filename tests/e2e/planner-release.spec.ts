@@ -186,3 +186,46 @@ test("the site stays noindex in the released build", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
 });
+
+test("revealing the planner moves nothing: same planner and footer position before and after", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 412, height: 823 });
+  // Hold scripts back so the browser paints the no-JS fallback first, as slow devices do.
+  await page.route("**/*.js", async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 600));
+    await route.continue();
+  });
+  await page.addInitScript(() => {
+    const w = window as unknown as { __before?: number[] };
+    const sample = () => {
+      const planner = document.getElementById("planner");
+      const footer = document.querySelector("footer");
+      const ready = document.querySelector("[data-planner-interactive][data-ready]");
+      if (planner && footer && !ready)
+        w.__before = [planner.getBoundingClientRect().top, footer.getBoundingClientRect().top];
+      if (!ready) requestAnimationFrame(sample);
+    };
+    requestAnimationFrame(sample);
+  });
+  await page.goto("/plan-your-event/");
+  await expect(page.locator("[data-planner-form]")).toBeVisible();
+  const { before, after } = await page.evaluate(() => ({
+    before: (window as unknown as { __before?: number[] }).__before,
+    after: [
+      document.getElementById("planner")!.getBoundingClientRect().top,
+      document.querySelector("footer")!.getBoundingClientRect().top,
+    ],
+  }));
+  expect(before, "fallback was painted before the planner initialised").toBeDefined();
+  expect(after).toEqual(before);
+});
+
+test("planner copy says four steps, never five", async ({ page }) => {
+  for (const path of ["/", "/plan-your-event/"]) {
+    await page.goto(path);
+    await expect(page.locator("main")).not.toContainText(/\bfive\b/i);
+  }
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", /four-step/);
+  await expect(page.getByText(/Four short steps/)).toBeVisible();
+});
