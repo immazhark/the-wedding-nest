@@ -5,6 +5,7 @@
  */
 import { expect, test, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
+import { publishedServiceSlugs } from "../support/publication-records";
 
 const PREVIEW_WORDING =
   /preview|pre-launch|can[’']t be sent|can[’']t send|isn[’']t switched on|sample details|fictional/i;
@@ -229,3 +230,39 @@ test("planner copy says four steps, never five", async ({ page }) => {
   await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", /four-step/);
   await expect(page.getByText(/Four short steps/)).toBeVisible();
 });
+
+// The full site suite runs on the design-preview build; these are the site-wide release gates
+// re-run on the build that would actually be published.
+const RELEASE_ROUTES = [
+  "/",
+  "/plan-your-event/",
+  "/privacy/",
+  ...publishedServiceSlugs().map((slug) => `/services/${slug}/`),
+];
+
+for (const path of RELEASE_ROUTES) {
+  test(`release ${path}: no console errors, CSP violations or serious axe issues`, async ({
+    page,
+  }) => {
+    const errors: string[] = [];
+    page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
+    page.on("pageerror", (e) => errors.push(e.message));
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    const res = await page.goto(path, { waitUntil: "networkidle" });
+    expect(res?.status()).toBe(200);
+    expect(errors).toEqual([]);
+    const results = await new AxeBuilder({ page })
+      .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
+      .analyze();
+    const serious = results.violations.filter((v) =>
+      ["serious", "critical"].includes(v.impact ?? ""),
+    );
+    expect(
+      serious.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`),
+    ).toEqual([]);
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(overflow).toBeLessThanOrEqual(0);
+  });
+}
