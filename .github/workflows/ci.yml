@@ -40,6 +40,8 @@ jobs:
         run: npm run check
       - name: Unit tests
         run: npm test
+      - name: Release smoke-test logic
+        run: npm run test:release-smoke
       - name: Offline fictional receipt harness
         run: node scripts/email-receipt-test.mjs
         env:
