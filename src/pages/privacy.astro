@@ -1,73 +1,161 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import "../styles/inner-pages.css";
-import { SITE } from "../lib/site/config";
+import { PLANNER_MODE, SITE } from "../lib/site/config";
+
+// The released website with intake off gets its own notice; every other build keeps the
+// pre-launch notice (a live-intake release needs a separately approved final notice).
+const released = PLANNER_MODE === "contact-only";
 ---
 
 <BaseLayout
-  title="Privacy — pre-launch notice"
-  description="How The Wedding Nest's preview handles planning choices, and the privacy decisions being prepared before real enquiries open."
+  title={released ? "Privacy" : "Privacy — pre-launch notice"}
+  description={
+    released
+      ? "How The Wedding Nest's website handles planning choices, and what happens when you contact the team by WhatsApp, telephone or email."
+      : "How The Wedding Nest's preview handles planning choices, and the privacy decisions being prepared before real enquiries open."
+  }
 >
   <article>
     <header class="page-hero on-dark">
       <div class="mx-auto max-w-4xl px-4 sm:px-8 py-24 md:py-32">
-        <p class="eyebrow text-saffron">Before enquiries open</p>
+        <p class="eyebrow text-saffron">{released ? "Privacy" : "Before enquiries open"}</p>
         <h1 class="mt-6 text-[length:var(--text-headline)] text-ivory">Privacy, in plain words.</h1>
-        <p class="mt-6 max-w-2xl text-lg text-stone">
-          This is a pre-launch notice for review. This preview does not accept real enquiries. Live
-          storage, notifications and retention operations must be verified before intake opens.
-        </p>
+        {released ? (
+          <p class="mt-6 max-w-2xl text-lg text-stone">
+            This notice explains how this website handles your planning choices, and what happens
+            when you choose to contact The Wedding Nest by WhatsApp, telephone or email.
+          </p>
+        ) : (
+          <p class="mt-6 max-w-2xl text-lg text-stone">
+            This is a pre-launch notice for review. This preview does not accept real enquiries.
+            Live storage, notifications and retention operations must be verified before intake
+            opens.
+          </p>
+        )}
       </div>
     </header>
-    <div class="mx-auto max-w-4xl px-4 sm:px-8 py-16 md:py-24 text-ink">
-      <section aria-labelledby="preview-privacy" class="max-w-2xl">
-        <h2 id="preview-privacy" class="text-3xl">
-          What stays in this browser
-        </h2>
-        <p class="mt-4 leading-relaxed">
-          The planner can remember non-personal planning choices for seven days. Names, phone
-          numbers, venue details, notes and consent are not saved in that draft. Start again clears
-          it. Copy planning choices excludes those private fields too. Please do not enter sensitive
-          information or real contact details in this preview.
-        </p>
-      </section>
-      <section aria-labelledby="future-enquiries" class="mt-12 max-w-2xl">
-        <h2 id="future-enquiries" class="text-3xl">
-          When real enquiries open
-        </h2>
-        <p class="mt-4 leading-relaxed">
-          The planned enquiry collects your name, phone number, preferred way to talk and the event
-          choices you provide so the team can respond. Date, budget, venue and notes may remain
-          undecided. Optional marketing consent is separate; no marketing delivery is active.
-          Production storage, notification providers, access and the final notice still require
-          review. Test submissions belong only in the separately labelled fictional-data
-          environment.
-        </p>
-      </section>
-      <section aria-labelledby="retention" class="mt-12 max-w-2xl">
-        <h2 id="retention" class="text-3xl">
-          The retention decision
-        </h2>
-        <p class="mt-4 leading-relaxed">
-          The owner has selected 90 days from the date an enquiry is explicitly marked unsuccessful.
-          This does not classify old or active enquiries as unsuccessful. Booked-client records need
-          a separate rule. No live cleanup is active; the operator process and treatment of pending
-          notifications must be settled before this becomes an operational retention notice.
-        </p>
-      </section>
-      <section aria-labelledby="privacy-contact" class="mt-12 max-w-2xl">
-        <h2 id="privacy-contact" class="text-3xl">
-          Privacy requests
-        </h2>
-        <p class="mt-4 leading-relaxed">
-          For access, correction or deletion requests, contact{" "}
-          <a class="link-underline break-words" href={`mailto:${SITE.email}`}>
-            {SITE.email}
-          </a>
-          . Share only enough information to identify your enquiry. Please do not send passwords,
-          identity documents or unrelated sensitive information.
-        </p>
-      </section>
-    </div>
+    {released ? (
+      <div class="mx-auto max-w-4xl px-4 sm:px-8 py-16 md:py-24 text-ink">
+        <section aria-labelledby="planner-privacy" class="max-w-2xl">
+          <h2 id="planner-privacy" class="text-3xl">
+            The planner on this website
+          </h2>
+          <p class="mt-4 leading-relaxed">
+            The planner does not ask for your name, phone number or other contact details, and it
+            does not submit your planning choices or contact information to The Wedding Nest.
+            Nothing you choose in the planner is sent until you decide to send a message yourself.
+          </p>
+        </section>
+        <section aria-labelledby="browser-storage" class="mt-12 max-w-2xl">
+          <h2 id="browser-storage" class="text-3xl">
+            What stays in this browser
+          </h2>
+          <p class="mt-4 leading-relaxed">
+            So you can come back to your plan, the planner can remember your non-personal planning
+            choices (occasions, the kind of help you want, styles, date, guest count and budget
+            range) in this browser for seven days. Venue details and notes are not saved. “Start
+            again” clears these choices, and you can also clear them through your browser’s
+            settings.
+          </p>
+        </section>
+        <section aria-labelledby="contacting-us" class="mt-12 max-w-2xl">
+          <h2 id="contacting-us" class="text-3xl">
+            When you contact us
+          </h2>
+          <p class="mt-4 leading-relaxed">
+            “Continue on WhatsApp” and “Send by email” open a message in WhatsApp or your email app
+            with your planning choices filled in. You can review or change it there, and nothing is
+            sent unless you choose to send it.
+          </p>
+          <p class="mt-4 leading-relaxed">
+            When you message, call or email The Wedding Nest, the team receives the details you
+            choose to share, such as your name, number, email address and event plans, and uses them
+            to reply and discuss your celebration. Please share only what is needed for your
+            enquiry.
+          </p>
+          <p class="mt-4 leading-relaxed">
+            WhatsApp, telephone networks and email providers are run by other companies. Their own
+            privacy terms apply to how they handle your messages and calls.
+          </p>
+        </section>
+        <section aria-labelledby="hosting" class="mt-12 max-w-2xl">
+          <h2 id="hosting" class="text-3xl">
+            Website hosting
+          </h2>
+          <p class="mt-4 leading-relaxed">
+            This website is hosted by Cloudflare. As with most websites, the hosting provider
+            processes technical information such as your IP address and browser details to deliver
+            pages and keep the site secure.
+          </p>
+        </section>
+        <section aria-labelledby="privacy-contact" class="mt-12 max-w-2xl">
+          <h2 id="privacy-contact" class="text-3xl">
+            Privacy requests
+          </h2>
+          <p class="mt-4 leading-relaxed">
+            For questions about your information, or to ask for access, correction or deletion,
+            contact{" "}
+            <a class="link-underline break-words" href={`mailto:${SITE.email}`}>
+              {SITE.email}
+            </a>
+            . Share only enough information to identify your conversation with us. Please do not
+            send passwords, identity documents or unrelated sensitive information.
+          </p>
+        </section>
+      </div>
+    ) : (
+      <div class="mx-auto max-w-4xl px-4 sm:px-8 py-16 md:py-24 text-ink">
+        <section aria-labelledby="preview-privacy" class="max-w-2xl">
+          <h2 id="preview-privacy" class="text-3xl">
+            What stays in this browser
+          </h2>
+          <p class="mt-4 leading-relaxed">
+            The planner can remember non-personal planning choices for seven days. Names, phone
+            numbers, venue details, notes and consent are not saved in that draft. Start again
+            clears it. Copy planning choices excludes those private fields too. Please do not enter
+            sensitive information or real contact details in this preview.
+          </p>
+        </section>
+        <section aria-labelledby="future-enquiries" class="mt-12 max-w-2xl">
+          <h2 id="future-enquiries" class="text-3xl">
+            When real enquiries open
+          </h2>
+          <p class="mt-4 leading-relaxed">
+            The planned enquiry collects your name, phone number, preferred way to talk and the
+            event choices you provide so the team can respond. Date, budget, venue and notes may
+            remain undecided. Optional marketing consent is separate; no marketing delivery is
+            active. Production storage, notification providers, access and the final notice still
+            require review. Test submissions belong only in the separately labelled fictional-data
+            environment.
+          </p>
+        </section>
+        <section aria-labelledby="retention" class="mt-12 max-w-2xl">
+          <h2 id="retention" class="text-3xl">
+            The retention decision
+          </h2>
+          <p class="mt-4 leading-relaxed">
+            The owner has selected 90 days from the date an enquiry is explicitly marked
+            unsuccessful. This does not classify old or active enquiries as unsuccessful.
+            Booked-client records need a separate rule. No live cleanup is active; the operator
+            process and treatment of pending notifications must be settled before this becomes an
+            operational retention notice.
+          </p>
+        </section>
+        <section aria-labelledby="privacy-contact" class="mt-12 max-w-2xl">
+          <h2 id="privacy-contact" class="text-3xl">
+            Privacy requests
+          </h2>
+          <p class="mt-4 leading-relaxed">
+            For access, correction or deletion requests, contact{" "}
+            <a class="link-underline break-words" href={`mailto:${SITE.email}`}>
+              {SITE.email}
+            </a>
+            . Share only enough information to identify your enquiry. Please do not send passwords,
+            identity documents or unrelated sensitive information.
+          </p>
+        </section>
+      </div>
+    )}
   </article>
 </BaseLayout>

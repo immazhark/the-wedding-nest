@@ -48,6 +48,8 @@ jobs:
         run: npm run build
       - name: Build submission-enabled variant (test key; for planner submit tests only)
         run: npm run build:submit
+      - name: Build released-website variant (public display on, intake off; for contact-only planner tests)
+        run: npm run build:release
       - name: Install Playwright Chromium
         run: npx playwright install --with-deps chromium
       - name: End-to-end, accessibility and navigation tests
@@ -135,6 +137,7 @@ jobs:
       - run: npm ci
       - run: npm run build
       - run: npm run build:submit
+      - run: npm run build:release
       - name: Install Firefox and WebKit
         run: npx playwright install --with-deps firefox webkit
       - name: Check visual layout and catering in Firefox and WebKit

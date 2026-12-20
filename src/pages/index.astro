@@ -5,8 +5,9 @@ import "../styles/home-entrance.css";
 import { Picture } from "astro:assets";
 import Frame from "../components/media/Frame.astro";
 import { approvedHomePhotos, approvedEventPhotos } from "../lib/media/catalog";
-import { OCCASIONS, SERVICES, STAGES } from "../lib/enquiry/schema";
-import { ENQUIRIES } from "../lib/site/config";
+import { OCCASIONS, SERVICES } from "../lib/enquiry/schema";
+import { plannerStages } from "../lib/enquiry/flow";
+import { PLANNER_MODE } from "../lib/site/config";
 import { publishedServicePages, servicePageHref } from "../lib/services/publication";
 import { parseMenuBody } from "../lib/services/menu";
 import { publishedStories, featuredStoryPath } from "../lib/stories/publication";
@@ -125,6 +126,7 @@ const cateringMenus = (
   const m = parseMenuBody(s.body);
   return m?.tagline ? [{ name: s.title, line: m.tagline }] : [];
 });
+const stages = plannerStages(PLANNER_MODE);
 ---
 
 <BaseLayout>
@@ -506,13 +508,14 @@ const cateringMenus = (
         </h2>
         <p class="mt-8 max-w-lg text-[length:var(--text-lede)] text-stone">
           Most families don’t have a date, a guest count or a budget at the first conversation. The
-          planner asks five short questions and lets you skip anything that isn’t decided yet.
+          planner asks {stages.length === 4 ? "four" : "five"} short questions and lets you skip
+          anything that isn’t decided yet.
         </p>
         <p class="mt-8 text-sm tracking-[0.12em] uppercase text-sand" aria-label="Planner steps">
-          {STAGES.map((s, i) => (
+          {stages.map((s, i) => (
             <>
               {s.title}
-              {i < STAGES.length - 1 && (
+              {i < stages.length - 1 && (
                 <span class="text-brass" aria-hidden="true">
                   {" "}
                   —{" "}
@@ -527,7 +530,7 @@ const cateringMenus = (
             →
           </span>
         </a>
-        {!ENQUIRIES.enabled && (
+        {PLANNER_MODE === "preview" && (
           <p class="mt-4 text-sm text-sand/80">Preview: the planner can’t send enquiries yet.</p>
         )}
       </div>

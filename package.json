@@ -18,10 +18,11 @@
     "test:e2e:cross": "E2E_CROSS_BROWSER=1 playwright test --project=firefox --project=webkit --project=webkit-mobile",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "verify": "npm run format:check && npm run check && npm run test && npm run build && npm run build:submit && npm run test:e2e && npm run test:runtime",
+    "verify": "npm run format:check && npm run check && npm run test && npm run build && npm run build:submit && npm run build:release && npm run test:e2e && npm run test:runtime",
     "test:runtime": "E2E_TARGET=workerd playwright test",
     "test:editorial-fixtures": "node --test scripts/editorial-fixture-targets.test.mjs && node scripts/verify-editorial-fixtures.mjs",
-    "build:submit": "PUBLIC_ENQUIRIES_ENABLED=true PUBLIC_TURNSTILE_SITE_KEY=1x00000000000000000000AA ASTRO_OUT_DIR=./dist-submit astro build"
+    "build:submit": "PUBLIC_ENQUIRIES_ENABLED=true PUBLIC_TURNSTILE_SITE_KEY=1x00000000000000000000AA ASTRO_OUT_DIR=./dist-submit astro build",
+    "build:release": "PUBLIC_SITE_RELEASED=true ASTRO_OUT_DIR=./dist-release astro build"
   },
   "dependencies": {
     "@fontsource-variable/fraunces": "^5.3.0",

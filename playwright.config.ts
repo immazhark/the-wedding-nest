@@ -9,6 +9,7 @@ const workerd = process.env["E2E_TARGET"] === "workerd";
 const RUNTIME_PORT = 8799;
 // Submission-enabled variant (npm run build:submit), served only for planner-submit tests.
 const SUBMIT_PORT = 4322;
+const RELEASE_PORT = 4323;
 const local = !remote && !workerd;
 // E2E_CROSS_BROWSER=1 (npm run test:e2e:cross) adds Firefox and WebKit. Opt-in: Chromium remains the CI gate.
 const cross = process.env["E2E_CROSS_BROWSER"] === "1";
@@ -31,21 +32,29 @@ export default defineConfig({
     launchOptions: executablePath ? { executablePath } : {},
   },
   projects: [
-    { name: "desktop", use: { ...devices["Desktop Chrome"] }, testIgnore: /planner-submit/ },
-    { name: "mobile", use: { ...devices["Pixel 7"] }, testIgnore: /planner-submit/ },
+    {
+      name: "desktop",
+      use: { ...devices["Desktop Chrome"] },
+      testIgnore: /planner-(submit|release)/,
+    },
+    { name: "mobile", use: { ...devices["Pixel 7"] }, testIgnore: /planner-(submit|release)/ },
     ...(cross
       ? [
-          { name: "firefox", use: { ...devices["Desktop Firefox"] }, testIgnore: /planner-submit/ },
+          {
+            name: "firefox",
+            use: { ...devices["Desktop Firefox"] },
+            testIgnore: /planner-(submit|release)/,
+          },
           {
             name: "webkit",
             use: { ...devices["Desktop Safari"] },
-            testIgnore: /planner-submit/,
+            testIgnore: /planner-(submit|release)/,
             grepInvert: webkitUndrivable,
           },
           {
             name: "webkit-mobile",
             use: { ...devices["iPhone 14"] },
-            testIgnore: /planner-submit/,
+            testIgnore: /planner-(submit|release)/,
             grepInvert: webkitUndrivable,
           },
         ]
@@ -61,6 +70,17 @@ export default defineConfig({
             name: "submit-mobile",
             testMatch: /planner-submit/,
             use: { ...devices["Pixel 7"], baseURL: `http://localhost:${SUBMIT_PORT}` },
+          },
+          // Approved public website with intake off (PUBLIC_SITE_RELEASED=true).
+          {
+            name: "release-desktop",
+            testMatch: /planner-release/,
+            use: { ...devices["Desktop Chrome"], baseURL: `http://localhost:${RELEASE_PORT}` },
+          },
+          {
+            name: "release-mobile",
+            testMatch: /planner-release/,
+            use: { ...devices["Pixel 7"], baseURL: `http://localhost:${RELEASE_PORT}` },
           },
         ]
       : []),
@@ -86,6 +106,12 @@ export default defineConfig({
                 command: `npx astro preview --port ${SUBMIT_PORT} --ignore-lock`,
                 url: `http://localhost:${SUBMIT_PORT}`,
                 env: { ASTRO_OUT_DIR: "./dist-submit" },
+                reuseExistingServer: !process.env["CI"],
+              },
+              {
+                command: `npx astro preview --port ${RELEASE_PORT} --ignore-lock`,
+                url: `http://localhost:${RELEASE_PORT}`,
+                env: { ASTRO_OUT_DIR: "./dist-release" },
                 reuseExistingServer: !process.env["CI"],
               },
             ],

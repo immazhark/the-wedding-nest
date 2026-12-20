@@ -1,4 +1,4 @@
-import { previewNoticeMode } from "./release";
+import { plannerMode, previewNoticeMode } from "./release";
 
 /**
  * Verified public facts only, as supplied by the owner. Opening days, service coverage and
@@ -63,6 +63,13 @@ export const ENQUIRIES = {
 
 /** Owner-gated display state; independent of indexing and live intake. Defaults to preview. */
 export const PREVIEW_NOTICE = previewNoticeMode({
+  publicRelease: env("PUBLIC_SITE_RELEASED"),
+  enquiriesEnabled: env("PUBLIC_ENQUIRIES_ENABLED"),
+  turnstileSiteKey: env("PUBLIC_TURNSTILE_SITE_KEY"),
+});
+
+/** Planner build: submit (intake on), contact-only (released, intake off) or preview. */
+export const PLANNER_MODE = plannerMode({
   publicRelease: env("PUBLIC_SITE_RELEASED"),
   enquiriesEnabled: env("PUBLIC_ENQUIRIES_ENABLED"),
   turnstileSiteKey: env("PUBLIC_TURNSTILE_SITE_KEY"),

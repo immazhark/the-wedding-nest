@@ -1,6 +1,6 @@
 ---
 import lockup from "../assets/brand/twn-lockup-ivory.svg?url";
-import { NAV, SITE } from "../lib/site/config";
+import { NAV, PLANNER_MODE, SITE } from "../lib/site/config";
 interface Props {
   invite?: boolean;
 }
@@ -154,7 +154,7 @@ const social = [
     <p class="mt-14 text-xs text-sand/80">
       © {year} {SITE.name}. Hyderabad, India.
       <a href="/privacy/" class="link-underline ml-3">
-        Privacy (pre-launch)
+        {PLANNER_MODE === "contact-only" ? "Privacy" : "Privacy (pre-launch)"}
       </a>
     </p>
   </div>

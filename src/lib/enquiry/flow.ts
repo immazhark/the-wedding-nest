@@ -47,19 +47,27 @@ export function isStageComplete(stage: StageId, s: EnquiryState): boolean {
   }
 }
 
-const order: StageId[] = STAGES.map((st) => st.id);
+/** Stages a planner build shows; contact-only builds never collect contact details. */
+export function plannerStages(mode: "submit" | "contact-only" | "preview") {
+  return mode === "contact-only" ? STAGES.filter((st) => st.id !== "contact") : STAGES;
+}
 
-export function nextStage(stage: StageId): StageId | null {
+type StageList = readonly { id: StageId }[];
+const ids = (stages: StageList): StageId[] => stages.map((st) => st.id);
+
+export function nextStage(stage: StageId, stages: StageList = STAGES): StageId | null {
+  const order = ids(stages);
   return order[order.indexOf(stage) + 1] ?? null;
 }
 
-export function previousStage(stage: StageId): StageId | null {
+export function previousStage(stage: StageId, stages: StageList = STAGES): StageId | null {
+  const order = ids(stages);
   const i = order.indexOf(stage);
   return i > 0 ? (order[i - 1] ?? null) : null;
 }
 
-export function firstIncompleteStage(s: EnquiryState): StageId | null {
-  return order.find((st) => !isStageComplete(st, s)) ?? null;
+export function firstIncompleteStage(s: EnquiryState, stages: StageList = STAGES): StageId | null {
+  return ids(stages).find((st) => !isStageComplete(st, s)) ?? null;
 }
 
 /** Plain-language message for the first problem on a stage, or null when it can proceed. */

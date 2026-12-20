@@ -1,5 +1,6 @@
 // @ts-check
 import { defineConfig } from "astro/config";
+import { createHash } from "node:crypto";
 import tailwindcss from "@tailwindcss/vite";
 import { rm, writeFile } from "node:fs/promises";
 import { readFileSync } from "node:fs";
@@ -95,6 +96,16 @@ const seoFiles = {
   },
 };
 
+// The header's classic inline script runs before first paint (no layout shift); Astro does not
+// hash is:inline scripts, so derive its hash from the source and keep the CSP hash-based.
+const headerScript = readFileSync(
+  new URL("./src/components/SiteHeader.astro", import.meta.url),
+  "utf8",
+).match(/<script is:inline>([\s\S]*?)<\/script>/)?.[1];
+if (!headerScript) throw new Error("SiteHeader inline script not found for its CSP hash.");
+/** @type {`sha256-${string}`} */
+const headerScriptHash = `sha256-${createHash("sha256").update(headerScript).digest("base64")}`;
+
 // Static-first build served by Cloudflare Workers Static Assets (see wrangler.jsonc).
 export default defineConfig({
   site: siteUrl,
@@ -113,10 +124,10 @@ export default defineConfig({
   security: {
     csp: enquiries
       ? {
-          scriptDirective: { resources: ["'self'", TURNSTILE] },
+          scriptDirective: { resources: ["'self'", TURNSTILE], hashes: [headerScriptHash] },
           directives: [`frame-src ${TURNSTILE}`],
         }
-      : true,
+      : { scriptDirective: { hashes: [headerScriptHash] } },
   },
   integrations: [seoFiles],
   vite: {

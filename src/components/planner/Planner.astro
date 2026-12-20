@@ -6,15 +6,18 @@ import {
   OCCASIONS,
   SCOPES,
   SERVICES,
-  STAGES,
   STYLES,
 } from "../../lib/enquiry/schema";
 import { LIMITS } from "../../lib/enquiry/validate";
-import { ENQUIRIES, ENQUIRY_CONTACT, SITE } from "../../lib/site/config";
+import { ENQUIRIES, ENQUIRY_CONTACT, PLANNER_MODE, SITE } from "../../lib/site/config";
+import { plannerStages } from "../../lib/enquiry/flow";
 import Frame from "../media/Frame.astro";
 import { publishedServicePages } from "../../lib/services/publication";
 import { servicePhotos } from "../../lib/services/photos";
 const sending = ENQUIRIES.enabled;
+// Released website with intake off: no contact fields, visitor-initiated hand-off only.
+const contactOnly = PLANNER_MODE === "contact-only";
+const stages = plannerStages(PLANNER_MODE);
 
 // DRAFT COPY — labels, privacy wording and budget bands need owner approval.
 const weddings = OCCASIONS.filter((o) => o.group === "wedding");
@@ -28,7 +31,7 @@ const serviceOnlyFor = (s: (typeof SERVICES)[number]) => ("onlyFor" in s ? s.onl
 ---
 
 <div class="planner" data-planner>
-  {!sending && (
+  {!sending && !contactOnly && (
     <div id="planner-disclosure" class="disclosure" role="note" aria-labelledby="disclosure-title">
       <p id="disclosure-title" class="eyebrow text-brass-deep">
         Preview — enquiries can’t be sent yet
@@ -55,478 +58,533 @@ const serviceOnlyFor = (s: (typeof SERVICES)[number]) => ("onlyFor" in s ? s.onl
     </div>
   )}
 
-  <p class="planner-panel text-charcoal" data-planner-fallback>
-    If the planner doesn’t load, you can reach The Wedding Nest on{" "}
-    <a href={SITE.instagram} class="underline decoration-brass underline-offset-4">
-      Instagram
-    </a>{" "}
-    or call{" "}
-    <a
-      href={`tel:${SITE.phone}`}
-      class="underline decoration-brass underline-offset-4 whitespace-nowrap"
-    >
-      {SITE.phoneDisplay}
-    </a>{" "}
-    in the meantime.
-  </p>
-
-  <div
-    class="planner-interactive mt-7 sm:mt-12 grid gap-10 lg:grid-cols-12"
-    data-planner-interactive
-    hidden
-    inert
-  >
-    <!-- Progress -->
-    <nav class="lg:col-span-4" aria-label="Planner progress">
-      <p class="eyebrow text-brass-deep" data-step-count>
-        Step 1 of 5
-      </p>
-      <div
-        class="mt-3 h-px w-full bg-ink/15 lg:hidden"
-        role="progressbar"
-        aria-label="Planner completion"
-        aria-valuemin="0"
-        aria-valuemax="5"
-        aria-valuenow="1"
-        aria-valuetext="Step 1 of 5"
-        data-progress-track
+  <!-- Fallback and planner share one grid cell: revealing the planner changes no layout. -->
+  <div class="planner-swap grid mt-7 sm:mt-12">
+    <p class="planner-panel text-charcoal" data-planner-fallback>
+      If the planner doesn’t load, you can reach The Wedding Nest on{" "}
+      <a href={SITE.instagram} class="underline decoration-brass underline-offset-4">
+        Instagram
+      </a>{" "}
+      or call{" "}
+      <a
+        href={`tel:${SITE.phone}`}
+        class="underline decoration-brass underline-offset-4 whitespace-nowrap"
       >
-        <div class="progress-bar h-px bg-brass-deep" data-progress-bar aria-hidden="true"></div>
-      </div>
-      <ol class="mt-6 hidden lg:block border-t border-ink/15">
-        {STAGES.map((stage, i) => (
-          <li class="progress-item border-b border-ink/15" data-progress-item={stage.id}>
-            <span class="progress-num font-display" aria-hidden="true">
-              {String(i + 1).padStart(2, "0")}
-            </span>
-            <span class="progress-title">{stage.title}</span>
-          </li>
-        ))}
-      </ol>
-    </nav>
+        {SITE.phoneDisplay}
+      </a>{" "}
+      in the meantime.
+    </p>
 
-    <form
-      class="lg:col-span-8"
-      novalidate
-      data-planner-form
-      aria-describedby={sending ? undefined : "planner-disclosure"}
-      data-submit={sending ? "on" : "off"}
-      data-sitekey={sending ? ENQUIRIES.turnstileSiteKey : undefined}
-    >
-      <!-- 1. Occasion -->
-      <fieldset class="stage" data-stage="occasion">
-        <legend class="stage-legend">
-          <h2 class="stage-title" tabindex="-1">
-            What are you celebrating?
-          </h2>
-        </legend>
-        <p class="stage-intro">Choose all that apply — many families plan several together.</p>
-        <p class="group-label">Weddings</p>
-        <div class="choices">
-          {weddings.map((o) => (
-            <Choice type="checkbox" name="occasions" value={o.id} label={o.label} />
-          ))}
-        </div>
-        <p class="group-label">Other celebrations</p>
-        <div class="choices">
-          {celebrations.map((o) => (
-            <Choice type="checkbox" name="occasions" value={o.id} label={o.label} />
-          ))}
-        </div>
-      </fieldset>
-
-      <!-- 2. Scope -->
-      <fieldset class="stage" data-stage="scope" hidden>
-        <legend class="stage-legend">
-          <h2 class="stage-title" tabindex="-1">
-            How can we help?
-          </h2>
-        </legend>
-        <p class="stage-intro">
-          Not sure yet? Choose end-to-end planning and we’ll narrow it down together.
+    <div class="planner-interactive grid gap-10 lg:grid-cols-12" data-planner-interactive inert>
+      <!-- Progress -->
+      <nav class="lg:col-span-4" aria-label="Planner progress">
+        <p class="eyebrow text-brass-deep" data-step-count>
+          Step 1 of {stages.length}
         </p>
-        <div class="choices choices-wide">
-          {SCOPES.map((s) => (
-            <Choice type="radio" name="scope" value={s.id} label={s.label} hint={s.hint} />
-          ))}
+        <div
+          class="mt-3 h-px w-full bg-ink/15 lg:hidden"
+          role="progressbar"
+          aria-label="Planner completion"
+          aria-valuemin="0"
+          aria-valuemax={stages.length}
+          aria-valuenow="1"
+          aria-valuetext={`Step 1 of ${stages.length}`}
+          data-progress-track
+        >
+          <div class="progress-bar h-px bg-brass-deep" data-progress-bar aria-hidden="true"></div>
         </div>
-        <fieldset class="mt-10" data-services hidden>
-          <legend class="group-label">Which services would you like to discuss?</legend>
+        <ol class="mt-6 hidden lg:block border-t border-ink/15">
+          {stages.map((stage, i) => (
+            <li class="progress-item border-b border-ink/15" data-progress-item={stage.id}>
+              <span class="progress-num font-display" aria-hidden="true">
+                {String(i + 1).padStart(2, "0")}
+              </span>
+              <span class="progress-title">{stage.title}</span>
+            </li>
+          ))}
+        </ol>
+      </nav>
+
+      <form
+        class="lg:col-span-8"
+        novalidate
+        data-planner-form
+        aria-describedby={sending || contactOnly ? undefined : "planner-disclosure"}
+        data-submit={sending ? "on" : "off"}
+        data-contact-only={contactOnly ? "" : undefined}
+        data-sitekey={sending ? ENQUIRIES.turnstileSiteKey : undefined}
+      >
+        <!-- 1. Occasion -->
+        <fieldset class="stage" data-stage="occasion">
+          <legend class="stage-legend">
+            <h2 class="stage-title" tabindex="-1">
+              What are you celebrating?
+            </h2>
+          </legend>
+          <p class="stage-intro">Choose all that apply — many families plan several together.</p>
+          <p class="group-label">Weddings</p>
           <div class="choices">
-            {SERVICES.map((s) => (
+            {weddings.map((o) => (
+              <Choice type="checkbox" name="occasions" value={o.id} label={o.label} />
+            ))}
+          </div>
+          <p class="group-label">Other celebrations</p>
+          <div class="choices">
+            {celebrations.map((o) => (
+              <Choice type="checkbox" name="occasions" value={o.id} label={o.label} />
+            ))}
+          </div>
+        </fieldset>
+
+        <!-- 2. Scope -->
+        <fieldset class="stage" data-stage="scope" hidden>
+          <legend class="stage-legend">
+            <h2 class="stage-title" tabindex="-1">
+              How can we help?
+            </h2>
+          </legend>
+          <p class="stage-intro">
+            Not sure yet? Choose end-to-end planning and we’ll narrow it down together.
+          </p>
+          <div class="choices choices-wide">
+            {SCOPES.map((s) => (
+              <Choice type="radio" name="scope" value={s.id} label={s.label} hint={s.hint} />
+            ))}
+          </div>
+          <fieldset class="mt-10" data-services hidden>
+            <legend class="group-label">Which services would you like to discuss?</legend>
+            <div class="choices">
+              {SERVICES.map((s) => (
+                <Choice
+                  type="checkbox"
+                  name="services"
+                  value={s.id}
+                  label={s.label}
+                  onlyFor={serviceOnlyFor(s)}
+                />
+              ))}
+            </div>
+            <div class="mt-8" data-service-previews aria-live="polite">
+              {servicePreviews.map((p) => (
+                <section
+                  class="border-saffron/40 bg-ivory/5 rounded-sm border p-5 sm:p-6"
+                  data-service-preview={p.plannerService}
+                  hidden
+                >
+                  <h3 class="font-display text-2xl">{p.title}</h3>
+                  <p class="mt-3 max-w-prose">{p.introduction}</p>
+                  {p.shots.length > 0 && (
+                    <ul class="mt-5 grid gap-3 sm:grid-cols-3">
+                      {p.shots.map((photo) => (
+                        <li>
+                          <Frame
+                            photo={photo}
+                            ratio="landscape"
+                            sizes="(min-width: 640px) 30vw, 90vw"
+                          />
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                  <p class="mt-4">
+                    <a
+                      href={`/services/${p.slug}/`}
+                      target="_blank"
+                      rel="noopener"
+                      class="underline decoration-brass underline-offset-4"
+                    >
+                      More photographs and detail
+                      <span class="sr-only"> for {p.title} (opens in a new tab)</span>
+                    </a>
+                  </p>
+                </section>
+              ))}
+            </div>
+            <p class="stage-note">
+              Options are tailored to your occasion. Listing a service doesn’t confirm availability
+              — we’ll talk it through with you.
+            </p>
+          </fieldset>
+        </fieldset>
+
+        <!-- 3. Style -->
+        <fieldset class="stage" data-stage="style" hidden>
+          <legend class="stage-legend">
+            <h2 class="stage-title" tabindex="-1">
+              Which mood feels closest?
+            </h2>
+          </legend>
+          <p class="stage-intro">Optional — pick any that appeal, or skip ahead.</p>
+          <div class="choices choices-wide">
+            {STYLES.map((s) => (
               <Choice
                 type="checkbox"
-                name="services"
+                name="styles"
                 value={s.id}
                 label={s.label}
-                onlyFor={serviceOnlyFor(s)}
+                hint={s.hint}
+                swatch={s.id}
               />
             ))}
           </div>
-          <div class="mt-8" data-service-previews aria-live="polite">
-            {servicePreviews.map((p) => (
-              <section
-                class="border-saffron/40 bg-ivory/5 rounded-sm border p-5 sm:p-6"
-                data-service-preview={p.plannerService}
-                hidden
-              >
-                <h3 class="font-display text-2xl">{p.title}</h3>
-                <p class="mt-3 max-w-prose">{p.introduction}</p>
-                {p.shots.length > 0 && (
-                  <ul class="mt-5 grid gap-3 sm:grid-cols-3">
-                    {p.shots.map((photo) => (
-                      <li>
-                        <Frame
-                          photo={photo}
-                          ratio="landscape"
-                          sizes="(min-width: 640px) 30vw, 90vw"
-                        />
-                      </li>
-                    ))}
-                  </ul>
-                )}
-                <p class="mt-4">
-                  <a
-                    href={`/services/${p.slug}/`}
-                    target="_blank"
-                    rel="noopener"
-                    class="underline decoration-brass underline-offset-4"
-                  >
-                    More photographs and detail
-                    <span class="sr-only"> for {p.title} (opens in a new tab)</span>
-                  </a>
-                </p>
-              </section>
-            ))}
-          </div>
           <p class="stage-note">
-            Options are tailored to your occasion. Listing a service doesn’t confirm availability —
-            we’ll talk it through with you.
+            Colour notes are illustrative moods, not photographs of our work.
           </p>
         </fieldset>
-      </fieldset>
 
-      <!-- 3. Style -->
-      <fieldset class="stage" data-stage="style" hidden>
-        <legend class="stage-legend">
-          <h2 class="stage-title" tabindex="-1">
-            Which mood feels closest?
-          </h2>
-        </legend>
-        <p class="stage-intro">Optional — pick any that appeal, or skip ahead.</p>
-        <div class="choices choices-wide">
-          {STYLES.map((s) => (
-            <Choice
-              type="checkbox"
-              name="styles"
-              value={s.id}
-              label={s.label}
-              hint={s.hint}
-              swatch={s.id}
-            />
-          ))}
-        </div>
-        <p class="stage-note">Colour notes are illustrative moods, not photographs of our work.</p>
-      </fieldset>
-
-      <!-- 4. Logistics -->
-      <fieldset class="stage" data-stage="logistics" hidden>
-        <legend class="stage-legend">
-          <h2 class="stage-title" tabindex="-1">
-            When, where and how many?
-          </h2>
-        </legend>
-        <p class="stage-intro">
-          Leave anything you haven’t decided. Most families haven’t, at this stage.
-        </p>
-        <fieldset>
-          <legend class="group-label">Date</legend>
-          <div class="choices">
-            <Choice type="radio" name="dateKind" value="undecided" label="Not decided yet" />
-            <Choice type="radio" name="dateKind" value="date" label="I have a date" />
-          </div>
-          <div class="field mt-4" data-date-field hidden>
-            <label for="pl-date" class="field-label">
-              Event date
-            </label>
-            <input id="pl-date" name="date" type="date" class="field-input" />
-          </div>
-        </fieldset>
-        <div class="mt-8 grid gap-6 sm:grid-cols-2">
-          <div class="field">
-            <label for="pl-guests" class="field-label">
-              Approximate guests <span class="field-optional">optional</span>
-            </label>
-            <input
-              id="pl-guests"
-              name="guestCount"
-              type="text"
-              enterkeyhint="next"
-              inputmode="numeric"
-              autocomplete="off"
-              maxlength="6"
-              class="field-input"
-            />
-          </div>
-          <div class="field">
-            <label for="pl-location" class="field-label">
-              Venue or area <span class="field-optional">optional</span>
-            </label>
-            <input
-              id="pl-location"
-              name="location"
-              type="text"
-              autocomplete={sending ? undefined : "off"}
-              maxlength={LIMITS.location}
-              class="field-input"
-              placeholder="e.g. a venue name or neighbourhood"
-            />
-          </div>
-        </div>
-        <fieldset class="mt-8">
-          <legend class="group-label">
-            Budget <span class="field-optional">optional</span>
+        <!-- 4. Logistics -->
+        <fieldset class="stage" data-stage="logistics" hidden>
+          <legend class="stage-legend">
+            <h2 class="stage-title" tabindex="-1">
+              When, where and how many?
+            </h2>
           </legend>
-          <div class="choices">
-            {BUDGETS.map((b) => (
-              <Choice type="radio" name="budget" value={b.id} label={b.label} />
-            ))}
-            <Choice type="radio" name="budget" value="" label="Rather not say" />
-          </div>
-        </fieldset>
-        <div class="field mt-8">
-          <label for="pl-notes" class="field-label">
-            Anything else we should know? <span class="field-optional">optional</span>
-          </label>
-          <textarea
-            id="pl-notes"
-            name="notes"
-            rows="4"
-            autocomplete={sending ? undefined : "off"}
-            maxlength={LIMITS.notes}
-            class="field-input"
-          ></textarea>
-          <p class="stage-note">Please don’t include sensitive personal information here.</p>
-        </div>
-      </fieldset>
-
-      <!-- 5. Contact -->
-      <fieldset class="stage" data-stage="contact" hidden>
-        <legend class="stage-legend">
-          <h2 class="stage-title" tabindex="-1">
-            How should we reach you?
-          </h2>
-        </legend>
-        {!sending && (
-          <p class="stage-intro mb-6" data-contact-preview-note>
-            Preview: sample details are fine here — this form can’t send yet, and what you type is
-            not saved.
+          <p class="stage-intro">
+            Leave anything you haven’t decided. Most families haven’t, at this stage.
           </p>
-        )}
-        {!sending && (
-          <button
-            type="button"
-            class="link-underline mb-8 text-brass-deep"
-            data-preview-skip-contact
-          >
-            Skip contact — preview only
-          </button>
-        )}
-        <div class="grid gap-6 sm:grid-cols-2">
-          <div class="field">
-            <label for="pl-name" class="field-label">
-              Your name
-            </label>
-            <input
-              id="pl-name"
-              name="name"
-              type="text"
-              enterkeyhint="next"
-              autocomplete={sending ? "name" : "off"}
-              maxlength={LIMITS.name}
-              class="field-input"
-              required
-            />
-          </div>
-          <div class="field">
-            <label for="pl-phone" class="field-label">
-              Phone or WhatsApp number
-            </label>
-            <input
-              id="pl-phone"
-              name="phone"
-              type="tel"
-              autocomplete={sending ? "tel" : "off"}
-              maxlength={LIMITS.phone}
-              class="field-input"
-              required
-            />
-          </div>
-        </div>
-        <fieldset class="mt-8">
-          <legend class="group-label">Preferred way to talk</legend>
-          <div class="choices">
-            {CONTACT_CHANNELS.map((c) => (
-              <Choice type="radio" name="contactChannel" value={c.id} label={c.label} />
-            ))}
-          </div>
-        </fieldset>
-        <div class="consent mt-8">
-          <p class="text-[0.9375rem] text-charcoal">
-            We will use your name and number only to respond to this enquiry. We don’t share them
-            for marketing.{" "}
-            <a href="/privacy/" class="link-underline">
-              Read the pre-launch privacy notice
-            </a>
-            .
-          </p>
-          <label class="check mt-5">
-            <input type="checkbox" name="consent" value="yes" required />
-            <span>I agree to The Wedding Nest using my details to respond to this enquiry.</span>
-          </label>
-          <label class="check mt-3">
-            <input type="checkbox" name="marketingConsent" value="yes" />
-            <span>
-              Optional: I’m happy to hear about future offers and events.{" "}
-              <span class="field-optional">You can say no and still enquire.</span>
-            </span>
-          </label>
-        </div>
-      </fieldset>
-
-      <!-- Review -->
-      <section class="stage" data-stage="review" hidden aria-labelledby="review-title">
-        <h2 id="review-title" class="stage-title" tabindex="-1">
-          Review your plan
-        </h2>
-        <dl class="summary mt-8" data-summary></dl>
-        {sending ? (
-          <div class="send-panel mt-10" data-send-panel>
-            <p class="text-[0.9375rem] text-charcoal">
-              We use your name and number only to reply to this enquiry. A quick automatic check
-              confirms you’re a person before it’s sent.
-            </p>
-            <div class="mt-5 min-h-[65px]" data-turnstile />
-            <button type="button" class="btn btn-solid mt-6" data-send>
-              <span data-send-label>Send enquiry</span>
-              <span class="arrow" aria-hidden="true">
-                →
-              </span>
-            </button>
-            <p
-              class="mt-4 min-h-6 text-[0.9375rem]"
-              role="status"
-              aria-live="polite"
-              data-send-status
-            />
-          </div>
-        ) : (
-          <div class="notice mt-10" role="note">
-            <p class="eyebrow text-brass-deep">Preview only</p>
-            <p class="mt-3 text-charcoal">
-              Sending isn’t switched on yet, so nothing has been sent. Only your non-personal
-              choices are kept in this browser; “Start again” clears them. Once secure enquiries
-              open, this is where you’ll send your plan to The Wedding Nest.
-            </p>
-            <p class="mt-3 text-charcoal">
-              For now, you can reach the team on{" "}
-              <a href={SITE.instagram} class="underline decoration-brass underline-offset-4">
-                Instagram @twn.events
-              </a>
-              , message on{" "}
-              <a href={SITE.whatsapp} class="underline decoration-brass underline-offset-4">
-                WhatsApp
-              </a>
-              , call{" "}
-              <a
-                href={`tel:${SITE.phone}`}
-                class="underline decoration-brass underline-offset-4 whitespace-nowrap"
-              >
-                {SITE.phoneDisplay}
-              </a>{" "}
-              or email{" "}
-              <a
-                href={`mailto:${SITE.email}`}
-                class="underline decoration-brass underline-offset-4 break-words"
-              >
-                {SITE.email}
-              </a>
-              .
-            </p>
-            <div class="mt-6 flex flex-wrap gap-3">
-              <a href={ENQUIRY_CONTACT.whatsapp} class="btn btn-solid" data-share-whatsapp>
-                Open WhatsApp with choices
-              </a>
-              <a href={`mailto:${ENQUIRY_CONTACT.email}`} class="btn" data-share-email>
-                Prepare email with choices
-              </a>
+          <fieldset>
+            <legend class="group-label">Date</legend>
+            <div class="choices">
+              <Choice type="radio" name="dateKind" value="undecided" label="Not decided yet" />
+              <Choice type="radio" name="dateKind" value="date" label="I have a date" />
             </div>
-            <p class="mt-3 text-sm text-muted">
-              Opens a draft in your chosen app. Review it there and choose whether to send. Only
-              planning choices are included — no name, phone, venue or private notes.
-            </p>
-            <button type="button" class="btn mt-6" data-copy-choices>
-              Copy planning choices
-            </button>
-            <p class="mt-3 text-sm text-muted">Or copy your planning choices to paste yourself.</p>
-            <p
-              class="mt-2 text-sm text-charcoal"
-              role="status"
-              aria-live="polite"
-              data-copy-status
-            />
-            <div class="mt-5" data-copy-fallback hidden>
-              <label for="preview-plan-copy" class="field-label">
-                Planning choices to copy manually
+            <div class="field mt-4" data-date-field hidden>
+              <label for="pl-date" class="field-label">
+                Event date
               </label>
-              <textarea
-                id="preview-plan-copy"
-                class="field-input mt-2"
-                rows="8"
-                readonly
-                data-copy-fallback-text
-              ></textarea>
+              <input id="pl-date" name="date" type="date" class="field-input" />
+            </div>
+          </fieldset>
+          <div class="mt-8 grid gap-6 sm:grid-cols-2">
+            <div class="field">
+              <label for="pl-guests" class="field-label">
+                Approximate guests <span class="field-optional">optional</span>
+              </label>
+              <input
+                id="pl-guests"
+                name="guestCount"
+                type="text"
+                enterkeyhint="next"
+                inputmode="numeric"
+                autocomplete="off"
+                maxlength="6"
+                class="field-input"
+              />
+            </div>
+            <div class="field">
+              <label for="pl-location" class="field-label">
+                Venue or area <span class="field-optional">optional</span>
+              </label>
+              <input
+                id="pl-location"
+                name="location"
+                type="text"
+                autocomplete={sending ? undefined : "off"}
+                maxlength={LIMITS.location}
+                class="field-input"
+                placeholder="e.g. a venue name or neighbourhood"
+              />
             </div>
           </div>
+          <fieldset class="mt-8">
+            <legend class="group-label">
+              Budget <span class="field-optional">optional</span>
+            </legend>
+            <div class="choices">
+              {BUDGETS.map((b) => (
+                <Choice type="radio" name="budget" value={b.id} label={b.label} />
+              ))}
+              <Choice type="radio" name="budget" value="" label="Rather not say" />
+            </div>
+          </fieldset>
+          <div class="field mt-8">
+            <label for="pl-notes" class="field-label">
+              Anything else we should know? <span class="field-optional">optional</span>
+            </label>
+            <textarea
+              id="pl-notes"
+              name="notes"
+              rows="4"
+              autocomplete={sending ? undefined : "off"}
+              maxlength={LIMITS.notes}
+              class="field-input"
+            ></textarea>
+            <p class="stage-note">Please don’t include sensitive personal information here.</p>
+          </div>
+        </fieldset>
+
+        <!-- 5. Contact -->
+        {!contactOnly && (
+          <fieldset class="stage" data-stage="contact" hidden>
+            <legend class="stage-legend">
+              <h2 class="stage-title" tabindex="-1">
+                How should we reach you?
+              </h2>
+            </legend>
+            {!sending && (
+              <p class="stage-intro mb-6" data-contact-preview-note>
+                Preview: sample details are fine here — this form can’t send yet, and what you type
+                is not saved.
+              </p>
+            )}
+            {!sending && (
+              <button
+                type="button"
+                class="link-underline mb-8 text-brass-deep"
+                data-preview-skip-contact
+              >
+                Skip contact — preview only
+              </button>
+            )}
+            <div class="grid gap-6 sm:grid-cols-2">
+              <div class="field">
+                <label for="pl-name" class="field-label">
+                  Your name
+                </label>
+                <input
+                  id="pl-name"
+                  name="name"
+                  type="text"
+                  enterkeyhint="next"
+                  autocomplete={sending ? "name" : "off"}
+                  maxlength={LIMITS.name}
+                  class="field-input"
+                  required
+                />
+              </div>
+              <div class="field">
+                <label for="pl-phone" class="field-label">
+                  Phone or WhatsApp number
+                </label>
+                <input
+                  id="pl-phone"
+                  name="phone"
+                  type="tel"
+                  autocomplete={sending ? "tel" : "off"}
+                  maxlength={LIMITS.phone}
+                  class="field-input"
+                  required
+                />
+              </div>
+            </div>
+            <fieldset class="mt-8">
+              <legend class="group-label">Preferred way to talk</legend>
+              <div class="choices">
+                {CONTACT_CHANNELS.map((c) => (
+                  <Choice type="radio" name="contactChannel" value={c.id} label={c.label} />
+                ))}
+              </div>
+            </fieldset>
+            <div class="consent mt-8">
+              <p class="text-[0.9375rem] text-charcoal">
+                We will use your name and number only to respond to this enquiry. We don’t share
+                them for marketing.{" "}
+                <a href="/privacy/" class="link-underline">
+                  Read the pre-launch privacy notice
+                </a>
+                .
+              </p>
+              <label class="check mt-5">
+                <input type="checkbox" name="consent" value="yes" required />
+                <span>
+                  I agree to The Wedding Nest using my details to respond to this enquiry.
+                </span>
+              </label>
+              <label class="check mt-3">
+                <input type="checkbox" name="marketingConsent" value="yes" />
+                <span>
+                  Optional: I’m happy to hear about future offers and events.{" "}
+                  <span class="field-optional">You can say no and still enquire.</span>
+                </span>
+              </label>
+            </div>
+          </fieldset>
         )}
-      </section>
 
-      {sending && (
-        <section class="stage" data-stage="sent" hidden aria-labelledby="sent-title">
-          <h2 id="sent-title" class="stage-title" tabindex="-1">
-            Thank you — your enquiry has reached us.
+        <!-- Review -->
+        <section class="stage" data-stage="review" hidden aria-labelledby="review-title">
+          <h2 id="review-title" class="stage-title" tabindex="-1">
+            {contactOnly ? "Your celebration starts with a conversation." : "Review your plan"}
           </h2>
-          <p class="mt-6 max-w-xl text-[length:var(--text-lede)] text-charcoal">
-            The team will be in touch using the details you gave. Your reference is{" "}
-            <span class="font-medium tracking-wide" data-reference />.
-          </p>
-          <p class="mt-4 max-w-xl text-muted">
-            Your saved choices have been cleared from this browser.
-          </p>
+          {contactOnly && (
+            <p class="mt-4 max-w-2xl text-muted">
+              Share your planning preferences with our team. Together, we’ll discuss the details and
+              shape your celebration around what matters to you.
+            </p>
+          )}
+          <dl class="summary mt-8" data-summary></dl>
+          {sending ? (
+            <div class="send-panel mt-10" data-send-panel>
+              <p class="text-[0.9375rem] text-charcoal">
+                We use your name and number only to reply to this enquiry. A quick automatic check
+                confirms you’re a person before it’s sent.
+              </p>
+              <div class="mt-5 min-h-[65px]" data-turnstile />
+              <button type="button" class="btn btn-solid mt-6" data-send>
+                <span data-send-label>Send enquiry</span>
+                <span class="arrow" aria-hidden="true">
+                  →
+                </span>
+              </button>
+              <p
+                class="mt-4 min-h-6 text-[0.9375rem]"
+                role="status"
+                aria-live="polite"
+                data-send-status
+              />
+            </div>
+          ) : (
+            <div
+              class={contactOnly ? "mt-10" : "notice mt-10"}
+              role={contactOnly ? undefined : "note"}
+            >
+              {contactOnly ? (
+                <div class="flex flex-wrap gap-3">
+                  <a href={ENQUIRY_CONTACT.whatsapp} class="btn btn-solid" data-share-whatsapp>
+                    Continue on WhatsApp
+                    <span class="arrow" aria-hidden="true">
+                      →
+                    </span>
+                  </a>
+                  <a href={`mailto:${ENQUIRY_CONTACT.email}`} class="btn" data-share-email>
+                    Send by email
+                  </a>
+                </div>
+              ) : (
+                <>
+                  <p class="eyebrow text-brass-deep">Preview only</p>
+                  <p class="mt-3 text-charcoal">
+                    Sending isn’t switched on yet, so nothing has been sent. Only your non-personal
+                    choices are kept in this browser; “Start again” clears them. Once secure
+                    enquiries open, this is where you’ll send your plan to The Wedding Nest.
+                  </p>
+                  <p class="mt-3 text-charcoal">
+                    For now, you can reach the team on{" "}
+                    <a href={SITE.instagram} class="underline decoration-brass underline-offset-4">
+                      Instagram @twn.events
+                    </a>
+                    , message on{" "}
+                    <a href={SITE.whatsapp} class="underline decoration-brass underline-offset-4">
+                      WhatsApp
+                    </a>
+                    , call{" "}
+                    <a
+                      href={`tel:${SITE.phone}`}
+                      class="underline decoration-brass underline-offset-4 whitespace-nowrap"
+                    >
+                      {SITE.phoneDisplay}
+                    </a>{" "}
+                    or email{" "}
+                    <a
+                      href={`mailto:${SITE.email}`}
+                      class="underline decoration-brass underline-offset-4 break-words"
+                    >
+                      {SITE.email}
+                    </a>
+                    .
+                  </p>
+                  <div class="mt-6 flex flex-wrap gap-3">
+                    <a href={ENQUIRY_CONTACT.whatsapp} class="btn btn-solid" data-share-whatsapp>
+                      Open WhatsApp with choices
+                    </a>
+                    <a href={`mailto:${ENQUIRY_CONTACT.email}`} class="btn" data-share-email>
+                      Prepare email with choices
+                    </a>
+                  </div>
+                </>
+              )}
+              {contactOnly ? (
+                <>
+                  <p class="mt-3 text-sm text-muted">
+                    Each opens a message in your chosen app with your planning choices filled in.
+                    Nothing is sent until you choose to send it there. Venue details and notes are
+                    not included.
+                  </p>
+                  <p class="mt-5 text-charcoal" data-booking-note>
+                    No booking is confirmed until we have discussed your requirements.
+                  </p>
+                  <p class="mt-3 text-sm text-muted">
+                    Prefer to talk? Call{" "}
+                    <a
+                      href={`tel:${SITE.phone}`}
+                      class="underline decoration-brass underline-offset-4 whitespace-nowrap"
+                    >
+                      {SITE.phoneDisplay}
+                    </a>
+                    .
+                  </p>
+                </>
+              ) : (
+                <p class="mt-3 text-sm text-muted">
+                  Opens a draft in your chosen app. Review it there and choose whether to send. Only
+                  planning choices are included — no name, phone, venue or private notes.
+                </p>
+              )}
+              <button type="button" class="btn mt-6" data-copy-choices>
+                Copy planning choices
+              </button>
+              <p class="mt-3 text-sm text-muted">
+                Or copy your planning choices to paste yourself.
+              </p>
+              <p
+                class="mt-2 text-sm text-charcoal"
+                role="status"
+                aria-live="polite"
+                data-copy-status
+              />
+              <div class="mt-5" data-copy-fallback hidden>
+                <label for="preview-plan-copy" class="field-label">
+                  Planning choices to copy manually
+                </label>
+                <textarea
+                  id="preview-plan-copy"
+                  class="field-input mt-2"
+                  rows="8"
+                  readonly
+                  data-copy-fallback-text
+                ></textarea>
+              </div>
+            </div>
+          )}
         </section>
-      )}
 
-      <p class="planner-error" role="alert" data-error></p>
+        {sending && (
+          <section class="stage" data-stage="sent" hidden aria-labelledby="sent-title">
+            <h2 id="sent-title" class="stage-title" tabindex="-1">
+              Thank you — your enquiry has reached us.
+            </h2>
+            <p class="mt-6 max-w-xl text-[length:var(--text-lede)] text-charcoal">
+              The team will be in touch using the details you gave. Your reference is{" "}
+              <span class="font-medium tracking-wide" data-reference />.
+            </p>
+            <p class="mt-4 max-w-xl text-muted">
+              Your saved choices have been cleared from this browser.
+            </p>
+          </section>
+        )}
 
-      <div class="planner-nav">
-        <button type="button" class="link-underline nav-back" data-back hidden>
-          ← Back
-        </button>
-        <button type="button" class="link-underline nav-back" data-review-return hidden>
-          Return to review
-        </button>
-        <span class="flex-1"></span>
-        <button type="button" class="link-underline text-sm text-muted" data-reset>
-          Start again
-        </button>
-        <button type="submit" class="btn btn-solid" data-next>
-          <span data-next-label>Continue</span>{" "}
-          <span class="arrow" aria-hidden="true">
-            →
-          </span>
-        </button>
-      </div>
-    </form>
+        <p class="planner-error" role="alert" data-error></p>
+
+        <div class="planner-nav">
+          <button type="button" class="link-underline nav-back" data-back hidden>
+            ← Back
+          </button>
+          <button type="button" class="link-underline nav-back" data-review-return hidden>
+            Return to review
+          </button>
+          <span class="flex-1"></span>
+          <button type="button" class="link-underline text-sm text-muted" data-reset>
+            Start again
+          </button>
+          <button type="submit" class="btn btn-solid" data-next>
+            <span data-next-label>Continue</span>{" "}
+            <span class="arrow" aria-hidden="true">
+              →
+            </span>
+          </button>
+        </div>
+      </form>
+    </div>
   </div>
 </div>
 
@@ -534,7 +592,14 @@ const serviceOnlyFor = (s: (typeof SERVICES)[number]) => ("onlyFor" in s ? s.onl
   .planner {
     overflow-x: clip;
   }
-  .planner-interactive[hidden] {
+  /* Unscoped to stay within the page CSS budget; these class names exist only here. */
+  :global(.planner-swap > *) {
+    grid-area: 1 / 1;
+  }
+  :global(.planner-interactive:not([data-ready])) {
+    visibility: hidden;
+  }
+  :global(html:not(.js) .planner-interactive) {
     display: none;
   }
   .planner :global(.progress-item) {
@@ -551,10 +616,6 @@ const serviceOnlyFor = (s: (typeof SERVICES)[number]) => ("onlyFor" in s ? s.onl
   }
   .planner :global(.progress-item[aria-current="step"]) {
     color: var(--color-ink);
-  }
-  .planner :global(.progress-item[aria-current="step"] .progress-num),
-  .planner :global(.progress-item[data-done] .progress-num) {
-    color: var(--color-brass-deep);
   }
   .progress-bar {
     width: 100%;
@@ -955,7 +1016,7 @@ const serviceOnlyFor = (s: (typeof SERVICES)[number]) => ("onlyFor" in s ? s.onl
   const fallback = root?.querySelector<HTMLElement>("[data-planner-fallback]");
   if (form && interactive && fallback) {
     initPlanner(form);
-    interactive.hidden = false;
+    interactive.dataset["ready"] = "";
     interactive.inert = false;
     fallback.hidden = true;
   }
