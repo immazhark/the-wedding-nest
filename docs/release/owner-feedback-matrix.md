@@ -1,0 +1,29 @@
+# Owner feedback — requirement to evidence (20 Dec 2026)
+
+Checked on the release candidate (review URL, `b725d34`) unless stated. Earlier closure record:
+`docs/qa/OWNER-FEEDBACK-CLOSURE-10-DEC.md`. Owner decisions: `docs/decisions.md` (11 Dec entries).
+
+| Requirement | Status | Evidence |
+|---|---|---|
+| Occasion sequence: Engagement, Pre-wedding, Nikah, Valima, Post-wedding Festivities | **Met** | `OCCASIONS` in `src/lib/enquiry/schema.ts`; `tests/unit/owner-feedback-10-dec.test.ts`; rendered 01–05 in that order ([desktop](screenshots/desktop-home-occasions.jpg), [mobile](screenshots/mobile-home-occasions.jpg)). Mehendi sits under Pre-Wedding. Reception and Shaadi follow (owner decision, 10 Dec) |
+| Gallery and lightbox | **Met; owner-accepted** | Owner visual acceptance recorded 11 Dec (`docs/decisions.md`). No change since |
+| Sangeet removed | **Met** | No visible occurrence on any released page: `scripts/release-smoke.mjs` fails on visible "Sangeet" and passes on the review URL. A stale `?occasion=sangeet` is ignored (unit test). The only source mention is the internal media-category enum `src/lib/media/schema.ts`, which is never rendered |
+| Footer arc | **Met; owner-accepted** | The empty nested-arch ornament was removed (TWN-05, #349). The footer redesign was accepted 11 Dec ([desktop](screenshots/desktop-footer.jpg), [mobile](screenshots/mobile-footer.jpg)) |
+| Catering categories and dishes match the original brochures | **Met against the owner transcription; brochure check open** | 32 categories / 90 entries rebuilt from the owner's transcription (10 Dec), guarded by `tests/unit/catering-owner-transcription.test.ts`, `tests/unit/catering-menus-exact.test.ts` and `catering-menus-render.spec.ts`. **The original brochure files are not in the repository**, so nothing was compared against them and no dish was added or corrected |
+| Food photographs | **Met** | One photo per menu, matching its dishes: Deccani Delight (rolls platter), Nawabi Zaiqa (biryani; the owner chose on 11 Dec to keep it as is), Daawat-E-Khaas (grilled chicken), Shahi (saffron mutton biryani). Media refs TM0001–TM0013 confirmed by the owner 11 Dec |
+| Contacts | **Met** | Home renders `tel:+919966973113`, `tel:+918686773095`, `mailto:theweddingnest.events@gmail.com` and `https://wa.me/919966973113` (smoke script checks all four). The planner's WhatsApp hand-off goes to the founder number (`ENQUIRY_CONTACT`). Decoded text: occasion, help type, style, date, guests, budget only, with no name, phone or notes (`planner-release.spec.ts`) |
+| No personal data collected or submitted | **Met** | The released planner has no name, phone, email, consent or channel fields. Hand-off links carry choices only and the page makes no request (`planner-release.spec.ts`). `POST /api/enquiry` returns 503 on the review version. Production has `ENQUIRIES_ENABLED=false` and no D1 binding |
+| Mobile layout | **Met (emulated)** | No horizontal overflow on any released route at mobile width (`planner-release.spec.ts`, release gates). Mobile screenshots of every key page are in [screenshots/](screenshots/). Not tested on a physical phone |
+| Approved planner wording | **Met** | Heading, description, both buttons and the supporting line render verbatim ([mobile hand-off](screenshots/mobile-planner-handoff.jpg)) |
+
+## What is needed from the owner
+
+1. **The four original catering brochure files** (Deccani Delight, Nawabi Zaiqa, Daawat-E-Khaas, Shahi), as images or PDFs, so the 90 entries can be compared line by line.
+2. **Spelling confirmations**, kept as transcribed until then:
+   - Pancko Chicken
+   - Mulayam Luqmi
+   - Joyzi Halwa
+   - Zafraani vs Zaffrani
+   - Malai vs Malayi
+   - Mulayam Naan
+3. **Arabian Champagne contents**, only if you want them listed. Nothing has been inferred.
