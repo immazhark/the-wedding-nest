@@ -1,51 +1,99 @@
-# Publication phases and runbooks (prepared 20 Dec 2026, not executed)
+# Publication phases and runbooks (updated 20 Dec 2026)
 
-Read-only facts these steps rely on:
+Read-only facts these steps rely on (rechecked 20 Dec 2026, after #398 and #397 merged):
 
+- Cloudflare account ID `622f5e5653654f07ac689d7410a7f427`. Production Worker `the-wedding-nest` (top-level config, no `--env`). **Do not touch** `the-wedding-nest-staging`.
 - `wrangler.jsonc` has no `routes`; `workers_dev` and `preview_urls` are both `true`; `ENQUIRIES_ENABLED` is `"false"`.
-- Workers Builds deploys `main` to production.
-- Build-time `PUBLIC_*` variables are set in the Workers Builds settings. Wrangler cannot read them, so the owner checks them in the dashboard.
+- Workers Builds deploys `main` to production (build `npm run build`, deploy `npx wrangler deploy`, per `docs/deployment.md`).
+- Build-time `PUBLIC_*` variables are set in the Workers Builds settings. Wrangler cannot read them, so the owner checks them in the dashboard. They apply to every branch build, so after step A3 PR previews also show the released site (still `noindex`, intake still off).
 - The site's canonical host is `https://theweddingnest.in/` (apex).
+- Public DNS (1.1.1.1, 20 Dec): Cloudflare nameservers; **no** A, AAAA, MX, TXT, CNAME or CAA record at the apex; nothing for `www`.
 
 ## Phase A — website-only (conditional GO)
 
 | | |
 |---|---|
-| Gates | Owner approvals: merge #398 and #397; performance exception; domain attachment; final release decision |
+| Gates | Merges #398 and #397: **done**. Still owner-only: performance exception, domain attachment, final release decision |
 | Build config | `PUBLIC_SITE_RELEASED=true`. `PUBLIC_ENQUIRIES_ENABLED`, `PUBLIC_TURNSTILE_SITE_KEY` and `PUBLIC_ALLOW_INDEXING` **unset** |
 | Runtime config | `ENQUIRIES_ENABLED=false` (from `wrangler.jsonc`, unchanged). No secrets, no D1 |
 | Acceptance | `node scripts/release-smoke.mjs https://theweddingnest.in` prints PASS. HTTPS is valid. `www` redirects to the apex with 301. `x-robots-tag: noindex` is still sent |
 | Rollback | [Rollback runbook](#rollback-runbook) |
 
-## Publication runbook (Phase A)
+## Publication runbook (Phase A) — owner steps in the Cloudflare dashboard
 
-About 45–60 minutes of elapsed time, mostly waiting for builds and the certificate.
+About 45 minutes, mostly waiting for a build and the certificate. Claude runs every command step
+(marked **Claude**) and reports the output. Stop at the first failed check and go to the rollback.
 
-1. **Merge #398** (after approval and green `verify`). Wait for Workers Builds to finish (about 2 min). It is still the design preview, because the variable is not set yet.
-   Record the new version: `npx wrangler deployments list --name the-wedding-nest`.
-   The rollback target stays `8c1ad416-d0eb-4c2d-8e1d-ec9e07e15517`.
-2. **Merge #397.** Docs, tests and CI only; its build changes nothing visible.
-3. **Set the build variable.** Dashboard → Workers & Pages → `the-wedding-nest` → Settings → Build → Variables: add `PUBLIC_SITE_RELEASED` = `true`. Confirm the other three `PUBLIC_*` names are absent. Then retry the latest `main` build (about 3 min).
-   *Order matters:* setting the variable before #398 merges would publish the old pre-launch form as if released.
-4. **Smoke on workers.dev:** `node scripts/release-smoke.mjs https://the-wedding-nest.mazharkhan-it.workers.dev` must print PASS. If not, stop and roll back (step R2).
-5. **Record DNS.** Dashboard → `theweddingnest.in` → DNS → Records: screenshot or export the record list. On 20 Dec the public DNS showed no records at all. Any record that exists at publication time (MX, TXT) must remain unchanged.
-6. **Attach the domains.** Worker → Settings → Domains & Routes → Add → Custom Domain:
-   - `theweddingnest.in`
-   - `www.theweddingnest.in`
+**A0 — sign in.** dash.cloudflare.com, account ID `622f5e5653654f07ac689d7410a7f427` (shown in
+the URL after `dash.cloudflare.com/`). If another account is selected, switch accounts first.
 
-   Cloudflare creates the proxied DNS records and the certificate itself. It fails if a conflicting record already exists, and then nothing is replaced silently.
-7. **Redirect `www` to the apex.** Zone → Rules → Redirect Rules (free plan):
-   - match: hostname equals `www.theweddingnest.in`;
-   - action: dynamic redirect to `concat("https://theweddingnest.in", http.request.uri.path)`;
-   - status 301; preserve the query string.
-8. **Verify HTTPS and host:**
-   - `curl -sI https://theweddingnest.in/` gives 200 with a valid certificate.
-   - `curl -sI http://theweddingnest.in/` redirects to https.
-   - `curl -sI https://www.theweddingnest.in/plan-your-event/` gives a 301 to `https://theweddingnest.in/plan-your-event/`.
-   - Canonical tags already point to the apex.
-9. **Smoke on the domain:** `node scripts/release-smoke.mjs https://theweddingnest.in` must print PASS.
-10. **Confirm the domain survives a deploy.** After the next Workers Builds deploy, check that `theweddingnest.in` is still listed under Domains & Routes and that step 9 still passes. Wrangler leaves dashboard-added custom domains alone when the config has no `routes`. Moving the domains into `wrangler.jsonc` is a separate, approved PR.
-11. Update `docs/progress.md` and `docs/HANDOFF.md` with the version id, the time and the smoke output.
+**A1 — verify the current settings (read only).** Workers & Pages → `the-wedding-nest`:
+
+- *Settings → Build*: Git repository `immazhark/the-wedding-nest`, production branch `main`, build
+  command `npm run build`, deploy command `npx wrangler deploy`, root directory empty.
+- *Settings → Build → Variables and secrets*: none of `PUBLIC_SITE_RELEASED`,
+  `PUBLIC_ENQUIRIES_ENABLED`, `PUBLIC_TURNSTILE_SITE_KEY`, `PUBLIC_ALLOW_INDEXING` exists yet.
+- *Settings → Variables and Secrets* (runtime): only `ENQUIRIES_ENABLED` = `false`. No secrets.
+- *Bindings*: `ASSETS` only. No D1 database.
+- *Settings → Domains & Routes*: only the `workers.dev` and Preview URLs entries. No custom domain.
+
+**A2 — record the rollback version. Claude:** `npx wrangler deployments list --name the-wedding-nest`.
+The version at 100 % at this moment is the primary rollback target: on 20 Dec this is
+`a1764a3f-9ed9-413c-a52c-7d94adeb21e8` (the `e398280` design-preview build, with the #398 button fix). Fallback: `8c1ad416-d0eb-4c2d-8e1d-ec9e07e15517` (the 16 Dec build).
+
+**A3 — set the one build variable.** *Settings → Build → Variables and secrets → Add*:
+name `PUBLIC_SITE_RELEASED`, value `true`, type text (not a secret). Save. Do **not** add any
+other variable. Then *Deployments* tab → *View build history* → latest `main` build → **Retry
+build**. Wait until it shows *Success* (about 3–5 min).
+
+**A4 — smoke on workers.dev. Claude:** `node scripts/release-smoke.mjs
+https://the-wedding-nest.mazharkhan-it.workers.dev` must print `PASS`, and the new version must be
+at 100 % in `wrangler deployments list`. If not: R2 and R3.
+
+**A5 — record DNS.** Websites → `theweddingnest.in` → *DNS → Records*: screenshot the list. Any
+record there (MX, TXT, anything else) must stay unchanged. If an A, AAAA or CNAME record already
+exists for `theweddingnest.in` or `www`, stop and ask: the next step fails on a conflict and
+nothing should be deleted without a decision.
+
+**A6 — attach the domains.** Workers & Pages → `the-wedding-nest` → *Settings → Domains & Routes →
+Add → Custom domain*: enter `theweddingnest.in`, *Add domain*. Repeat for
+`www.theweddingnest.in`. Cloudflare creates the proxied DNS records and the edge certificate.
+Wait until both show *Active* (usually a few minutes).
+
+**A7 — force HTTPS.** `theweddingnest.in` → *SSL/TLS → Edge Certificates*: **Always Use HTTPS** =
+On. Leave the other settings unchanged (a Worker custom domain has no origin server, so the SSL
+mode does not apply).
+
+**A8 — redirect `www` to the apex (free).** `theweddingnest.in` → *Rules → Overview → Create rule
+→ Redirect Rule* (or the template "Redirect from WWW to root"):
+
+- name `www to apex`; *if* custom filter: Hostname equals `www.theweddingnest.in`;
+- *then* Dynamic, expression `concat("https://theweddingnest.in", http.request.uri.path)`,
+  status code **301**, **Preserve query string** on. Deploy.
+
+Redirect rules run before the Worker, so `www` never serves the site directly.
+
+**A9 — verify HTTPS and host. Claude:**
+
+- `curl -sI https://theweddingnest.in/` → `200`, valid certificate;
+- `curl -sI http://theweddingnest.in/` → `301` to `https://theweddingnest.in/`;
+- `curl -sI "https://www.theweddingnest.in/plan-your-event/?a=1"` → `301` to
+  `https://theweddingnest.in/plan-your-event/?a=1`;
+- `x-robots-tag: noindex, nofollow` present on all of them.
+
+**A10 — production acceptance. Claude:** `node scripts/release-smoke.mjs https://theweddingnest.in`
+prints `PASS` (routes, noindex, robots, CSP, contact links, contact-only planner, enquiry endpoint
+refused, no preview wording). Then every published route returns 200 (`/`, `/plan-your-event/`,
+`/privacy/`, each `/services/*/` page), and a phone check of the hero, the planner hand-off to
+WhatsApp, and the `tel:` and `mailto:` links.
+
+**A11 — confirm the domain survives a deploy.** After the next Workers Builds deploy, the domains are
+still listed under Domains & Routes and A10 still passes. Wrangler leaves dashboard-added custom
+domains alone when the config has no `routes`. Moving them into `wrangler.jsonc` is a separate,
+approved PR.
+
+**A12 — Claude:** update `docs/progress.md` and `docs/HANDOFF.md` with the version id, the time and
+the smoke output.
 
 ## Rollback runbook
 
@@ -53,23 +101,25 @@ Rollback must restore **both** the routing and the deployment. Run the steps in 
 about a minute.
 
 - **R1 — routing (take the site off the domain):**
-  1. Worker → Domains & Routes: remove both custom domains.
-  2. Zone → Rules: disable the `www` redirect rule.
-  3. Check: `curl -sI https://theweddingnest.in/` no longer returns the site.
-  4. DNS: confirm the records recorded in step 5 are unchanged.
-- **R2 — deployment:**
-  1. Run `npx wrangler rollback 8c1ad416-d0eb-4c2d-8e1d-ec9e07e15517 --name the-wedding-nest --message "release rollback"`. Or use Dashboard → Deployments → that version → Deploy.
+  1. Worker → *Settings → Domains & Routes*: remove both custom domains.
+  2. Zone → *Rules*: disable the `www to apex` rule.
+  3. Check (Claude): `curl -sI https://theweddingnest.in/` no longer returns the site.
+  4. DNS: confirm the records recorded in A5 are unchanged.
+- **R2 — deployment (Claude, or Dashboard → Deployments → that version → Deploy):**
+  1. `npx wrangler rollback <A2 version> --name the-wedding-nest --message "release rollback"`
+     (fallback `8c1ad416-d0eb-4c2d-8e1d-ec9e07e15517`).
   2. Check: `npx wrangler deployments list --name the-wedding-nest` shows it at 100 %.
-  3. Check: `node scripts/release-smoke.mjs https://the-wedding-nest.mazharkhan-it.workers.dev` reports the 7 pre-launch findings again (the expected pre-launch state).
-- **R3 — build config:** delete `PUBLIC_SITE_RELEASED` from the build variables, so the next `main` build cannot republish. Optionally revert the #398 merge with a PR.
+  3. Check: `node scripts/release-smoke.mjs https://the-wedding-nest.mazharkhan-it.workers.dev`
+     reports the 7 pre-launch findings again (the expected pre-launch state).
+- **R3 — build config:** delete `PUBLIC_SITE_RELEASED` from the build variables, so the next `main`
+  build cannot republish.
 
 Routing-only rollback (R1) is enough for a domain or certificate problem. Content problems need R2
 as well. **R2 restores the deployment but not the routing**, so remove the domains first if the
 site must go dark.
 
-Rollback rehearsal status: the commands are verified as syntax and the target version exists
-(read-only `wrangler deployments list`). The rollback was not executed, because that would change
-production traffic.
+Rollback rehearsal status: both targets exist (read-only `wrangler deployments list`, 20 Dec). The
+rollback was not executed, because that would change production traffic.
 
 ## Phase B — indexing (prepared, not enabled)
 
