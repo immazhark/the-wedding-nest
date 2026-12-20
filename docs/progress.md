@@ -2,7 +2,16 @@
 
 > **Handoff rule:** update this file (and the "Current state" line in HANDOFF.md) after every merge, owner decision or change of open work, so any new agent (Claude, ChatGPT, Codex) or auditor starts from the actual latest state. Record what is merged, open, held and unverified; never an unverified PASS.
 
-## Current state — 20 December 2026 (launch checkpoint; proposed launch 21 Dec)
+## Current state — 20 December 2026, final (release candidate ready; publication owner-gated)
+
+- **Merged:** #398 → `14d31a5`, #397 → `e398280` (squash; `verify` green on heads `8597d24` / `0c36f04`, runs 50559314978 / 50559787175). `b725d34` → `e398280` changes no file in `src/`, `public/`, configs or the lockfile (only docs, tests, CI, the smoke script and one npm script), so the candidate is functionally the reviewed build. Exact-main CI: run 50561813898 on `e398280` (the run on `14d31a5` was cancelled when the newer commit superseded it); see the PR for this entry for the final result.
+- **Production (workers.dev only):** Workers Builds deployed `a1764a3f-9ed9-413c-a52c-7d94adeb21e8` (`e398280`, design-preview mode; `PUBLIC_SITE_RELEASED` not set). Smoke test: 7 pre-launch findings, as expected. Primary rollback target `a1764a3f`, fallback `8c1ad416`.
+- **Final candidate:** version `2763348c-b345-4c6c-9039-27a1f8c5ae18`, 0 % traffic, alias https://release-e398280-the-wedding-nest.mazharkhan-it.workers.dev. Built from a clean clone of `e398280` (`npm ci`, `PUBLIC_SITE_RELEASED=true npm run build`, 13 pages), uploaded with `wrangler versions upload` (not deployed). `release-smoke.mjs` **PASS**; all 12 published routes 200; `/operator` 404; `POST /api/enquiry` 503; noindex header, robots `Disallow: /`, enforced CSP `frame-ancestors 'none'`.
+- **Public DNS (20 Dec):** Cloudflare nameservers; no A/AAAA/MX/TXT/CNAME/CAA at the apex, nothing for `www`.
+- **Performance:** issue #399 (home LCP 2.6 s → 1.8 s, due 3 Jan 2027; controlled-comparison method; 150 ms vs 30 ms CSS estimate conflict recorded). The exception is not yet approved by the owner.
+- **Owner-only next steps:** approve the performance exception, then follow [runbooks.md](release/runbooks.md#publication-runbook-phase-a--owner-steps-in-the-cloudflare-dashboard) A1–A8 (build variable, domains, Always Use HTTPS, `www` redirect) and give the release decision. Content tasks still open: original catering brochures and the spelling confirmations. Real screen-reader testing has not been done (residual limitation).
+
+## Previous state — 20 December 2026 (launch checkpoint; proposed launch 21 Dec)
 
 **Final release readiness (20 Dec, later):** evidence package in `docs/release/` (README = readiness report, merge sequence, owner checklist; owner-feedback matrix; 202-skip classification: 87 duplicate-by-design, 115 environment-specific, 0 launch-critical, with one coverage gap fixed in #398 `8597d24` by release-build console/CSP/axe/overflow gates; accessibility: 0 AA contrast failures; performance exception request for home LCP; Phase A/B/C runbooks with publication and two-part rollback; post-launch backlog incl. the LOST-WIP poster pipeline). `scripts/release-smoke.mjs` (#397 `125a441`) passes the review URL and fails the current preview (7 findings). Rollback target `8c1ad416` verified at 100 % (read-only). Phase A conditional GO; indexing and intake NO-GO. Nothing merged, no domain/DNS/indexing/intake/D1 change.
 
