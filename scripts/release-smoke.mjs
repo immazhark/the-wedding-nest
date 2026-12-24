@@ -47,6 +47,54 @@ export function pageFailures(path, html, { indexing = false } = {}) {
   return fail;
 }
 
+/**
+ * robots.txt while crawling is blocked. A "Disallow: /" line alone proves nothing: crawlers obey
+ * only the group naming them (all `*` groups merged), and an equal-length Allow beats a Disallow
+ * (RFC 9309 2.2.2). So every group must disallow / and none may allow anything.
+ */
+export function robotsFailures(txt) {
+  const fail = [];
+  const groups = [];
+  let group = null;
+  let agentLine = false;
+  for (const raw of txt.split(/\r?\n/)) {
+    const m = raw.replace(/#.*/, "").match(/^\s*([A-Za-z-]+)\s*:\s*(.*?)\s*$/);
+    if (!m) continue;
+    const [key, value] = [m[1].toLowerCase(), m[2]];
+    if (key === "user-agent") {
+      if (!agentLine) groups.push((group = { agents: [], rules: [] }));
+      group.agents.push(value);
+      agentLine = true;
+    } else {
+      agentLine = false;
+      group?.rules.push([key, value]);
+    }
+  }
+  if (!groups.some((g) => g.agents.includes("*"))) fail.push("robots.txt: no User-agent: * group");
+  for (const { agents, rules } of groups) {
+    const who = `robots.txt group "${agents.join(", ")}"`;
+    if (!rules.some(([k, v]) => k === "disallow" && v === "/")) fail.push(`${who}: no Disallow: /`);
+    for (const [k, v] of rules) {
+      if (k === "allow" && v) fail.push(`${who}: "Allow: ${v}" overrides Disallow: /`);
+      if (k === "content-signal" && /search\s*=\s*yes/i.test(v))
+        fail.push(`${who}: Content-Signal grants search`);
+    }
+  }
+  if (fail.length && /BEGIN Cloudflare Managed/i.test(txt))
+    fail.push("robots.txt: Cloudflare managed robots.txt is injected; turn it off for this zone");
+  return fail;
+}
+
+/** Response-header checks for one released page. */
+export function headerFailures(path, headers, { indexing = false } = {}) {
+  const fail = [];
+  if (!indexing && !/noindex/.test(headers.get("x-robots-tag") ?? ""))
+    fail.push(`${path}: x-robots-tag lacks noindex`);
+  if (!/frame-ancestors 'none'/.test(headers.get("content-security-policy") ?? ""))
+    fail.push(`${path}: CSP header lacks frame-ancestors 'none'`);
+  return fail;
+}
+
 async function main(base, indexing) {
   const fail = [];
   const get = async (path) => {
@@ -62,14 +110,11 @@ async function main(base, indexing) {
     const { res, body } = await get(path);
     if (res.status !== 200) fail.push(`${path}: HTTP ${res.status}`);
     else fail.push(...pageFailures(path, body, { indexing }));
-    if (!indexing && !/noindex/.test(res.headers.get("x-robots-tag") ?? ""))
-      fail.push(`${path}: x-robots-tag lacks noindex`);
-    if (!/frame-ancestors 'none'/.test(res.headers.get("content-security-policy") ?? ""))
-      fail.push(`${path}: CSP header lacks frame-ancestors 'none'`);
+    fail.push(...headerFailures(path, res.headers, { indexing }));
   }
   const robots = await get("/robots.txt");
-  if (!indexing && !/Disallow: \/\s*$/m.test(robots.body))
-    fail.push("robots.txt: does not disallow /");
+  if (robots.res.status !== 200) fail.push(`robots.txt: HTTP ${robots.res.status}`);
+  else if (!indexing) fail.push(...robotsFailures(robots.body));
   const missing = await get("/no-such-page-release-smoke/");
   if (missing.res.status !== 404)
     fail.push(`unknown path: HTTP ${missing.res.status}, expected 404`);

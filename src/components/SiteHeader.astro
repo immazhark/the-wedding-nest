@@ -87,7 +87,8 @@ const dark = true;
       min-width: 2.75rem;
       min-height: 2.75rem;
     }
-    .site-header--dark[data-menu-ready] .site-menu {
+    /* Doubled class outranks the later ivory panel rule below; without it ivory links sat on ivory. */
+    .site-header.site-header--dark[data-menu-ready] .site-menu {
       background: var(--color-garnet-deep);
     }
     .site-header--dark .site-menu :global(.nav-link:not(.btn)) {

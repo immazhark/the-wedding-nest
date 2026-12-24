@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { pageFailures, visibleText } from "./release-smoke.mjs";
+import { headerFailures, pageFailures, robotsFailures, visibleText } from "./release-smoke.mjs";
 
 const head =
   '<link rel="canonical" href="https://theweddingnest.in/plan-your-event/">' +
@@ -39,4 +39,88 @@ test("visible Sangeet and missing home contact links fail", () => {
   const failures = pageFailures("/", home).join("\n");
   assert.match(failures, /Sangeet/);
   assert.match(failures, /tel:\+919966973113/);
+});
+
+// The site's own crawl-blocking robots.txt (training crawlers named, then everyone).
+const blocked = `User-agent: GPTBot
+Disallow: /
+
+User-agent: CCBot
+Disallow: /
+
+# Indexing disabled until the owner approves it.
+User-agent: *
+Disallow: /
+`;
+// Trimmed from the block Cloudflare prepended on theweddingnest.in (25 Dec 2026).
+const cloudflareManaged = `# BEGIN Cloudflare Managed content
+
+User-agent: *
+Content-Signal: search=yes,ai-train=no,use=reference
+Allow: /
+
+User-agent: GPTBot
+Disallow: /
+
+# END Cloudflare Managed Content
+
+${blocked}`;
+
+test("robots.txt: a crawl-blocking file passes", () => {
+  assert.deepEqual(robotsFailures(blocked), []);
+});
+
+test("robots.txt: a wildcard Allow alongside Disallow: / fails", () => {
+  const conflicting = blocked.replace(
+    "User-agent: *\nDisallow: /",
+    "User-agent: *\nAllow: /\nDisallow: /",
+  );
+  assert.match(robotsFailures(conflicting).join(), /"Allow: \/" overrides Disallow/);
+});
+
+test("robots.txt: an agent group without Disallow: / fails", () => {
+  const exempt = `User-agent: Googlebot\nDisallow: /private/\n\n${blocked}`;
+  assert.match(robotsFailures(exempt).join(), /group "Googlebot": no Disallow/);
+});
+
+test("robots.txt: Cloudflare managed injection fails although Disallow: / is present", () => {
+  assert.match(cloudflareManaged, /^Disallow: \/$/m);
+  const failures = robotsFailures(cloudflareManaged).join("\n");
+  assert.match(failures, /Allow: \/" overrides/);
+  assert.match(failures, /Content-Signal grants search/);
+  assert.match(failures, /Cloudflare managed robots\.txt is injected/);
+});
+
+test("robots.txt: a file with no wildcard group fails", () => {
+  assert.match(
+    robotsFailures("User-agent: GPTBot\nDisallow: /\n").join(),
+    /no User-agent: \* group/,
+  );
+});
+
+const goodHeaders = new Headers({
+  "x-robots-tag": "noindex, nofollow",
+  "content-security-policy": "frame-ancestors 'none'; base-uri 'self'",
+});
+
+test("response headers: noindex and frame-ancestors pass", () => {
+  assert.deepEqual(headerFailures("/", goodHeaders), []);
+});
+
+test("response headers: a missing noindex header fails unless indexing is approved", () => {
+  const h = new Headers(goodHeaders);
+  h.delete("x-robots-tag");
+  assert.match(headerFailures("/", h).join(), /x-robots-tag lacks noindex/);
+  assert.deepEqual(headerFailures("/", h, { indexing: true }), []);
+});
+
+test("response headers: a missing frame-ancestors CSP fails", () => {
+  const h = new Headers(goodHeaders);
+  h.delete("content-security-policy");
+  assert.match(headerFailures("/", h).join(), /frame-ancestors/);
+});
+
+test("HTML: a page without a noindex robots meta fails", () => {
+  const noMeta = released.replace('<meta name="robots" content="noindex, nofollow">', "");
+  assert.match(pageFailures("/plan-your-event/", noMeta).join(), /robots meta lacks noindex/);
 });

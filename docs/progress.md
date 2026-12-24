@@ -1,8 +1,17 @@
-# Project progress — updated 24 December 2026
+# Project progress — updated 25 December 2026
 
 > **Handoff rule:** update this file (and the "Current state" line in HANDOFF.md) after every merge, owner decision or change of open work, so any new agent (Claude, ChatGPT, Codex) or auditor starts from the actual latest state. Record what is merged, open, held and unverified; never an unverified PASS.
 
-## Current state — 24 December 2026 (Phase A ready; waiting on owner dashboard steps)
+## Current state — 25 December 2026 (website-only site LIVE; defect fix PR #402 awaiting release approval)
+
+- **Live:** https://theweddingnest.in serves `the-wedding-nest` at 100 % = `2101cc8f-ab26-405d-9cdc-c6def5e294af` (created 2026-12-24T11:50:53Z). The 13 HTML pages are byte-identical to a clean `PUBLIC_SITE_RELEASED=true` build of `2ba39c3`. Bindings: `ASSETS`, `ENQUIRIES_ENABLED="false"`. No secrets, no D1. Owner completed A3 and A5–A8. Read-only acceptance on 25 Dec verified A6–A8: TLS 1.2/1.3 only, certificate valid to 2027-02-22, HTTP→HTTPS 301, `www`→apex 301 keeping path and query, no loops. A5 is owner-confirmed. Full evidence and redirect matrix: [release/production-acceptance-2026-12-25.md](release/production-acceptance-2026-12-25.md).
+- **Rollback versions (verified to exist):** primary `4237914b`, then `a1764a3f`, `c52fb9b4`, candidate `2763348c`. A full rollback also needs runbook R3.
+- **Defects found at acceptance:** D1, mobile menu links ivory on ivory (1:1) on every page; this predates the launch and is also in `2763348c`. D2, Cloudflare managed robots.txt prepends `User-agent: *` / `Allow: /` / `Content-Signal: search=yes`; the old smoke check missed it. D3, Cloudflare Web Analytics beacon injected and blocked by CSP, so every page logs a console error.
+- **Open PR #402** (`fix/mobile-menu-contrast-robots-smoke`): fixes D1 (one selector in `SiteHeader.astro`), adds `menu-contrast.spec.ts` (fails on production with ratio 1), and hardens `release-smoke.mjs` robots/header checks (14/14 self-tests). Release candidate `83a46161` (alias `release-42565c4`, 0 % traffic): smoke PASS, menu contrast passes, browser QA clean. PR preview builds are design-preview mode (runbook corrected). With #402 the smoke test fails on production for D2, as intended. **Do not merge without owner release approval: merging to `main` deploys to production.**
+- **Pending owner:** release approval for #402 after the preview check. Turn off managed robots.txt (D2) and automatic Web Analytics injection (D3); Claude then re-runs the smoke test and the console check. Compare Resend DNS with the Resend dashboard (no repo baseline). Optional: HSTS.
+- **Still not done:** real-device and screen-reader checks (all browser checks were emulation). Intake (Phase C) and indexing (Phase B) stay off and NO-GO, with blockers unchanged.
+
+## Previous state — 24 December 2026 (Phase A ready; waiting on owner dashboard steps)
 
 - **Main `c6023fc` (#400); exact-main CI 50565080781 green** (verify, cross-browser-layout, secret-scan, editorial-fixtures). 0 open PRs before this docs PR; open issue #399. `git diff e398280 c6023fc` touches no file in `src/`, `public/`, configs, `package*.json` or `wrangler.jsonc`, so the candidate below is functionally current main.
 - **Owner decisions (recorded 24 Dec):** business consent confirmed; temporary home-LCP performance exception approved (#399 stays open); website-only Phase A conditionally authorized after acceptance. Indexing and automated intake stay off.

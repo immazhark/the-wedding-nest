@@ -1,6 +1,6 @@
 # Current handoff
 
-> **Latest (24 Dec 2026):** main `c6023fc`, CI 50565080781 green. Owner approved the performance exception, business consent and conditional website-only launch. Production at 100 % = `4237914b` (design preview; primary rollback target). Candidate `2763348c` smoke PASS again today. Apex has no DNS record yet (not an outage). Next: owner runs runbooks.md A3 and A5–A8; Claude runs A4, A9, A10. Indexing and intake off. See progress.md.
+> **Latest (25 Dec 2026):** https://theweddingnest.in is LIVE (website-only) on Worker `2101cc8f` = `2ba39c3` content. A5–A8 accepted; evidence in release/production-acceptance-2026-12-25.md. PR #402 fixes invisible mobile menu links and hardens the robots.txt smoke check; it awaits owner release approval (merging to main deploys to production). Owner: turn off Cloudflare managed robots.txt and Web Analytics injection. Indexing and intake off. See progress.md.
 >
 > **Earlier (20 Dec 2026, final):** #398 (`14d31a5`) and #397 (`e398280`) merged. Production on workers.dev = `a1764a3f` (design preview, rollback target). Final release candidate `2763348c…` (0 % traffic) at https://release-e398280-the-wedding-nest.mazharkhan-it.workers.dev: release smoke PASS. Publication waits on the owner: performance exception (#399), Cloudflare steps A1–A8 in `docs/release/runbooks.md`, release decision. Indexing and intake stay off. See progress.md.
 >

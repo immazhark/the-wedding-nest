@@ -5,7 +5,7 @@ Read-only facts these steps rely on (rechecked 20 Dec 2026, after #398 and #397 
 - Cloudflare account ID `622f5e5653654f07ac689d7410a7f427`. Production Worker `the-wedding-nest` (top-level config, no `--env`). **Do not touch** `the-wedding-nest-staging`.
 - `wrangler.jsonc` has no `routes`; `workers_dev` and `preview_urls` are both `true`; `ENQUIRIES_ENABLED` is `"false"`.
 - Workers Builds deploys `main` to production (build `npm run build`, deploy `npx wrangler deploy`, per `docs/deployment.md`).
-- Build-time `PUBLIC_*` variables are set in the Workers Builds settings. Wrangler cannot read them, so the owner checks them in the dashboard. They apply to every branch build, so after step A3 PR previews also show the released site (still `noindex`, intake still off).
+- Build-time `PUBLIC_*` variables are set in the Workers Builds settings. Wrangler cannot read them, so the owner checks them in the dashboard. **Corrected 25 Dec:** PR preview builds do **not** get `PUBLIC_SITE_RELEASED`. The PR #402 preview (`42565c4`) served the design-preview build: the smoke test found 7 preview-mode findings. To check a release candidate, build it with `PUBLIC_SITE_RELEASED=true` and upload it with `wrangler versions upload --preview-alias …` (0 % traffic).
 - The site's canonical host is `https://theweddingnest.in/` (apex).
 - Public DNS (1.1.1.1, rechecked 24 Dec): Cloudflare nameservers; **no** A, AAAA or CNAME record at the apex and nothing for `www`. That is why the apex does not load (browser `ERR_HTTP2_PROTOCOL_ERROR`); it is not an outage.
 - Preview-URL aliases send `x-robots-tag: noindex` (Cloudflare's own header for preview URLs); the production host sends the build's `noindex, nofollow`. Both block indexing.
