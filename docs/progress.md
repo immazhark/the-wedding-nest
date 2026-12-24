@@ -2,7 +2,16 @@
 
 > **Handoff rule:** update this file (and the "Current state" line in HANDOFF.md) after every merge, owner decision or change of open work, so any new agent (Claude, ChatGPT, Codex) or auditor starts from the actual latest state. Record what is merged, open, held and unverified; never an unverified PASS.
 
-## Current state — 25 December 2026 (website-only site LIVE; defect fix PR #402 awaiting release approval)
+## Current state — 25 December 2026 (#402 released and accepted; D3 open with owner)
+
+- **Released:** owner approved #402 at head `828aa6f`. Squash-merged 2026-12-24T23:09:36Z → **main `aa54aed`** (tree identical to the reviewed head). Exact-main CI 51683890522 green (4/4). Workers Builds deployed **`f7a596e1-bbce-4039-888a-e10d675b40fd`** at 100 % (23:10:17Z). Bindings `ASSETS`, `ENQUIRIES_ENABLED="false"`; no secrets, no D1. Provenance: a clean `PUBLIC_SITE_RELEASED=true` build of `aa54aed` gives 12 public pages and 10 JS/CSS bundles byte-identical to production.
+- **Acceptance (25 Dec): ACCEPTED.** Hardened smoke PASS. 1,419/1,419 referenced URLs 200. D1 fixed: menu links 14.84:1 on Pixel 7 and iPhone WebKit, both motion modes. With only the D3 beacon blocked: 48/48 page × device × motion checks with 0 axe violations and 0 overflow. Released planner spec: all functional tests pass. Redirects, headers, noindex, intake 503 and operator 404s all hold. Full table: [release/production-acceptance-2026-12-25.md](release/production-acceptance-2026-12-25.md).
+- **Rollback target:** `2101cc8f` (`2ba39c3`, released build), then `4237914b`, `c52fb9b4`. Not used.
+- **External findings:** D2 (managed robots.txt) **resolved**, observed 25 Dec. **D3 (Web Analytics beacon injected, blocked by CSP) still present:** one console error per page, and it fails the console gates. Owner action.
+- **Open PR #403** (`test/menu-geometry-header-invariant`): the menu-geometry test now asserts the header attachment invariant without the design-preview banner assumption, and it also runs in the `release-*` projects. Tests only.
+- **Pending owner:** turn off Web Analytics automatic injection (D3); compare Resend DNS with the dashboard; optional HSTS. Real-device and screen-reader checks are still not done. Phases B and C stay off and NO-GO.
+
+## Previous state — 25 December 2026 (website-only site LIVE; defect fix PR #402 awaiting release approval)
 
 - **Live:** https://theweddingnest.in serves `the-wedding-nest` at 100 % = `2101cc8f-ab26-405d-9cdc-c6def5e294af` (created 2026-12-24T11:50:53Z). The 13 HTML pages are byte-identical to a clean `PUBLIC_SITE_RELEASED=true` build of `2ba39c3`. Bindings: `ASSETS`, `ENQUIRIES_ENABLED="false"`. No secrets, no D1. Owner completed A3 and A5–A8. Read-only acceptance on 25 Dec verified A6–A8: TLS 1.2/1.3 only, certificate valid to 2027-02-22, HTTP→HTTPS 301, `www`→apex 301 keeping path and query, no loops. A5 is owner-confirmed. Full evidence and redirect matrix: [release/production-acceptance-2026-12-25.md](release/production-acceptance-2026-12-25.md).
 - **Rollback versions (verified to exist):** primary `4237914b`, then `a1764a3f`, `c52fb9b4`, candidate `2763348c`. A full rollback also needs runbook R3.
