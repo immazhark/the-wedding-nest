@@ -1,6 +1,6 @@
 # Performance exception request — home LCP (20 Dec 2026)
 
-**Status: requested, not approved.** The directive budget is LCP ≤ 1.8 s. The home page does not
+**Status: approved by the owner (recorded 24 Dec 2026) as a temporary exception for the website-only launch; the budget is not met and #399 stays open.** The directive budget is LCP ≤ 1.8 s. The home page does not
 meet it; every other measured page does or is close.
 
 ## Measurements

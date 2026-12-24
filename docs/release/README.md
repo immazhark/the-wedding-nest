@@ -1,5 +1,7 @@
 # Release readiness — website-only publication, 21 Dec 2026
 
+> **24 Dec 2026 status:** #398, #397 and #400 are merged (main `c6023fc`). Checklist items 3 and 4 are done (performance exception approved, merges done). Remaining: items 1–2 (owner review, brochures), then 5–7 via [runbooks.md](runbooks.md) A3–A10. The sections below are the 20 Dec record; current versions and rollback target are in `docs/progress.md`.
+
 Prepared 20 Dec 2026. Nothing in this package has been executed against production: no merge, no
 domain, no DNS change, no indexing, no intake, no database change.
 
