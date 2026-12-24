@@ -1,4 +1,4 @@
-# Publication phases and runbooks (updated 20 Dec 2026)
+# Publication phases and runbooks (updated 24 Dec 2026)
 
 Read-only facts these steps rely on (rechecked 20 Dec 2026, after #398 and #397 merged):
 
@@ -7,13 +7,14 @@ Read-only facts these steps rely on (rechecked 20 Dec 2026, after #398 and #397 
 - Workers Builds deploys `main` to production (build `npm run build`, deploy `npx wrangler deploy`, per `docs/deployment.md`).
 - Build-time `PUBLIC_*` variables are set in the Workers Builds settings. Wrangler cannot read them, so the owner checks them in the dashboard. They apply to every branch build, so after step A3 PR previews also show the released site (still `noindex`, intake still off).
 - The site's canonical host is `https://theweddingnest.in/` (apex).
-- Public DNS (1.1.1.1, 20 Dec): Cloudflare nameservers; **no** A, AAAA, MX, TXT, CNAME or CAA record at the apex; nothing for `www`.
+- Public DNS (1.1.1.1, rechecked 24 Dec): Cloudflare nameservers; **no** A, AAAA or CNAME record at the apex and nothing for `www`. That is why the apex does not load (browser `ERR_HTTP2_PROTOCOL_ERROR`); it is not an outage.
+- Preview-URL aliases send `x-robots-tag: noindex` (Cloudflare's own header for preview URLs); the production host sends the build's `noindex, nofollow`. Both block indexing.
 
 ## Phase A — website-only (conditional GO)
 
 | | |
 |---|---|
-| Gates | Merges #398 and #397: **done**. Still owner-only: performance exception, domain attachment, final release decision |
+| Gates | Merges #398, #397, #400: **done**. Performance exception and business consent: **approved** (24 Dec). Still owner-only: domain attachment (A3–A8), final release decision |
 | Build config | `PUBLIC_SITE_RELEASED=true`. `PUBLIC_ENQUIRIES_ENABLED`, `PUBLIC_TURNSTILE_SITE_KEY` and `PUBLIC_ALLOW_INDEXING` **unset** |
 | Runtime config | `ENQUIRIES_ENABLED=false` (from `wrangler.jsonc`, unchanged). No secrets, no D1 |
 | Acceptance | `node scripts/release-smoke.mjs https://theweddingnest.in` prints PASS. HTTPS is valid. `www` redirects to the apex with 301. `x-robots-tag: noindex` is still sent |
@@ -38,8 +39,10 @@ the URL after `dash.cloudflare.com/`). If another account is selected, switch ac
 - *Settings → Domains & Routes*: only the `workers.dev` and Preview URLs entries. No custom domain.
 
 **A2 — record the rollback version. Claude:** `npx wrangler deployments list --name the-wedding-nest`.
-The version at 100 % at this moment is the primary rollback target: on 20 Dec this is
-`a1764a3f-9ed9-413c-a52c-7d94adeb21e8` (the `e398280` design-preview build, with the #398 button fix). Fallback: `8c1ad416-d0eb-4c2d-8e1d-ec9e07e15517` (the 16 Dec build).
+The version at 100 % at this moment is the primary rollback target: on 24 Dec this is
+`4237914b-b342-4112-bfb9-23ba38342b79` (created 01:29:19Z on 20 Dec, 42 s after #400 merged: the
+docs-only `c6023fc` design-preview build). Every docs merge redeploys, so re-read it here. Fallbacks:
+`a1764a3f-9ed9-413c-a52c-7d94adeb21e8` (`e398280`, same code), then `8c1ad416-d0eb-4c2d-8e1d-ec9e07e15517` (16 Dec).
 
 **A3 — set the one build variable.** *Settings → Build → Variables and secrets → Add*:
 name `PUBLIC_SITE_RELEASED`, value `true`, type text (not a secret). Save. Do **not** add any
@@ -107,7 +110,7 @@ about a minute.
   4. DNS: confirm the records recorded in A5 are unchanged.
 - **R2 — deployment (Claude, or Dashboard → Deployments → that version → Deploy):**
   1. `npx wrangler rollback <A2 version> --name the-wedding-nest --message "release rollback"`
-     (fallback `8c1ad416-d0eb-4c2d-8e1d-ec9e07e15517`).
+     (fallbacks `a1764a3f-9ed9-413c-a52c-7d94adeb21e8`, `8c1ad416-d0eb-4c2d-8e1d-ec9e07e15517`).
   2. Check: `npx wrangler deployments list --name the-wedding-nest` shows it at 100 %.
   3. Check: `node scripts/release-smoke.mjs https://the-wedding-nest.mazharkhan-it.workers.dev`
      reports the 7 pre-launch findings again (the expected pre-launch state).

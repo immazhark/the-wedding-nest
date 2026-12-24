@@ -5,6 +5,7 @@ must be recorded before connecting the production domain or enabling real custom
 
 | Decision | Current position | Needed from the business |
 | --- | --- | --- |
+| Website-only launch (24 Dec 2026) | Owner confirmed business consent, approved the temporary home-LCP performance exception (#399 stays open) and conditionally authorized website-only (Phase A) publication after acceptance. Indexing and automated intake stay disabled. | Run Phase A steps A3–A8 in the Cloudflare dashboard, then give the final release decision after A10. |
 | Enquiry handling | D1 stores the enquiry and its outbox event; no notifications are sent. Owner selected WhatsApp +91 86867 73095 and email theweddingnest.events@gmail.com on 24 November 2026. | Confirm the operating handler/backup, routing between channels and provider/cost before activation. |
 | Privacy contact | Owner approved theweddingnest.events@gmail.com on 24 November 2026 for access, correction and deletion requests. | Implement and review the full notice and authenticated handling process before live intake. |
 | Retention | Owner approved 90 days after an enquiry is explicitly marked unsuccessful on 24 November 2026. No production cleanup is active. | Migration 0003 and dormant primitives implement the explicit unsuccessful clock. Review pending-delivery holds, operator authority and booked-client rules before activation. |
