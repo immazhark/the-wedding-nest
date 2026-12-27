@@ -74,12 +74,12 @@ export default defineConfig({
           // Approved public website with intake off (PUBLIC_SITE_RELEASED=true).
           {
             name: "release-desktop",
-            testMatch: /planner-release/,
+            testMatch: /planner-release|menu-geometry/,
             use: { ...devices["Desktop Chrome"], baseURL: `http://localhost:${RELEASE_PORT}` },
           },
           {
             name: "release-mobile",
-            testMatch: /planner-release/,
+            testMatch: /planner-release|menu-geometry/,
             use: { ...devices["Pixel 7"], baseURL: `http://localhost:${RELEASE_PORT}` },
           },
         ]
