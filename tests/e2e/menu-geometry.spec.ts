@@ -1,6 +1,8 @@
 import { expect, test } from "@playwright/test";
 
-test("open mobile menu tracks the header when a narrow viewport reflows", async ({ page }) => {
+test("open mobile menu stays attached to the header bottom across viewport reflows", async ({
+  page,
+}) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.setViewportSize({ width: 700, height: 650 });
   await page.goto("/");
@@ -14,12 +16,16 @@ test("open mobile menu tracks the header when a narrow viewport reflows", async 
       return Math.abs(menu.getBoundingClientRect().top - header.getBoundingClientRect().bottom);
     });
   await expect.poll(gap).toBeLessThanOrEqual(2);
-  const before = (await header.boundingBox())!;
+  // Natural reflow. The header height may or may not change here (only the design-preview banner wraps).
   await page.setViewportSize({ width: 320, height: 650 });
   await expect(menu).toHaveAttribute("data-open", "");
   await expect.poll(gap).toBeLessThanOrEqual(2);
-  const after = (await header.boundingBox())!;
-  expect(Math.abs(after.y + after.height - before.y - before.height)).toBeGreaterThan(1);
+  // Forced reflow, the same in every build mode: grow the header (the menu is now detached by the
+  // growth), then resize so the menu must re-measure and re-attach.
+  await header.evaluate((element: HTMLElement) => (element.style.paddingBottom = "48px"));
+  expect(await gap()).toBeGreaterThan(40);
+  await page.setViewportSize({ width: 360, height: 650 });
+  await expect.poll(gap).toBeLessThanOrEqual(2);
   await page.setViewportSize({ width: 700, height: 650 });
   await expect.poll(gap).toBeLessThanOrEqual(2);
   await page.keyboard.press("Escape");
