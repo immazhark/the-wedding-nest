@@ -4,11 +4,13 @@
 
 ## Current state — 28 December 2026 (post-release audit; D3 and D4 open)
 
-- **Production unchanged and re-verified:** `f7a596e1` at 100 % = main `aa54aed`; exact-main CI green; 13 pages byte-identical to a clean release build; hardened smoke PASS on the apex and workers.dev; mobile menu 15.77:1 on all 13 pages (emulated Pixel 7 and iPhone 14). D1 and D2 stay closed. Evidence: [release/post-release-audit-2026-12-28.md](release/post-release-audit-2026-12-28.md).
+- **Released:** #403 (tests only) → main `00822ff`, production `de2586a9` at 100 %. Rollback target `f7a596e1` (`aa54aed`). #404 (docs only) follows and rebuilds the same site; its evidence is on that PR.
+- **Acceptance (28 Dec):** smoke PASS; acceptance specs 82/82 on workers.dev; 58 passed and 24 failed on the apex, all 24 only because of D3. 13 pages were byte-identical to a clean build of `aa54aed`. Mobile menu 15.77:1. Home LCP 2,686 ms, budget still not met (#399). Emulated browsers only. Evidence: [release/production-acceptance-2026-12-25.md](release/production-acceptance-2026-12-25.md).
+- **Owner decisions (28 Dec):** website-only release approved. Indexing and automated intake stay disabled. CSP relaxation and new paid services not approved. HSTS deferred.
 - **D3 root cause confirmed:** Cloudflare's edge injects its own Web Analytics beacon on the zone; it is not in the repository, Zaraz or the browser. CSP blocks it. Owner fix: a Configuration Rule with "Disable Real User Monitoring".
 - **D4 new, not attributed:** the owner saw 406 HTTP 5xx in 24 h. Only the deliberate 503 on `POST /api/enquiry` reproduces, and known QA explains tens at most. The breakdown needs zone-analytics read access.
-- **Open PRs:** #403 (menu-geometry test, CI green) and the docs PR for this audit, which also carries the unmerged 25 Dec #402 acceptance record. Merging either redeploys production.
-- **Pending owner:** D3 rule, D4 access, physical-device and screen-reader checks, Resend DNS comparison, optional HSTS. Phases B and C stay off and NO-GO.
+- **Open actions:** one register, [release/post-launch-backlog.md](release/post-launch-backlog.md).
+- **Pending owner:** D3 rule (owner is handling it), D4 read access, physical-device and screen-reader checks, Resend DNS comparison. Phases B and C stay off and NO-GO.
 
 ## Previous state — 25 December 2026 (#402 released and accepted; D3 open with owner)
 
