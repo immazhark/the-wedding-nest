@@ -1,6 +1,8 @@
 # Current handoff
 
-> **Latest (25 Dec 2026, release):** #402 released: main `aa54aed`, production Worker `f7a596e1` at 100 %, exact-main CI 51683890522 green. Acceptance ACCEPTED (smoke PASS, mobile menu fixed at 14.84:1, 0 axe violations). D2 resolved. D3 (Cloudflare Web Analytics injection) still open with the owner. PR #403 (menu-geometry test, both build modes) open. Rollback target `2101cc8f`. Indexing and intake off. See progress.md.
+> **Latest (28 Dec 2026):** post-release audit done, production unchanged (`f7a596e1` = `aa54aed`). D3 confirmed as Cloudflare edge injection (owner: Configuration Rule, Disable Real User Monitoring). D4 (406 HTTP 5xx in 24 h) open: needs zone-analytics read access. Open PRs: #403 and the audit docs PR. Indexing and intake off. See release/post-release-audit-2026-12-28.md.
+>
+> **Earlier (25 Dec 2026, release):** #402 released: main `aa54aed`, production Worker `f7a596e1` at 100 %, exact-main CI 51683890522 green. Acceptance ACCEPTED (smoke PASS, mobile menu fixed at 14.84:1, 0 axe violations). D2 resolved. D3 (Cloudflare Web Analytics injection) still open with the owner. PR #403 (menu-geometry test, both build modes) open. Rollback target `2101cc8f`. Indexing and intake off. See progress.md.
 >
 > **Earlier (25 Dec 2026):** https://theweddingnest.in is LIVE (website-only) on Worker `2101cc8f` = `2ba39c3` content. A5–A8 accepted; evidence in release/production-acceptance-2026-12-25.md. PR #402 fixes invisible mobile menu links and hardens the robots.txt smoke check; it awaits owner release approval (merging to main deploys to production). Owner: turn off Cloudflare managed robots.txt and Web Analytics injection. Indexing and intake off. See progress.md.
 >

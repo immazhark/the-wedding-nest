@@ -1,8 +1,16 @@
-# Project progress — updated 25 December 2026
+# Project progress — updated 28 December 2026
 
 > **Handoff rule:** update this file (and the "Current state" line in HANDOFF.md) after every merge, owner decision or change of open work, so any new agent (Claude, ChatGPT, Codex) or auditor starts from the actual latest state. Record what is merged, open, held and unverified; never an unverified PASS.
 
-## Current state — 25 December 2026 (#402 released and accepted; D3 open with owner)
+## Current state — 28 December 2026 (post-release audit; D3 and D4 open)
+
+- **Production unchanged and re-verified:** `f7a596e1` at 100 % = main `aa54aed`; exact-main CI green; 13 pages byte-identical to a clean release build; hardened smoke PASS on the apex and workers.dev; mobile menu 15.77:1 on all 13 pages (emulated Pixel 7 and iPhone 14). D1 and D2 stay closed. Evidence: [release/post-release-audit-2026-12-28.md](release/post-release-audit-2026-12-28.md).
+- **D3 root cause confirmed:** Cloudflare's edge injects its own Web Analytics beacon on the zone; it is not in the repository, Zaraz or the browser. CSP blocks it. Owner fix: a Configuration Rule with "Disable Real User Monitoring".
+- **D4 new, not attributed:** the owner saw 406 HTTP 5xx in 24 h. Only the deliberate 503 on `POST /api/enquiry` reproduces, and known QA explains tens at most. The breakdown needs zone-analytics read access.
+- **Open PRs:** #403 (menu-geometry test, CI green) and the docs PR for this audit, which also carries the unmerged 25 Dec #402 acceptance record. Merging either redeploys production.
+- **Pending owner:** D3 rule, D4 access, physical-device and screen-reader checks, Resend DNS comparison, optional HSTS. Phases B and C stay off and NO-GO.
+
+## Previous state — 25 December 2026 (#402 released and accepted; D3 open with owner)
 
 - **Released:** owner approved #402 at head `828aa6f`. Squash-merged 2026-12-24T23:09:36Z → **main `aa54aed`** (tree identical to the reviewed head). Exact-main CI 51683890522 green (4/4). Workers Builds deployed **`f7a596e1-bbce-4039-888a-e10d675b40fd`** at 100 % (23:10:17Z). Bindings `ASSETS`, `ENQUIRIES_ENABLED="false"`; no secrets, no D1. Provenance: a clean `PUBLIC_SITE_RELEASED=true` build of `aa54aed` gives 12 public pages and 10 JS/CSS bundles byte-identical to production.
 - **Acceptance (25 Dec): ACCEPTED.** Hardened smoke PASS. 1,419/1,419 referenced URLs 200. D1 fixed: menu links 14.84:1 on Pixel 7 and iPhone WebKit, both motion modes. With only the D3 beacon blocked: 48/48 page × device × motion checks with 0 axe violations and 0 overflow. Released planner spec: all functional tests pass. Redirects, headers, noindex, intake 503 and operator 404s all hold. Full table: [release/production-acceptance-2026-12-25.md](release/production-acceptance-2026-12-25.md).

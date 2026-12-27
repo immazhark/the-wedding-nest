@@ -10,10 +10,11 @@
 | 6 | Phase C — automated intake (production D1, Turnstile, Access, migrations 0006/0007 rehearsal) | [runbooks.md](runbooks.md#phase-c--automated-enquiry-intake-no-go) | Owner gates M05/M06/M08/M10 |
 | 7 | Physical-device and real screen-reader pass (VoiceOver iOS, TalkBack Android) | [accessibility.md](accessibility.md) | Engineering, with a device |
 | 8 | Non-bridal makeup and Valima team photographs (none exist yet) | `docs/qa/OWNER-FEEDBACK-CLOSURE-10-DEC.md` | Owner supplies media |
-| 9 | D3: turn off Cloudflare Web Analytics automatic injection (beacon blocked by CSP; one console error per page; fails the console gates) | [production-acceptance-2026-12-25.md](production-acceptance-2026-12-25.md) | Owner (dashboard) |
+| 9 | D3: turn off Cloudflare Web Analytics automatic injection with a Configuration Rule, Disable Real User Monitoring (beacon blocked by CSP; one console error per page; fails the console gates) | [production-acceptance-2026-12-25.md](production-acceptance-2026-12-25.md) | Owner (dashboard) |
 | 10 | `menu-geometry` banner assumption: the test asserts the header attachment invariant in both build modes | PR #403 | Engineering (merge when CI is green) |
 | 11 | Compare Resend DNS (`send` MX/SPF, `resend._domainkey`) with the Resend dashboard; no DMARC record | [production-acceptance-2026-12-25.md](production-acceptance-2026-12-25.md) | Owner |
 | 12 | HSTS (off; do not preload yet) | [deployment.md](../deployment.md) | Owner decision |
 | 13 | Minor: `/404` returns 200 (the not-found page itself); unknown paths return 404 correctly | Acceptance 25 Dec | Engineering, low |
+| 14 | D4: 406 HTTP 5xx in 24 h, not attributed. Run the path/host/status/hour query | [post-release-audit-2026-12-28.md](post-release-audit-2026-12-28.md) | Owner (read access), then engineering |
 
 Closed 25 Dec: D1 mobile menu contrast (released in `aa54aed`); D2 managed robots.txt (resolved on the zone; the hardened smoke check passes).
