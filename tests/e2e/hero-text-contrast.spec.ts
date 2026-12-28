@@ -8,7 +8,7 @@ const HEROES = [
 ];
 
 for (const { path, copy } of HEROES) {
-  for (const width of [320, 412, 768, 1440]) {
+  for (const width of [320, 360, 390, 412, 480, 768, 1024, 1440, 1920]) {
     test(`hero text on ${path} meets AA over the photograph at ${width}px`, async ({
       page,
       isMobile,
@@ -91,8 +91,7 @@ for (const { path, copy } of HEROES) {
         },
         { png: shot.toString("base64"), lines },
       );
-      // Allow isolated specular points (a lamp or crystal), never a patch of a line.
-      expect(Math.max(...failing)).toBeLessThan(0.01);
+      expect(Math.max(...failing), "share of failing pixels in the worst line").toBe(0);
     });
   }
 }
