@@ -123,7 +123,7 @@
   z-index: -1;
   inset: 0 -50vw;
   pointer-events: none;
-  background: linear-gradient(to bottom, rgb(11 17 14 / 0.79) 14rem, rgb(11 17 14 / 0.52) 24rem);
+  background: linear-gradient(to bottom, rgb(11 17 14 / 0.79) 14rem, rgb(11 17 14 / 0.56) 24rem);
   mask-image: linear-gradient(
     to bottom,
     transparent,
@@ -136,7 +136,7 @@
   .svc-hero-full .svc-hero-copy::before {
     background: linear-gradient(
       to right,
-      rgb(11 17 14 / 0.5) calc(50vw + 34rem),
+      rgb(11 17 14 / 0.54) calc(50vw + 34rem),
       transparent calc(50vw + 58rem)
     );
   }

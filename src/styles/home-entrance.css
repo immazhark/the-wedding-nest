@@ -86,7 +86,7 @@
   .grand-copy-inner::before {
     background: linear-gradient(
       to right,
-      rgb(11 17 14 / 0.56) calc(50vw + 34rem),
+      rgb(11 17 14 / 0.6) calc(50vw + 34rem),
       transparent calc(50vw + 66rem)
     );
   }
