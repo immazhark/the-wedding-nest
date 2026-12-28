@@ -94,7 +94,7 @@ const CSP_REPORT_ONLY = [
 const SECURITY_HEADERS = [
   "X-Content-Type-Options: nosniff",
   "Referrer-Policy: strict-origin-when-cross-origin",
-  "Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()",
+  "Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()",
   "Content-Security-Policy: frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'",
   "Cross-Origin-Opener-Policy: same-origin",
   // Report-only: zero violations measured in Chromium desktop/mobile on the normal build, but the

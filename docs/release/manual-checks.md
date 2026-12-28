@@ -56,17 +56,6 @@ for p in / /plan-your-event/; do curl -s -A "$UA" "https://theweddingnest.in$p" 
 
 Then run the console gates in `tests/e2e/planner-release.spec.ts` against the apex. They must pass with the CSP and the tests unchanged.
 
-## 5. D4 — 406 HTTP 5xx in 24 hours
+## 5. D4 — repeat check of HTTP 5xx
 
-**Without a token (owner):** Cloudflare dashboard → `theweddingnest.in` → Analytics → HTTP traffic. Select the 24 hours in question, filter by edge status code 5xx, and send screenshots of the breakdown by path, host, status code and method.
-
-**With a token:** a token limited to *Zone → Analytics → Read* for this one zone, set in the shell as `CF_ANALYTICS_TOKEN` and never committed. Run the query in [production-acceptance-2026-12-25.md](production-acceptance-2026-12-25.md) (D4) for one 24-hour window at a time, starting with the window in which the owner saw 406. It has not been run, so confirm the field names against the live schema.
-
-Classify every row; the counts must add up to the total:
-
-| Row | Class | Action |
-|---|---|---|
-| `POST /api/enquiry`, 503 | Intentional refusal while intake is off | None. Record the count |
-| `/api/enquiry`, 500 | Application failure (the catch-all) | Reproduce with a failing test, then fix |
-| Any path, 520–530 | Cloudflare edge or routing failure | Compare the hour with the domain set-up on 24 Dec; investigate any later hour |
-| Any other path, 5xx | Application or asset failure | Investigate |
+**D4 was closed on 28 Dec 2026.** Evidence: [production-acceptance-2026-12-25.md](production-acceptance-2026-12-25.md). To repeat: Cloudflare dashboard → `theweddingnest.in` → Analytics → HTTP traffic, last 24 hours, edge status 5xx, split by status code, host and path. Classify the rows with the [operations runbook](../operations-runbook.md#reading-http-5xx-in-cloudflare-analytics). Reopen D4 for any 530 on the apex or `www`, or any 5xx outside `/api/enquiry`.

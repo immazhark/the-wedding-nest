@@ -15,9 +15,8 @@ This is the one register of open actions. Item numbers are stable; closed items 
 | 11 | Compare Resend DNS (`send` MX/SPF, `resend._domainkey`) with the Resend dashboard; no DMARC record | [manual-checks.md](manual-checks.md) | Owner |
 | 12 | HSTS: deferred by the owner on 28 Dec | [deployment.md](../deployment.md) | Deferred |
 | 13 | Minor: `/404` returns 200 (the not-found page itself); unknown paths return 404 correctly | Acceptance 25 Dec | Engineering, low |
-| 14 | D4: 406 HTTP 5xx in 24 h, not attributed. Run the path/host/status/hour query | [manual-checks.md](manual-checks.md) | Owner (read access), then engineering |
 | 15 | The report-only CSP header has no `report-to`, so WebKit ignores it and logs a notice. Decide with CSP enforcement (A07); do not add a reporting service without approval | [production-acceptance-2026-12-25.md](production-acceptance-2026-12-25.md) | Owner decision |
 
 Closed 25 Dec: D1 mobile menu contrast (released in `aa54aed`); D2 managed robots.txt (resolved on the zone; the hardened smoke check passes).
 
-Closed 28 Dec: item 9, D3 (owner's Cloudflare rule; 88 acceptance tests passed on the apex, 0 failed); item 10, `menu-geometry` banner assumption (#403, `00822ff`).
+Closed 28 Dec: item 14, D4 (413 HTTP 5xx on 24–25 Dec: 402 edge DNS errors and 11 expected refusals; no application failure); item 9, D3 (owner's Cloudflare rule; 88 acceptance tests passed on the apex, 0 failed); item 10, `menu-geometry` banner assumption (#403, `00822ff`).

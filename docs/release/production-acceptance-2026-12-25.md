@@ -22,6 +22,28 @@ Results in the 25 Dec sections were observed directly on 25 Dec 2026 unless it i
 - **Browser requests (by 02:25:22):** 39 of 39 checks passed (13 pages; desktop Chromium, Pixel 7, iPhone 14 WebKit): no third-party request, no `/cdn-cgi/rum` request, no CSP refusal in the console.
 - **Acceptance on the apex (from 02:23:21):** 91 tests, **88 passed, 0 failed, 3 skipped** (mobile-only tests on desktop). All 24 console gates that failed before now pass; they include axe and overflow. The earlier record says 82 passed and 3 skipped; its exact test list was not recorded, so this run used the larger set: all six acceptance specs, without `planner-release` on WebKit.
 
+**Owner's manual check (28 Dec):** the rule is active for all incoming requests; the home page console shows no CSP, beacon or JavaScript error; with the browser cache off, no request matches `beacon`. One `Permissions-Policy` warning remained (below).
+
+### D4 closed — no application failure
+
+| Class | 24–25 Dec | Latest 24 h (28 Dec) | Origin |
+|---|---|---|---|
+| HTTP 530, DNS error | 402 | 0 | Cloudflare edge; the Worker did not answer |
+| HTTP 503, all on `/api/enquiry` | 11 | 7 | Expected refusal while intake is off |
+| Any other 5xx | 0 | 0 | — |
+| **Total** | **413** | **7** | |
+
+The counts are the owner's dashboard readings. The first report of 406 was an earlier reading. Implementation evidence:
+
+- **503 is deliberate:** `src/worker/enquiry.ts` answers every POST with 503 `enquiries_disabled` unless `ENQUIRIES_ENABLED` is exactly `"true"`. The live version has `"false"`, and a live POST returned that body (02:54:55 UTC). Unit tests cover it. Unexpected errors have a different status and log outcome (500, `internal_error`).
+- **Visitors do not cause it:** the released planner is contact-only. Its test completes the whole planner and fails on any non-GET or `/api/` request; it passed on the apex, desktop and mobile. Our own checks do POST: each smoke run makes one.
+- **Limit:** the exact cause of each 530 was not established. They fall in the period when the domains were set up, and some requests were for hostnames that were never published. Unknown hostnames do not resolve now, and there is no wildcard DNS record.
+- **Suspicious requests:** they targeted unintended hostnames and development paths. No successful exploitation was established. This is not a complete security assessment.
+
+### Obsolete `interest-cohort` directive
+
+The warning came from our own header (`src/lib/site/seo-files.ts`). The feature was withdrawn, so browsers reject the name and the directive protected nothing. Only that directive is removed; camera, microphone, geolocation, payment and USB stay denied. A unit test now checks the exact header.
+
 ### Findings from the wider WebKit run
 
 An extra run also put `planner-release` on emulated WebKit, which the project configuration excludes. No site regression was found:
@@ -74,7 +96,7 @@ The docs-only merge of #404 rebuilds the same site. Its commit, CI run and versi
 - **Likely reason it is on:** Cloudflare documents that Free-plan zones get RUM [enabled automatically](https://developers.cloudflare.com/speed/observatory/). That fits the site not being in the account's Web Analytics list, but the zone setting itself was not read.
 - **Recommended fix (owner):** a Configuration Rule on the zone with [Disable Real User Monitoring](https://developers.cloudflare.com/rules/configuration-rules/settings/), for all incoming requests. Do not add the host to the CSP.
 
-### D4 — 406 HTTP 5xx in 24 hours: open, not attributed
+### D4 — 406 HTTP 5xx in 24 hours: open, not attributed (closed later on 28 Dec, see above)
 
 - **Confirmed:** the only 5xx reproduced on production is the deliberate 503 from `POST /api/enquiry`. With intake off, the code has one other 5xx path, a catch-all 500. Pages, assets, unknown paths, wrong methods and redirects gave none. A 55-second Worker tail saw no invocations.
 - **QA explains only part:** each smoke run makes one refused POST and the 24 Dec crawl made two. The QA found in this computer's session logs adds up to tens, not 406.

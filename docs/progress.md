@@ -8,7 +8,7 @@
 
 **Rollback:** `npx wrangler rollback de2586a9-a168-4a3c-a52d-1f4457612b44 --name the-wedding-nest --message "release rollback"` (then `f7a596e1`). It serves the same pages as the current version. Full steps: [runbooks.md](release/runbooks.md#rollback-runbook).
 
-**Verified after #404:** exact-main CI green; smoke PASS on the apex and workers.dev; all 13 pages and robots.txt byte-identical before and after; redirects, noindex, CSP, menu and the 503 intake refusal correct. **D3 closed** after the owner's Cloudflare rule: 88 acceptance tests passed, 0 failed, 3 skipped, and no analytics request on any of the 13 pages. Not a full acceptance while D4 and the physical-device checks are open. Evidence: [release/production-acceptance-2026-12-25.md](release/production-acceptance-2026-12-25.md).
+**Verified after #404:** exact-main CI green; smoke PASS on the apex and workers.dev; all 13 pages and robots.txt byte-identical before and after; redirects, noindex, CSP, menu and the 503 intake refusal correct. **D3 closed** after the owner's Cloudflare rule: 88 acceptance tests passed, 0 failed, 3 skipped, and no analytics request on any of the 13 pages. **D4 closed:** 402 edge DNS errors and 11 expected refusals on 24–25 Dec, no application failure. Not a full acceptance while the physical-device and screen-reader checks are open. Evidence: [release/production-acceptance-2026-12-25.md](release/production-acceptance-2026-12-25.md).
 
 **Owner approvals and exact scope (28 Dec):**
 - Website-only publication: approved. #404 merge and its redeployment: approved and used.
@@ -18,14 +18,13 @@
 **Open pull requests (none may be merged without a release approval):**
 - **#406** — serves the four remaining film posters as AVIF/WebP (recovered from the lost WIP `4edb417`).
 - **#407** — starts the home motion after the hero photograph has loaded. Small gain (55–204 ms, ranges overlap).
-- **The PR that carries this record** — documentation and one test-race fix; no site code.
+- **#408** — this record, one test-race fix, and removal of the obsolete `interest-cohort` header directive. The owner's 28 Dec directive asks to integrate it.
 - Closed without merging: #405 (hero preload), slower with throttling really applied. Measurements are on #399.
 
 **Unresolved:**
-- **D4:** 406 HTTP 5xx in 24 hours, not attributed. Needs the owner's analytics view or a read-only token.
 - **#399:** home LCP over the 1.8 s budget (exception approved, due 3 Jan 2027).
 
-**Pending owner actions:** release decision on the open pull requests, D4 screenshots or token, phone and screen-reader checks, Resend comparison. All steps: [release/manual-checks.md](release/manual-checks.md).
+**Pending owner actions:** release decision on #406 and #407, phone and screen-reader checks, Resend comparison. All steps: [release/manual-checks.md](release/manual-checks.md).
 
 **Next task without the owner:** get #406 and #407 ready for release review, then test preloading one font instead of two for #399 (fonts are the largest remaining delay to first paint; the result needs a design review). All other open actions: [release/post-launch-backlog.md](release/post-launch-backlog.md).
 

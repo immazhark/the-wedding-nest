@@ -91,6 +91,15 @@ describe("indexing switch keeps robots.txt, X-Robots-Tag and meta robots in step
       expect(h).toContain("https://challenges.cloudflare.com");
     }
   });
+
+  // Browsers warn about unknown features; interest-cohort (FLoC) was withdrawn.
+  it("denies exactly the supported sensitive features in Permissions-Policy", () => {
+    for (const mode of [true, false]) {
+      expect(headersFile(mode).match(/Permissions-Policy: .*/g)).toEqual([
+        "Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()",
+      ]);
+    }
+  });
 });
 
 describe("AI crawler policy (owner decision; default leaves behaviour unchanged)", () => {

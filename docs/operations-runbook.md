@@ -47,6 +47,18 @@ Delivery state lives in the `outbox` table: held rows carry `held_reason`; opera
 
 Worker observability is enabled in `wrangler.jsonc`. Application logs carry fixed event and outcome codes only (no payloads, emails, tokens or enquiry IDs). Provider request-log retention and access are separate settings and are **UNVERIFIED** (read them back in the Cloudflare dashboard before live intake). No alert rules exist yet. Minimum set for the owner to create in Cloudflare notifications (no paid add-on assumed; confirm plan): elevated Worker error rate, D1 error rate, deployment failure. Check the operator delivery overview weekly for held or old pending rows.
 
+### Reading HTTP 5xx in Cloudflare analytics
+
+Always split 5xx by status code, host and path before calling it a fault. A total alone does not separate refusals from failures.
+
+| Row | Log `outcome` | Meaning | Action |
+| --- | --- | --- | --- |
+| `POST /api/enquiry`, 503, intake off | `enquiries_disabled` | Expected refusal. Our own smoke test makes one per run | None. Do not change the status to improve the numbers |
+| `/api/enquiry`, 503, intake on | `not_configured` or `*_unavailable` | Unexpected | Investigate |
+| `/api/enquiry`, 500 | `internal_error` | Application failure | Reproduce with a failing test, then fix |
+| Any host, 530 | none (Cloudflare edge; the Worker did not answer) | DNS or routing error | Check the hostname and hour against DNS changes |
+| Any other 5xx | varies | Unexpected | Investigate |
+
 ## 8. Data minimisation
 
 Store only what the enquiry form collects; unsuccessful enquiries are deleted 90 days after disposition by a future owner-approved job ([privacy-retention](privacy-retention.md)). Deletion is not active. No analytics or third-party tracking scripts are used on the site.
