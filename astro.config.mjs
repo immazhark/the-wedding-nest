@@ -96,15 +96,21 @@ const seoFiles = {
   },
 };
 
-// The header's classic inline script runs before first paint (no layout shift); Astro does not
-// hash is:inline scripts, so derive its hash from the source and keep the CSP hash-based.
-const headerScript = readFileSync(
-  new URL("./src/components/SiteHeader.astro", import.meta.url),
-  "utf8",
-).match(/<script is:inline>([\s\S]*?)<\/script>/)?.[1];
-if (!headerScript) throw new Error("SiteHeader inline script not found for its CSP hash.");
-/** @type {`sha256-${string}`} */
-const headerScriptHash = `sha256-${createHash("sha256").update(headerScript).digest("base64")}`;
+// Two classic inline scripts must run before first paint: the header's (no layout shift) and the home
+// page's (#399). Astro does not hash is:inline scripts, so derive each hash from its source and keep
+// the CSP hash-based.
+/** @type {(file: string) => `sha256-${string}`} */
+const inlineScriptHash = (file) => {
+  const script = readFileSync(new URL(file, import.meta.url), "utf8").match(
+    /<script is:inline>([\s\S]*?)<\/script>/,
+  )?.[1];
+  if (!script) throw new Error(`${file}: inline script not found for its CSP hash.`);
+  return `sha256-${createHash("sha256").update(script).digest("base64")}`;
+};
+const inlineScriptHashes = [
+  inlineScriptHash("./src/components/SiteHeader.astro"),
+  inlineScriptHash("./src/pages/index.astro"),
+];
 
 // Static-first build served by Cloudflare Workers Static Assets (see wrangler.jsonc).
 export default defineConfig({
@@ -124,10 +130,10 @@ export default defineConfig({
   security: {
     csp: enquiries
       ? {
-          scriptDirective: { resources: ["'self'", TURNSTILE], hashes: [headerScriptHash] },
+          scriptDirective: { resources: ["'self'", TURNSTILE], hashes: inlineScriptHashes },
           directives: [`frame-src ${TURNSTILE}`],
         }
-      : { scriptDirective: { hashes: [headerScriptHash] } },
+      : { scriptDirective: { hashes: inlineScriptHashes } },
   },
   integrations: [seoFiles],
   vite: {
