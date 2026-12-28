@@ -35,3 +35,42 @@ for (const path of [
     expect(cut).toEqual([]);
   });
 }
+
+test("text at 200 % on a 320 px screen: no sideways scroll, menu button and choices stay whole", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/plan-your-event/");
+  await page.addStyleTag({ content: "html { font-size: 200% !important; }" });
+  await page.evaluate(() => document.fonts.ready);
+  const seen = await page.evaluate(() => {
+    const box = (node: Node) => {
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      return range.getBoundingClientRect();
+    };
+    const root = document.documentElement;
+    return {
+      sideways: root.scrollWidth - root.clientWidth,
+      menuRight: document.querySelector("[data-menu-toggle]")!.getBoundingClientRect().right,
+      outsideCard: [...document.querySelectorAll(".choice-label")]
+        .filter((el) => el.checkVisibility())
+        .filter((el) => box(el).right > el.closest(".choice")!.getBoundingClientRect().right)
+        .map((el) => el.textContent?.trim()),
+      homeCrumbLines: Math.round(
+        box(document.querySelector('nav[aria-label="Breadcrumb"] a')!).height /
+          parseFloat(
+            getComputedStyle(document.querySelector('nav[aria-label="Breadcrumb"] a')!).lineHeight,
+          ),
+      ),
+    };
+  });
+  expect(seen).toEqual({
+    sideways: 0,
+    menuRight: expect.any(Number),
+    outsideCard: [],
+    homeCrumbLines: 1,
+  });
+  expect(seen.menuRight).toBeLessThanOrEqual(320);
+});

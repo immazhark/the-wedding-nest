@@ -38,6 +38,9 @@ const { items } = Astro.props;
   li:last-child {
     min-width: 0;
   }
+  li:not(:last-child) {
+    flex: none;
+  }
   /* A sharp chevron, drawn like the arrows. */
   li + li::before {
     content: "";
