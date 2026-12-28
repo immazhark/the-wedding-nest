@@ -15,14 +15,10 @@
 .svc-hero-scrim {
   position: absolute;
   inset: 0;
+  /* A full-bleed opening keeps the photograph luminous: dark where the words sit, open elsewhere. */
   background:
-    linear-gradient(
-      to top,
-      rgb(11 17 14 / 0.94) 0%,
-      rgb(11 17 14 / 0.7) 45%,
-      rgb(11 17 14 / 0.25) 85%
-    ),
-    linear-gradient(to right, rgb(11 17 14 / 0.55) 0%, transparent 65%);
+    linear-gradient(to top, rgb(11 17 14 / 0.78) 0%, rgb(11 17 14 / 0.25) 42%, transparent 70%),
+    linear-gradient(to right, rgb(11 17 14 / 0.82) 0%, rgb(11 17 14 / 0.45) 50%, transparent 78%);
 }
 .svc-hero-copy {
   position: relative;
@@ -56,8 +52,6 @@
 }
 .svc-hero-split .svc-hero-figure {
   order: 1;
-}
-.svc-hero-split .svc-hero-figure {
   position: relative;
 }
 .svc-hero-split .svc-hero-figure > :first-child {
@@ -121,13 +115,29 @@
 .svc-hero-full .svc-hero-copy {
   z-index: 1;
 }
-/* A full-bleed opening keeps the photograph luminous: dark where the words sit, open elsewhere. */
-.svc-hero-full .svc-hero-scrim {
-  background:
-    linear-gradient(to top, rgb(11 17 14 / 0.78) 0%, rgb(11 17 14 / 0.25) 42%, transparent 70%),
-    linear-gradient(to right, rgb(11 17 14 / 0.82) 0%, rgb(11 17 14 / 0.45) 50%, transparent 78%);
+/* Depth only behind the words, fading out at its edges: the wide scrim alone left bright drapes under
+   the text on phones. Strongest behind the small gold line, lighter below it. */
+.svc-hero-full .svc-hero-copy::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 -50vw;
+  pointer-events: none;
+  background: linear-gradient(to bottom, rgb(11 17 14 / 0.79) 14rem, rgb(11 17 14 / 0.56) 24rem);
+  mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    #000 7rem,
+    #000 calc(100% - 9rem),
+    transparent
+  );
 }
-.svc-hero-full .svc-hero-copy p,
-.svc-hero-full .svc-hero-copy a:not(.btn-grand) {
-  text-shadow: 0 1px 14px rgb(0 0 0 / 0.65);
+@media (min-width: 48rem) {
+  .svc-hero-full .svc-hero-copy::before {
+    background: linear-gradient(
+      to right,
+      rgb(11 17 14 / 0.54) calc(50vw + 34rem),
+      transparent calc(50vw + 58rem)
+    );
+  }
 }
