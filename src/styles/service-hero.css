@@ -35,9 +35,9 @@
   min-height: var(--opening);
 }
 @media (max-width: 30rem) {
-  /* Never wider than the 3:4 phone photograph, so its full height always shows. */
+  /* Always a little narrower than the 3:4 phone photograph, so its full height shows even after rounding. */
   .svc-hero-full {
-    min-height: max(var(--opening), 133.4vw);
+    min-height: max(var(--opening), 134vw);
   }
 }
 .svc-hero-copy {
