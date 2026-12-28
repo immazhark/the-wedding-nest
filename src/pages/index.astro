@@ -132,6 +132,17 @@ const stages = plannerStages(PLANNER_MODE);
 ---
 
 <BaseLayout>
+  <script is:inline>
+    // Until the page has loaded, CSS skips layout of the sections far below the opening (#399). Not for
+    // jump links, reload or Back: those need the true section heights at once.
+    if (!location.hash && performance.getEntriesByType("navigation")[0]?.type === "navigate") {
+      const root = document.documentElement;
+      const finish = () => root.classList.remove("opening");
+      root.classList.add("opening");
+      addEventListener("load", finish, { once: true });
+      addEventListener("click", finish, { once: true, capture: true });
+    }
+  </script>
   <!-- Opening: the grand entrance. Curtains part on the real stage photograph. -->
   <section class="grand" aria-labelledby="hero-title">
     <div class="grand-stage">

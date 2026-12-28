@@ -117,6 +117,12 @@
   border-left: 1px solid var(--color-saffron);
 }
 
+/* First paint must not wait for layout of the whole page; index.astro removes the class at load. */
+.opening :is(.kitchen ~ section, body > footer) {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 60rem;
+}
+
 .kitchen {
   /* The menu rail slides in from the side; never let that widen the page. */
   overflow-x: clip;
