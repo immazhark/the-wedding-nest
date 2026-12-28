@@ -71,7 +71,7 @@
   content: "";
   position: absolute;
   z-index: -1;
-  inset: -5rem calc(50% - 50vw) 0 -50vw;
+  inset: -5rem -50vw 0;
   pointer-events: none;
   background: linear-gradient(to bottom, rgb(11 17 14 / 0.71) 11rem, rgb(11 17 14 / 0.3) 20rem);
   mask-image: linear-gradient(
@@ -84,7 +84,6 @@
 }
 @media (min-width: 48rem) {
   .grand-copy-inner::before {
-    right: 0;
     background: linear-gradient(
       to right,
       rgb(11 17 14 / 0.56) calc(50vw + 34rem),
