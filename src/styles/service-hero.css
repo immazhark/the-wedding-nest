@@ -13,10 +13,21 @@
 .svc-hero-scrim {
   position: absolute;
   inset: 0;
-  /* A full-bleed opening keeps the photograph luminous: dark where the words sit, open elsewhere. */
-  background:
-    linear-gradient(to top, rgb(11 17 14 / 0.78) 0%, rgb(11 17 14 / 0.25) 42%, transparent 70%),
-    linear-gradient(to right, rgb(11 17 14 / 0.82) 0%, rgb(11 17 14 / 0.45) 50%, transparent 78%);
+  /* On phones the words sit at the top, so the photograph opens up below them. */
+  background: linear-gradient(
+    to bottom,
+    rgb(11 17 14 / 0.5) 0%,
+    rgb(11 17 14 / 0.42) 55%,
+    rgb(11 17 14 / 0.12) 100%
+  );
+}
+@media (min-width: 48rem) {
+  .svc-hero-scrim {
+    /* A full-bleed opening keeps the photograph luminous: dark where the words sit, open elsewhere. */
+    background:
+      linear-gradient(to top, rgb(11 17 14 / 0.78) 0%, rgb(11 17 14 / 0.25) 42%, transparent 70%),
+      linear-gradient(to right, rgb(11 17 14 / 0.82) 0%, rgb(11 17 14 / 0.45) 50%, transparent 78%);
+  }
 }
 /* With a photograph the opening fills the screen; without one it is only as tall as its words. */
 .svc-hero:is(.svc-hero-split, .svc-hero-full) {
@@ -136,6 +147,11 @@
 .svc-hero-full .svc-hero-copy {
   z-index: 1;
 }
+@media (max-width: 47.99rem) {
+  .svc-hero-full .svc-hero-copy {
+    align-self: start; /* the shading ends with the words */
+  }
+}
 /* Depth only behind the words, fading out at its edges: the wide scrim alone left bright drapes under
    the text on phones. Strongest behind the small gold line, lighter below it. */
 .svc-hero-full .svc-hero-copy::before {
@@ -144,7 +160,7 @@
   z-index: -1;
   inset: -9rem -50vw -6rem;
   pointer-events: none;
-  background: linear-gradient(to bottom, rgb(11 17 14 / 0.79) 14rem, rgb(11 17 14 / 0.56) 24rem);
+  background: linear-gradient(to bottom, rgb(11 17 14 / 0.79) 14rem, rgb(11 17 14 / 0.76) 24rem);
   mask-image: linear-gradient(
     to bottom,
     transparent,
@@ -157,7 +173,7 @@
   .svc-hero-full .svc-hero-copy::before {
     background: linear-gradient(
       to right,
-      rgb(11 17 14 / 0.54) calc(50vw + 34rem),
+      rgb(11 17 14 / 0.6) calc(50vw + 34rem),
       transparent calc(50vw + 58rem)
     );
   }
