@@ -4,6 +4,8 @@
 @source not "../worker";
 @source not "../lib/http";
 @source not "../lib/site/editorial-fixtures.ts";
+/* Words in comments and scripts, never classes here: without this Tailwind ships about 1.2 kB of dead rules. */
+@source not inline("transition transform blur outline backdrop-filter");
 
 /*
  * Latin-only faces (this English-language site needs no latin-ext or Vietnamese). The full Fontsource
@@ -407,12 +409,10 @@
 :is(.btn-grand-chip, .btn .arrow, .door-arrow, .menu-rail-arrow)::after {
   transform: translateX(-250%);
 }
-:is(.btn-grand, .btn, .door-link, .menu-rail-link):is(:hover, :focus-visible)
-  :is(.btn-grand-chip, .arrow, .door-arrow, .menu-rail-arrow)::before {
+:is(:hover, :focus-visible) > :is(.btn-grand-chip, .arrow, .door-arrow, .menu-rail-arrow)::before {
   transform: translateX(250%);
 }
-:is(.btn-grand, .btn, .door-link, .menu-rail-link):is(:hover, :focus-visible)
-  :is(.btn-grand-chip, .arrow, .door-arrow, .menu-rail-arrow)::after {
+:is(:hover, :focus-visible) > :is(.btn-grand-chip, .arrow, .door-arrow, .menu-rail-arrow)::after {
   transform: none;
 }
 :is(.door-link, .menu-rail-link):is(:hover, :focus-visible) :is(.door-arrow, .menu-rail-arrow) {
