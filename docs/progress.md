@@ -4,29 +4,37 @@
 
 ## Current state — 28 December 2026 (canonical handoff record)
 
-**Production:** main `2873444` (#404, docs only). Worker `the-wedding-nest` version `d17d52fe-5a45-4717-a568-94019deb32a4` at 100 %, created 2026-12-28T01:54:50Z. Bindings and flags unchanged: website only, noindex, intake off.
+**Production:** main `f755060` (#407). Worker `the-wedding-nest` version `5839c61b-bf7e-49a1-8124-06301a9cc0d8` at 100 %, created 2026-12-28T03:30:21Z. Website only, noindex, intake off, no Real User Monitoring.
 
-**Rollback:** `npx wrangler rollback de2586a9-a168-4a3c-a52d-1f4457612b44 --name the-wedding-nest --message "release rollback"` (then `f7a596e1`). It serves the same pages as the current version. Full steps: [runbooks.md](release/runbooks.md#rollback-runbook).
+**Rollback:** `npx wrangler rollback c775d3b0-f9c2-46f3-bc61-f4e74e327fcf --name the-wedding-nest --message "release rollback"` (#406), then `ca18ead7-8595-468e-b410-68b6988c331d` (#408), then `d17d52fe-5a45-4717-a568-94019deb32a4` (#404). Full steps: [runbooks.md](release/runbooks.md#rollback-runbook).
 
-**Verified after #404:** exact-main CI green; smoke PASS on the apex and workers.dev; all 13 pages and robots.txt byte-identical before and after; redirects, noindex, CSP, menu and the 503 intake refusal correct. **D3 closed** after the owner's Cloudflare rule: 88 acceptance tests passed, 0 failed, 3 skipped, and no analytics request on any of the 13 pages. **D4 closed:** 402 edge DNS errors and 11 expected refusals on 24–25 Dec, no application failure. Not a full acceptance while the physical-device and screen-reader checks are open. Evidence: [release/production-acceptance-2026-12-25.md](release/production-acceptance-2026-12-25.md).
+**Released on 28 Dec, in this order, each checked live before the next:**
+
+| PR | Main | Version | Live acceptance on the apex |
+|---|---|---|---|
+| #408 header and records | `967590e` | `ca18ead7` | 88 passed, 0 failed, 3 skipped |
+| #406 film posters | `c92224f` | `c775d3b0` | 87 passed, 1 failed, 3 skipped: the failure was an outdated local copy of the menu test; the current test passed 15/15 |
+| #407 motion after load | `f755060` | `5839c61b` | 88 passed, 0 failed, 3 skipped |
+
+Smoke, redirects, security headers, noindex on 13 pages and the 503 intake refusal passed after each release. **D3 and D4 are closed.**
 
 **Owner approvals and exact scope (28 Dec):**
-- Website-only publication: approved. #404 merge and its redeployment: approved and used.
-- Every later production release (any merge to `main`) needs a new approval.
-- Not approved: indexing, enquiry intake, production database, secrets, email delivery, CSP relaxation, paid services. HSTS deferred.
+- #404, #406, #407 and #408: approved and used. Every later merge to `main` redeploys production and needs a new approval.
+- Not approved: indexing, enquiry intake, production database, secrets, email delivery, CSP relaxation, RUM, paid services. HSTS deferred.
 
 **Open pull requests (none may be merged without a release approval):**
-- **#406** — serves the four remaining film posters as AVIF/WebP (recovered from the lost WIP `4edb417`).
-- **#407** — starts the home motion after the hero photograph has loaded. Small gain (55–204 ms, ranges overlap).
-- **#408** — this record, one test-race fix, and removal of the obsolete `interest-cohort` header directive. The owner's 28 Dec directive asks to integrate it.
+- **#409** — preload only the body font. Mobile LCP median 66 ms (home), 320 ms (catering) and 218 ms (planner) faster; nikah about 60 ms slower in 8 of 8 pairs.
+- **#410** — hero text contrast on the nikah and home pages: a soft scrim behind the words, and a test that allows no failing pixel.
+- **#411** — phone crop of the home hero. 40% fewer hero bytes; no proven LCP gain.
 - Closed without merging: #405 (hero preload), slower with throttling really applied. Measurements are on #399.
 
 **Unresolved:**
-- **#399:** home LCP over the 1.8 s budget (exception approved, due 3 Jan 2027).
+- **#399:** home LCP over the 1.8 s budget (exception approved, due 3 Jan 2027). Traced 28 Dec: the hero image is ready early, then one layout step of about 1 to 2 s (lab, 4x CPU, Chrome on Windows) prepares fonts for the whole page before first paint. With all web fonts blocked it takes 0.3 s. Part of this may be specific to Windows. Deferring the lower sections halved the step, but first paint gained only about 8% with overlapping ranges, so it was not shipped.
+- **Nikah page LCP is about 4.4 s** on a throttled phone. Its hero file is 291 kB at 1280 px (quality 80). No fix proposed yet.
 
-**Pending owner actions:** release decision on #406 and #407, phone and screen-reader checks, Resend comparison. All steps: [release/manual-checks.md](release/manual-checks.md).
+**Pending owner actions:** release decisions on the open pull requests, phone and screen-reader checks, Resend comparison. All steps: [release/manual-checks.md](release/manual-checks.md).
 
-**Next task without the owner:** get #406 and #407 ready for release review, then test preloading one font instead of two for #399 (fonts are the largest remaining delay to first paint; the result needs a design review). All other open actions: [release/post-launch-backlog.md](release/post-launch-backlog.md).
+**Next task without the owner:** none that changes production. All other open actions: [release/post-launch-backlog.md](release/post-launch-backlog.md).
 
 ## Previous state — 28 December 2026 (post-release audit, before #404)
 
