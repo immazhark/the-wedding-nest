@@ -115,3 +115,16 @@ test("explicit films recover from native errors without stealing focus or interr
     settledErrorRecovered: true,
   });
 });
+
+// A05: the film posters were raw JPEGs from /media/; they now come from the image pipeline.
+test("home film posters are responsive AVIF from the image pipeline", async ({ page }) => {
+  await page.goto("/");
+  for (const card of [".film-wide", ".film-tall"]) {
+    const frame = page.locator(card);
+    await expect(frame.locator('picture source[type="image/avif"]')).toHaveCount(1);
+    const poster = frame.locator("img.film-poster");
+    await expect(poster).toHaveAttribute("loading", "lazy");
+    await expect(poster).toHaveAttribute("aria-hidden", "true");
+    await expect(poster).not.toHaveAttribute("src", /^\/media\//);
+  }
+});
