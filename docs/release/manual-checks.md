@@ -1,17 +1,17 @@
 # Manual checks and prepared investigations
 
 Prepared 28 Dec 2026. None of these has been run unless a result is written next to it.
-Record each result as: date, device and OS version, browser, pass or fail, and one screenshot for a failure.
+Evidence for each section: date, device and OS version, browser, pass or fail per step, one screenshot of the home page and one of the décor page, and a screenshot or short screen recording for every failure. Sections 1 and 2 need the owner or someone holding the phone; emulated browsers do not replace them.
 
 ## 1. Physical phone (about 10 minutes per phone)
 
 Use one iPhone (Safari) and one Android phone (Chrome), on mobile data, at https://theweddingnest.in.
 
-1. Open the home page. The opening photograph and headline appear, and nothing jumps.
+1. Open the home page, then the décor page (its button reads "Explore décor"). The opening photograph and headline appear, and nothing jumps. The words are easy to read in daylight, and the photograph behind them is not too dark for your taste.
 2. Scroll to the end. Motion is smooth, no text is cut off and the page does not move sideways.
-3. Open the menu. Every link is easy to read. Open one link, then use Back.
+3. Open the menu. Every link is easy to read, and the page behind does not scroll. Close it with the button. Open it again, open one link, then use Back.
 4. Play and stop one film on the home page.
-5. Open the catering page. Open a photograph, move to the next one and close it.
+5. Open the catering page. Open a photograph, swipe to the next one, swipe back, and close it. You return to the same place on the page. Repeat with the phone sideways.
 6. Tap the telephone, email and WhatsApp links. Each opens the correct app with the correct number or address. Do not send anything.
 7. Complete the planner. It has four steps, asks for no name or telephone number, and opens WhatsApp with your choices. Do not send the message.
 8. Turn the phone sideways on the home page and the planner. All content stays reachable.
