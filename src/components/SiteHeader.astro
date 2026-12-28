@@ -14,7 +14,7 @@ const dark = true;
   ]}
   data-site-header
 >
-  <div class="mx-auto max-w-[90rem] px-4 sm:px-8 lg:px-12 h-[4.5rem] flex items-center justify-between gap-6">
+  <div class="mx-auto max-w-[90rem] px-4 sm:px-8 lg:px-12 h-[4.5rem] flex items-center justify-between gap-[24px]">
     <a href="/" class="md:shrink-0 mobile-brand-link" aria-label="The Wedding Nest — home">
       <Logo class:list={["h-9 lg:h-11", dark ? "text-ivory" : "text-ink"]} />
     </a>
@@ -22,7 +22,7 @@ const dark = true;
     <button
       type="button"
       class:list={[
-        "hidden shrink-0 items-center gap-3 min-h-11 px-1 eyebrow",
+        "hidden shrink-0 items-center gap-[12px] min-h-11 px-1 eyebrow",
         dark ? "text-ivory" : "text-ink",
       ]}
       aria-expanded="false"
@@ -87,7 +87,7 @@ const dark = true;
       min-width: 2.75rem;
       min-height: 2.75rem;
     }
-    /* Enlarged text: the logo gives way so the menu button stays on screen. */
+    /* Enlarged text: the logo gives way, and the px gaps above do not grow, so the menu button stays on screen. */
     .mobile-brand-link :global(svg) {
       max-width: 100%;
     }

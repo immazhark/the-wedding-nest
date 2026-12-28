@@ -695,6 +695,7 @@ const serviceOnlyFor = (s: (typeof SERVICES)[number]) => ("onlyFor" in s ? s.onl
     display: grid;
     gap: 0.6rem;
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.5rem), 1fr));
+    container-type: inline-size;
   }
   .choices-wide {
     margin-top: 1.5rem;
@@ -795,6 +796,13 @@ const serviceOnlyFor = (s: (typeof SERVICES)[number]) => ("onlyFor" in s ? s.onl
     display: flex;
     flex-direction: column;
     overflow-wrap: break-word;
+  }
+  /* Enlarged text: the card is narrower than one column, so a long label wraps inside it. */
+  @container (max-width: 9.49rem) {
+    .planner :global(.choice-text) {
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
   }
   .planner :global(.choice-label) {
     font-weight: 500;

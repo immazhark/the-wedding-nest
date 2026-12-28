@@ -4,11 +4,11 @@
 
 ## Current state — 29 December 2026 (canonical handoff record)
 
-**Production before #420:** main `b152b89` (#417). Worker `the-wedding-nest` version `22a8fd6e-8fbb-4a86-8b93-a28e753e0db1`, 100 %, 28 Dec 2026 15:04 UTC. Exact-main CI 52321514060 green (4 of 4). Live acceptance: 94 passed, 0 failed, 3 skipped; full record in the [#417 comment](https://github.com/immazhark/the-wedding-nest/pull/417#issuecomment-8158917950). Website only, noindex, intake off, no Real User Monitoring.
+**Production before #421:** main `214d32e` (#420). Worker `the-wedding-nest` version `7ac21b11-2608-40f1-8a25-0ea38bf3b5b5`, 100 %, 28 Dec 2026 22:54 UTC. Exact-main CI 52403195046 green (4 of 4). Live acceptance: 168 passed, 0 failed, 71 skipped by design; full record in the [#420 comment](https://github.com/immazhark/the-wedding-nest/pull/420#issuecomment-8167568191). Website only, noindex, intake off, no Real User Monitoring.
 
-**#420 — text at 200 % no longer runs off a phone screen (code, tests and this record).** Long words widened their column, so paragraphs and the footer telephone numbers were cut off on a 360 px phone. No element moves at normal text size. Its release evidence goes in a comment on #420, because every commit to `main` creates another production version.
+**#421 — text at 200 % on a 320 px phone (needs the owner's approval to merge).** Removes a 28 px sideways scroll, a cut-off menu icon, planner labels outside their cards, and the "Ho / me" breadcrumb split that #420 introduced. Its release evidence goes in a comment on #421, because every commit to `main` creates another production version.
 
-**Rollback:** from #420, `npx wrangler rollback 22a8fd6e-8fbb-4a86-8b93-a28e753e0db1 --name the-wedding-nest --message "release rollback"` (#417), then `c26121f2-549a-44d6-9ee9-ecee7d60dca8` (#418). Full steps: [runbooks.md](release/runbooks.md#rollback-runbook).
+**Rollback:** from #421, `npx wrangler rollback 7ac21b11-2608-40f1-8a25-0ea38bf3b5b5 --name the-wedding-nest --message "release rollback"` (#420), then `22a8fd6e-8fbb-4a86-8b93-a28e753e0db1` (#417). Full steps: [runbooks.md](release/runbooks.md#rollback-runbook).
 
 **#417 — the final design change for the website-only launch (approved by the owner and released 28 Dec):**
 - Every opening fits one screen; one breadcrumb design; centred, redrawn arrows (owner feedback of 28 Dec).
@@ -51,7 +51,7 @@ Smoke, redirects, security headers, noindex on 13 pages and the 503 intake refus
 
 The page audit of 28 Dec found no broken resource, unexpected console message or sideways scroll on the 13 public pages, and CLS at most 0.054.
 
-**Open pull requests:** #420 only. #417, #418 and #419 are released. #405 (hero preload) was closed without merging.
+**Open pull requests:** #421 only. #417 to #420 are released. #405 (hero preload) was closed without merging.
 
 **Unresolved:**
 - **#399:** open. The five-run Lighthouse workflow on production (run 52300314437, 28 Dec 13:01 UTC, before #416, which does not change the home page) gave a home median LCP of 2,167 ms from 4 valid runs (2,139 to 2,288; about 2,550 ms that morning). The closing target is 1,800 ms, so the exception stays. CLS 0.000. Planner median 2,043 ms; repeat runs before and after #409 overlap (1,915 and 2,000 ms before, 1,572 to 2,051 ms after), so no regression is shown. After #417 (run 52398595731, 29 Dec): home 2,212 ms from 4 valid runs, planner 1,622 ms from 5; CLS 0.000.
