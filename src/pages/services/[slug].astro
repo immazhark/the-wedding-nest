@@ -124,6 +124,14 @@ const galleryCopy = galleryCopyBySlug[page.slug] ?? {
 const { look } = photos;
 const full = look.hero === "full" && Boolean(photos.hero);
 const split = Boolean(photos.hero) && look.hero === "split";
+// A phone shows about a third of the full-bleed 3:2 photograph. The 3:4 crop keeps the full height, so
+// framing is unchanged; widths and sizes are half the wide set, so sharpness is unchanged too.
+const PHONE_HERO = {
+  media: "(max-width: 30rem)",
+  aspect: 3 / 4,
+  widths: [320, 480, 640, 720],
+  sizes: "50vw",
+};
 const light = look.tone !== "dark";
 const ink = light ? "text-ink" : "text-ivory";
 const soft = light ? "text-muted" : "text-stone";
@@ -185,6 +193,7 @@ const cta =
             priority
             quality={80}
             sizes="100vw"
+            phoneCrop={PHONE_HERO}
             class="svc-hero-photo"
           />
           <div class="svc-hero-scrim" aria-hidden="true"></div>
