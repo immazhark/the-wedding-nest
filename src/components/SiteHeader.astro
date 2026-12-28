@@ -137,6 +137,15 @@ const dark = true;
       width: 100%;
       padding: 0 1rem 1rem;
     }
+    /* The browser can paint while it is still reading the header, before the script below it has run.
+       Until <main> follows, stay collapsed; if the script fails, <main> brings the native menu back. */
+    .site-header:not([data-menu-ready], :has(~ :global(main))) > div {
+      height: 4.5rem;
+      padding-top: 0;
+    }
+    .site-header:not([data-menu-ready], :has(~ :global(main))) .site-menu {
+      display: none;
+    }
     .site-header[data-menu-ready] .site-menu {
       position: fixed;
       inset: var(--menu-top, 4.5rem) 0 0 0;

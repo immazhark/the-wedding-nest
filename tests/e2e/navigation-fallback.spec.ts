@@ -1,3 +1,5 @@
+import { createServer } from "node:http";
+import type { AddressInfo } from "node:net";
 import { expect, test } from "@playwright/test";
 
 test("mobile navigation remains usable when page modules and the header script fail", async ({
@@ -62,4 +64,44 @@ test("the mobile header is collapsed and working even when page modules fail", a
   await expect(
     page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name: "Services" }),
   ).toBeVisible();
+});
+
+// A slow connection can paint the header before its script arrives: the menu must not flash open.
+test("the mobile menu stays closed while the page is still arriving", async ({ page, baseURL }) => {
+  await page.setViewportSize({ width: 360, height: 640 });
+  let finish = () => {};
+  const paused = new Promise<void>((resolve) => (finish = resolve));
+  const server = createServer(async (request, response) => {
+    const upstream = await fetch(new URL(request.url!, baseURL));
+    const body = Buffer.from(await upstream.arrayBuffer());
+    response.setHeader("content-type", upstream.headers.get("content-type") ?? "");
+    if (request.url !== "/") {
+      response.end(body);
+      return;
+    }
+    const cut = body.indexOf("</nav>") + "</nav>".length;
+    response.write(body.subarray(0, cut));
+    await paused;
+    response.end(body.subarray(cut));
+  });
+  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+  try {
+    await page.goto(`http://127.0.0.1:${(server.address() as AddressInfo).port}/`, {
+      waitUntil: "commit",
+    });
+    const header = page.locator("[data-site-header]");
+    const services = page.locator("#site-menu").getByText("Services", { exact: true });
+    await expect(header.locator("a").first()).toBeVisible();
+    await expect(services).toBeAttached();
+    await expect(services).toBeHidden();
+    const before = (await header.boundingBox())!.height;
+    finish();
+    await expect(header).toHaveAttribute("data-menu-ready", "");
+    await expect(services).toBeHidden();
+    expect((await header.boundingBox())!.height).toBeCloseTo(before, 0);
+  } finally {
+    finish();
+    server.closeAllConnections();
+    server.close();
+  }
 });

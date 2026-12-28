@@ -4,9 +4,9 @@
 
 ## Current state — 28 December 2026 (canonical handoff record)
 
-**Production:** main `8b6bc00` (#413). Worker `the-wedding-nest` version `a95e8c25-48f1-404d-999b-fa0f2afb49b5` at 100 %, created 2026-12-28T12:07:54Z. Website only, noindex, intake off, no Real User Monitoring. Releasing these records changes no page.
+**Production:** main `b4e1efa` (#416). Worker `the-wedding-nest` version `e84cc646-8f01-4314-b274-8f6a7ed47780` at 100 %, created 28 Dec 2026 13:12 UTC. Website only, noindex, intake off, no Real User Monitoring. Releasing these records changes no page.
 
-**Rollback:** `npx wrangler rollback e3deb8bf-adf2-4436-b7c8-e7aa0d1df953 --name the-wedding-nest --message "release rollback"` (#409), then `5a299cb9-6d71-4547-a43e-90e33e192dff` (#410), then `5839c61b-bf7e-49a1-8124-06301a9cc0d8` (#407). Full steps: [runbooks.md](release/runbooks.md#rollback-runbook).
+**Rollback:** `npx wrangler rollback 1c772cc4-c5bd-4aac-a914-4e4cc23e414a --name the-wedding-nest --message "release rollback"` (#414), then `c3b3b0ab-958f-40df-b3bf-1d39bd6eee7d` (#411), then `5ee22725-c75a-4ebd-8a02-fdc007f855c2` (#415). Full steps: [runbooks.md](release/runbooks.md#rollback-runbook).
 
 **Released on 28 Dec, in this order, each checked live before the next:**
 
@@ -18,25 +18,39 @@
 | #410 hero text contrast | `e42369e` | `5a299cb9` | 88 passed, 0 failed, 3 skipped; hero contrast 20 of 20 |
 | #409 body font only | `3ee5449` | `e3deb8bf` | 88 passed, 0 failed, 3 skipped; hero contrast 20 of 20; one font preload on the four pages checked |
 | #413 nikah phone crop | `8b6bc00` | `a95e8c25` | 88 passed, 0 failed, 3 skipped; hero contrast 20 of 20; one hero file at 7 sizes |
+| #412 records | `339dab5` | `70a99f10` | 88 passed, 0 failed, 3 skipped; hero contrast 20 of 20; pages byte-identical |
+| #415 home opening layout | `afd7862` | `5ee22725` | 88 passed, 0 failed, 3 skipped; hero contrast 20 of 20; its own and the home motion and film tests 14 of 14 |
+| #411 home phone crop | `66754ef` | `c3b3b0ab` | 88 passed, 0 failed, 3 skipped; hero contrast 20 of 20; its own and the opening-layout tests 9 of 9 |
+| #414 capital "É" in the body font | `7b9d231` | `1c772cc4` | 88 passed, 0 failed, 3 skipped; hero contrast 20 of 20; font, crop and opening tests 18 of 18 |
+| #416 service page hero size | `b4e1efa` | `e84cc646` | 88 passed, 0 failed, 3 skipped on the second full run; hero contrast 20 of 20; its own test 10 of 10. The first run, on a computer busy with other work, had 86 passed and 2 failed (WebKit menu focus and geometry); those two files then passed 24 of 24 repeats |
 
 Smoke, redirects, security headers, noindex on 13 pages and the 503 intake refusal passed after each release. **D3 and D4 are closed.**
 
 **Owner approvals and exact scope (28 Dec):**
-- #404, #406, #407, #408, #409, #410 and #413: approved and used. #412 (these records) is approved. Every later merge to `main` redeploys production and needs a new approval.
+- #404 and #406 to #416: approved and used. Every later merge to `main` redeploys production and needs a new approval.
 - Not approved: indexing, enquiry intake, production database, secrets, email delivery, CSP relaxation, RUM, paid services. HSTS deferred.
 
-**Open pull requests (none may be merged without a release approval):**
-- **#411** — phone crop of the home hero, 39% fewer hero bytes. No proven LCP gain on its own; on top of #415 the lab median goes from 1,492 to 1,316 ms (7 of 7 pairs). Release it after #415.
-- **#414** — adds "É" to the slim body font. The nikah page fetched a second 30 kB font for that one letter.
-- **#415** — skips layout of the lower home sections until load. Lab mobile LCP median 1,900 → 1,536 ms, faster in 7 of 7 pairs: under the 1.8 s target.
-- Closed without merging: #405 (hero preload), slower with throttling really applied. Measurements are on #399.
+**Phone speed after these releases** (lab, Slow 4G, 4x CPU, 412 px, LCP medians, alternating pairs on preview builds; not field data):
+
+| Page | Before | After | Change |
+|---|---|---|---|
+| Home | 1,900 ms | 1,316 ms | #415, then #411. Two separate runs; in the second, #415 alone measured 1,492 ms |
+| Nikah | 4,512 ms | 2,440 ms | #413, then #414. Two separate runs; in the second, #413 alone measured 2,656 ms on production |
+| Trousseau | 3,080 ms | 2,360 ms | #416 |
+| Venue | 2,308 ms | 1,692 ms | #416 |
+
+The page audit of 28 Dec found no broken resource, unexpected console message or sideways scroll on the 13 public pages, and CLS at most 0.054.
+
+**Open pull requests (drafts; neither may be merged without a release approval):**
+- **#417** — owner feedback of 28 Dec: every opening fits one screen, one breadcrumb design, centred and redrawn arrows.
+- **#418** — the phone menu can show open for a moment on a slow connection, before the header script has run (0.009 layout shift in the Lighthouse runs).
+- Closed without merging: #405 (hero preload).
 
 **Unresolved:**
-- **#399:** home LCP is about 1.9 s in the lab on the released site, target 1.8 s (exception approved, due 3 Jan 2027). Cause: the photograph waits about 0.5 s for layout of the whole page. #415 is the fix.
-- **Phone LCP of the other pages** (lab, median of 3 loads, 28 Dec): trousseau 3.1 s and venue 2.4 s, both because the hero photograph (196 kB, 147 kB) shares the connection with gallery photographs. All other pages are at or below 1.9 s. The nikah page was 4.5 s before #413 and about 2.7 s on production with it (4 loads, 2,404–2,792 ms).
-- All 13 public pages and the not-found page: no broken resource, no unexpected console message, no sideways scroll, CLS at most 0.054.
+- **#399:** open. The five-run Lighthouse workflow on production (run 52300314437, 28 Dec 13:01 UTC, before #416, which does not change the home page) gave a home median LCP of 2,167 ms from 4 valid runs (2,139 to 2,288; about 2,550 ms that morning). The closing target is 1,800 ms, so the exception stays. CLS 0.000. Planner median 2,043 ms; repeat runs before and after #409 overlap (1,915 and 2,000 ms before, 1,572 to 2,051 ms after), so no regression is shown.
+- Nikah and trousseau are still above 1.8 s on a slow phone. Their hero photographs (151 kB, 143 kB) are the remaining cost; stronger compression would soften the detail.
 
-**Pending owner actions:** release decisions on the open pull requests, phone and screen-reader checks, Resend comparison. All steps: [release/manual-checks.md](release/manual-checks.md).
+**Pending owner actions:** release decisions on #417 and #418, phone and screen-reader checks, Resend comparison. All steps: [release/manual-checks.md](release/manual-checks.md).
 
 **Next task without the owner:** none that changes production. All other open actions: [release/post-launch-backlog.md](release/post-launch-backlog.md).
 

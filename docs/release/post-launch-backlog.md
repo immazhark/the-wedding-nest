@@ -4,8 +4,8 @@ This is the one register of open actions. Item numbers are stable; closed items 
 
 | # | Item | Source | Gate |
 |---|---|---|---|
-| 1 | Home LCP to ≤ 1.8 s (#399, due 3 Jan 2027). Fix ready in #415 (lab median 1,536 ms) | Issue #399 | Owner release approval |
-| 2 | Trousseau (3.1 s) and venue (2.4 s) phone LCP in the lab: large hero photographs. Measure smaller hero files without visible loss | Page audit 28 Dec | Engineering |
+| 1 | Home LCP: 2,167 ms median in the official Lighthouse run on production, 28 Dec; target 1,800 ms | #399 | Open; exception stays |
+| 2 | Nikah (2.4 s) and trousseau (2.4 s) phone LCP in the lab, after #413, #414 and #416. The rest is photograph size; going further trades detail for speed | Page audit 28 Dec | Owner decision, optional |
 | 3 | Compare catering menus line by line with the original brochures; apply spelling confirmations | [owner-feedback-matrix.md](owner-feedback-matrix.md) | Owner supplies files |
 | 4 | Domains are attached in the dashboard (A6, 25 Dec); `wrangler.jsonc` has no `routes` yet. Move the custom domains into `wrangler.jsonc` (`routes` with `custom_domain: true`) so routing lives in the repository | [runbooks.md](runbooks.md) | Owner approval |
 | 5 | Phase B — indexing | [runbooks.md](runbooks.md#phase-b--indexing-prepared-not-enabled) | Owner approval |
