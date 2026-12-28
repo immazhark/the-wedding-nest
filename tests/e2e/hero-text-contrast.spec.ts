@@ -31,6 +31,9 @@ for (const [width, height, deviceScaleFactor] of SCREENS) {
         await page.goto(path);
         const lines = await page.locator(copy).evaluate(async (root) => {
           await document.fonts.ready;
+          // Without this the screenshot can precede the photograph, and plain dark green always passes.
+          const photo = root.parentElement!.querySelector("img")!;
+          await photo.decode();
           const out: { x: number; y: number; w: number; h: number; color: string; need: number }[] =
             [];
           const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
