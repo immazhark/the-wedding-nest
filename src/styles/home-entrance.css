@@ -1,7 +1,7 @@
 /* The opening: a full-bleed photograph of a real stage, type set over a soft scrim. */
 .grand {
   /* The headline also follows the window height, so the whole opening fits a short laptop screen. */
-  --text-display: clamp(2.75rem, min(1.5rem + 4.6vw, 12svh), 6.5rem);
+  --text-display: clamp(2.75rem, min(1.5rem + 4.6vw, 11.5svh), 6.5rem);
   position: relative;
   background: var(--color-kohl);
 }

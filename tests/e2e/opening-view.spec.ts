@@ -101,7 +101,7 @@ test("every arrow sits in the centre of its circle", async ({ page }) => {
       .evaluateAll((chips) =>
         chips.map((chip) => {
           const probe = document.createElement("i");
-          probe.style.cssText = "grid-area:1/1;width:1px;height:1px";
+          probe.style.cssText = "grid-area:1/1;place-self:center;width:1px;height:1px";
           chip.append(probe);
           const c = chip.getBoundingClientRect();
           const p = probe.getBoundingClientRect();
