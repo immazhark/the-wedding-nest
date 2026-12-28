@@ -1,7 +1,108 @@
-# Production acceptance — website-only publication, 25 Dec 2026
+# Production release record — website-only publication (from 25 Dec 2026)
+
+This is the one authoritative release record, newest section first.
 
 Read-only acceptance of https://theweddingnest.in after the owner completed runbook steps A5–A8.
-Every result below was observed directly on 25 Dec 2026 unless it is marked **owner-confirmed** or **pending**.
+Results in the 25 Dec sections were observed directly on 25 Dec 2026 unless it is marked **owner-confirmed** or **pending**.
+
+## Post-release audit and stabilization — 28 Dec 2026
+
+Read-only checks. No Cloudflare setting, CSP rule or site code was changed. Browser results are Playwright emulation, not physical devices. Open actions live only in [post-launch-backlog.md](post-launch-backlog.md).
+
+### Release of #403 and acceptance
+
+| Item | Result |
+|---|---|
+| Change | #403 squash-merged 2026-12-27T23:44:11Z → **`00822ff`**. Two test files only; no runtime, dependency, security or Worker configuration change |
+| Deployment | **`de2586a9-a168-4a3c-a52d-1f4457612b44`** at 100 %, created 23:44:45Z. Bindings `ASSETS`, `ENQUIRIES_ENABLED="false"` |
+| Rollback target | `f7a596e1-bbce-4039-888a-e10d675b40fd` (`aa54aed`), then `2101cc8f` |
+| Hardened smoke | PASS |
+| Acceptance specs | Planner release, menu contrast, focus and geometry, lightbox, navigation fallback; desktop Chromium, Pixel 7, iPhone 14 WebKit. **workers.dev: 82 passed, 0 failed.** **Apex: 58 passed, 24 failed.** All 24 are the console gate, each with one message: the D3 beacon blocked by CSP. 3 skipped on both (mobile-only tests on desktop) |
+| Links | Telephone, email and WhatsApp (founder line) links on all 13 pages; second telephone line on 3, second WhatsApp line on 1. Every internal link target returns 200 |
+| Redirects | One 301 to the apex from `http://`, `http://www` and `https://www`, path and query kept |
+| Performance | Lighthouse run 52190020169 on the apex, mobile lab, 5/5 valid runs per page. Home: score 95, LCP median **2,686 ms** (2,569–2,733), CLS 0. Planner: score 98, LCP median **2,004 ms** (1,936–2,031), CLS 0. Both medians are slightly above the earlier ones (home 2,501–2,627, planner 1,736–1,959) but inside the earlier run-to-run spread (home runs up to 2,863), so a regression is neither shown nor excluded. One home run had 894 ms TBT; the other four had 1–6 ms. The 1.8 s budget is still not met (#399) |
+
+The docs-only merge of #404 rebuilds the same site. Its commit, CI run and version are recorded on that PR.
+
+### Audit of `f7a596e1` (before #403)
+
+| Item | Result |
+|---|---|
+| Deployment | `f7a596e1-bbce-4039-888a-e10d675b40fd` at 100 %, created 2026-12-24T23:10:17Z (`wrangler deployments status`). GitHub's Workers Builds check on `aa54aed` names the same version ID |
+| Exact-main CI | Run 51683890522 on `aa54aed`: verify, cross-browser-layout, secret-scan, editorial-fixtures all success |
+| Provenance | All 13 pages (12 public and the not-found page) are byte-identical to a clean `PUBLIC_SITE_RELEASED=true` build of `aa54aed`, on the apex and on workers.dev (non-browser user agent) |
+| Hardened smoke | PASS on the apex and on workers.dev; self-tests 14/14 |
+| robots.txt | No query string: only `User-agent: *` / `Disallow: /`. D2 stays closed |
+| Redirects | `http://` apex, `http://www` and `https://www` → one 301 to the apex; path and query kept |
+| Pages | 13 pages × desktop 1440×900, Pixel 7 (Chromium), iPhone 14 (WebKit): noindex meta and header, hash CSP, 0 overflow, 0 HTTP errors. Axe (WCAG 2 A/AA): 0 violations on desktop and Pixel 7. The first WebKit pass timed out on `/` and the planner while a local image build used the CPU; both passed when rerun |
+| Mobile menu | Section links 15.77:1 on all 13 pages, Pixel 7 and iPhone 14; 0 axe violations in the open menu. (The 14.84:1 recorded on 25 Dec is that probe's minimum over 4 links) |
+| Assets | 1,424 built files requested: 1,419 returned 200 and 2 failed on the client side, then returned 200 on retry. The 3 `operator/` files return 404, as designed. No 5xx |
+| Intake | `ENQUIRIES_ENABLED="false"`, bindings `ASSETS` only, no secrets. `POST /api/enquiry` → 503 `enquiries_disabled`; GET, PUT, OPTIONS → 405; operator routes → 404 |
+
+### D3 — analytics script: root cause confirmed
+
+- **What:** one `<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/…" data-cf-beacon=…>`, the Cloudflare Web Analytics (RUM) beacon.
+- **Where it is added:** Cloudflare's edge, for the `theweddingnest.in` zone. The raw home page is 367 characters longer for a browser user agent, and that single tag is the whole difference. It appears on all 13 apex pages for a browser user agent. It never appears for curl, on workers.dev, in the source or in any built file.
+- **Request:** Chromium reports the initiator as the HTML parser (the document itself), so no site script or browser tool adds it. The CSP blocks it on every page. No beacon is loaded and no analytics data is sent.
+- **Not Zaraz:** no Zaraz code in the HTML, and `/cdn-cgi/zaraz/s.js` returns 404.
+- **Likely reason it is on:** Cloudflare documents that Free-plan zones get RUM [enabled automatically](https://developers.cloudflare.com/speed/observatory/). That fits the site not being in the account's Web Analytics list, but the zone setting itself was not read.
+- **Recommended fix (owner):** a Configuration Rule on the zone with [Disable Real User Monitoring](https://developers.cloudflare.com/rules/configuration-rules/settings/), for all incoming requests. Do not add the host to the CSP.
+
+### D4 — 406 HTTP 5xx in 24 hours: open, not attributed
+
+- **Confirmed:** the only 5xx reproduced on production is the deliberate 503 from `POST /api/enquiry`. With intake off, the code has one other 5xx path, a catch-all 500. Pages, assets, unknown paths, wrong methods and redirects gave none. A 55-second Worker tail saw no invocations.
+- **QA explains only part:** each smoke run makes one refused POST and the 24 Dec crawl made two. The QA found in this computer's session logs adds up to tens, not 406.
+- **Hypotheses, unproven:** bots posting to `/api/enquiry`; Cloudflare-generated 52x/530 errors while the domains and `www` redirect were being set up on 24 Dec.
+- **Blocked:** paths, hosts, status codes and times need zone analytics. The Wrangler login has no analytics scope and the browser extension was not connected. Cloudflare [keeps this dataset](https://developers.cloudflare.com/analytics/graphql-api/limits/) for at least 31 days, so it can still be recovered.
+
+Query to run with a read-only analytics token (not yet run; field names to be confirmed against the live schema), one 24-hour window at a time from 24 Dec:
+
+```graphql
+query ($zone: string, $from: Time, $to: Time) {
+  viewer {
+    zones(filter: { zoneTag: $zone }) {
+      httpRequestsAdaptiveGroups(
+        limit: 1000
+        filter: { datetime_geq: $from, datetime_lt: $to, edgeResponseStatus_geq: 500 }
+        orderBy: [count_DESC]
+      ) {
+        count
+        dimensions {
+          datetimeHour
+          clientRequestHTTPHost
+          clientRequestHTTPMethodName
+          clientRequestPath
+          edgeResponseStatus
+          originResponseStatus
+        }
+      }
+    }
+  }
+}
+```
+
+If the errors are POSTs to `/api/enquiry` with status 503, they are the intended refusal and need no fix. Any other path or a 52x status is a real fault to investigate.
+
+## Release of #402 — production acceptance (25 Dec 2026, IST; times below UTC)
+
+| Item | Result |
+|---|---|
+| Pre-flight | **Verified.** PR head `828aa6f` = reviewed head; CI run 51663236721 success on that SHA; `main` unchanged at `2ba39c3`; no wrangler, package, Astro or workflow change; `2101cc8f` at 100 % before merge |
+| Merge | #402 squash-merged 2026-12-24T23:09:36Z → **`aa54aed`**. Tree `4ec9170` identical to the reviewed head's tree |
+| Exact-main CI | Run 51683890522 on `aa54aed`: verify, cross-browser-layout, editorial-fixtures, secret-scan all **success** |
+| Deployment | Workers Builds `the-wedding-nest` build `d11d37c3` on `aa54aed`: success. New version **`f7a596e1-bbce-4039-888a-e10d675b40fd`** created 23:10:17Z (41 s after merge), **100 %** (`wrangler deployments list`). Bindings `ASSETS`, `ENQUIRIES_ENABLED="false"` only; no secrets, no D1 |
+| Provenance (by content) | A clean `aa54aed` clone built with `PUBLIC_SITE_RELEASED=true`: all 12 public HTML pages and all 10 JS/CSS bundles **byte-identical** to production. AVIF files match by content-hashed name; bytes differ (platform encoder), as on 24 Dec. `/404.html` (307) and `/operator/` (Worker 404) are not served as files, as designed |
+| Rollback target | `2101cc8f-ab26-405d-9cdc-c6def5e294af` (`2ba39c3`, released build), then the versions listed below. Not used: no release-induced regression |
+| Hardened smoke | `node scripts/release-smoke.mjs https://theweddingnest.in` (script at `aa54aed`): **PASS**, exit 0, before and after the deploy. robots.txt now serves only the site's own `User-agent: * / Disallow: /` |
+| Assets | All 1,419 same-origin URLs referenced by the 12 pages (pages, `src`, `srcset`, `href`, `poster`) return 200 |
+| Mobile menu (D1) | **Fixed in production.** Direct probe, Pixel 7 (Chromium) and iPhone 13 (WebKit), normal and reduced motion, on `/`, catering and planner: 4 visible links, minimum contrast **14.84:1** (AA needs 4.5:1), first link navigates. 24/24 checks. [After (production)](screenshots/2026-12-25-mobile-menu-after-production.png); [before](screenshots/2026-12-25-mobile-menu-before-production.png) |
+| Menu, lightbox, navigation specs | `menu-contrast`, `menu-focus-transaction`, `menu-geometry`, `lightbox-geometry`, `navigation-fallback` against production, Pixel 7 + iPhone WebKit, 1 worker: **24 passed, 2 failed**. Both failures are the known `menu-geometry` banner assumption (fixed in #403). A first parallel run timed out in WebKit `page.goto` while a 13-minute local build ran at the same time; serial rerun clean, WebKit loads production in about 3 s |
+| Released planner | `planner-release.spec.ts` against production, desktop + Pixel 7: **28 passed** (four steps, no personal fields, hand-off carries choices only, keyboard, no preview wording, privacy text, noindex). **24 failed**, all on the console gate, with one message only: the D3 beacon blocked by CSP |
+| Layout, axe, motion | Evidence probe with only `static.cloudflareinsights.com` aborted (D3; spec unchanged): 12 pages × desktop 1440×900 / Pixel 7 × normal / reduced motion = **48/48**: 0 axe violations (WCAG 2.2 AA tags, all impacts), 0 horizontal overflow, 0 other console errors |
+| Redirects | `http://` apex, `https://www`, `http://www` → one 301 to `https://theweddingnest.in`, path and query kept (`?x=1&y=2`, `?ref=a%20b`) |
+| Headers | Enforced CSP `frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'` plus the meta hash CSP, `nosniff`, `strict-origin-when-cross-origin`, Permissions-Policy, COOP `same-origin`, `x-robots-tag: noindex, nofollow`. HSTS still off (owner decision) |
+| Intake and operator | `POST /api/enquiry` 503; `GET` 405. `/operator`, `/operator/`, `/api/operator`, `/api/operator/enquiries`, `/api/operator/delivery-overview`, `/api/operator/delivery-held`, `/admin` → 404 |
+| Verdict | **ACCEPTED.** Released and accepted. One external finding remains: D3 |
 
 ## Status
 
@@ -9,7 +110,7 @@ Every result below was observed directly on 25 Dec 2026 unless it is marked **ow
 |---|---|
 | Website-only publication (Phase A) | **LIVE.** GO, with the open defects below |
 | Automated enquiry intake (Phase C) | **Off and NO-GO.** `POST /api/enquiry` → 503 `enquiries_disabled` |
-| Search indexing (Phase B) | **Off and NO-GO.** `noindex, nofollow` meta and header on every page. robots.txt crawl block weakened by Cloudflare (see D2) |
+| Search indexing (Phase B) | **Off and NO-GO.** `noindex, nofollow` meta and header on every page. robots.txt `Disallow: /` intact again (D2 resolved 25 Dec) |
 
 ## Deployment and source
 
@@ -58,11 +159,11 @@ Every result below was observed directly on 25 Dec 2026 unless it is marked **ow
 
 | # | Defect | Status |
 |---|---|---|
-| D1 | **Mobile menu links invisible.** Services, Occasions and Approach draw ivory `#f6f1e8` on an ivory panel (1:1) on every page, on Pixel and iPhone, with and without reduced motion. Cause: the dark header's garnet panel rule loses the cascade to the later generic ivory rule (equal specificity) in `SiteHeader.astro`. Also present in candidate `2763348c`, so it is not a launch regression. Before: [production](screenshots/2026-12-25-mobile-menu-before-production.png). After: [candidate](screenshots/2026-12-25-mobile-menu-after-candidate.png) | **Fixed in #402, not yet released.** Regression spec `menu-contrast.spec.ts` fails on production (ratio 1) and passes on the candidate (ivory on garnet `#2a1015`) |
-| D2 | **robots.txt crawl block undermined.** Cloudflare's managed robots.txt prepends `User-agent: *`, `Content-Signal: search=yes` and `Allow: /` before the site's `Disallow: /`. Under RFC 9309 the equal-length Allow wins, so crawling is permitted. Pages stay out of the index because of noindex. The old smoke check missed this because it accepted any `Disallow: /` line | **Detection fixed in #402.** **Pending owner:** turn off managed robots.txt for the zone, then re-run the smoke test |
-| D3 | **Cloudflare Web Analytics beacon injected.** `static.cloudflareinsights.com/beacon.min.js` is added for browser user agents only. The page CSP blocks it, so every page logs a console error and no analytics data is sent | **Pending owner:** turn off automatic Web Analytics injection. No CSP or privacy change without separate approval. Claude re-checks the console after the owner's change |
+| D1 | **Mobile menu links invisible.** Services, Occasions and Approach draw ivory `#f6f1e8` on an ivory panel (1:1) on every page, on Pixel and iPhone, with and without reduced motion. Cause: the dark header's garnet panel rule loses the cascade to the later generic ivory rule (equal specificity) in `SiteHeader.astro`. Also present in candidate `2763348c`, so it is not a launch regression. Before: [production](screenshots/2026-12-25-mobile-menu-before-production.png). After: [candidate](screenshots/2026-12-25-mobile-menu-after-candidate.png) | **Fixed and released** (`aa54aed`, version `f7a596e1`, 25 Dec). Production contrast 14.84:1 on Pixel and iPhone, both motion modes |
+| D2 | **robots.txt crawl block undermined.** Cloudflare's managed robots.txt prepends `User-agent: *`, `Content-Signal: search=yes` and `Allow: /` before the site's `Disallow: /`. Under RFC 9309 the equal-length Allow wins, so crawling is permitted. Pages stay out of the index because of noindex. The old smoke check missed this because it accepted any `Disallow: /` line | **Resolved (observed 25 Dec, before and after the #402 deploy).** robots.txt serves only the site's file to curl and browser user agents; the hardened smoke check passes. No dashboard change was made by Claude |
+| D3 | **Cloudflare Web Analytics beacon injected.** `static.cloudflareinsights.com/beacon.min.js` is added for browser user agents only. The page CSP blocks it, so every page logs a console error and no analytics data is sent | **Still present after the #402 deploy (25 Dec).** Every page logs one CSP error for the beacon in Chromium; it fails the console gates in `site.spec` and `planner-release.spec`. Not suppressed, not counted as passed. **Pending owner:** turn off automatic Web Analytics injection. No CSP or privacy change without separate approval |
 
-## Release candidate for #402 (not deployed)
+## Release candidate for #402 (superseded by the release above)
 
 - Version `83a46161-0e24-4009-84bf-2dc01f82fcee`, 0 % traffic, alias https://release-42565c4-the-wedding-nest.mazharkhan-it.workers.dev. Built from a clean `42565c4` with `PUBLIC_SITE_RELEASED=true` and uploaded with `wrangler versions upload`. Bindings: `ASSETS`, `ENQUIRIES_ENABLED="false"`. Production stays `2101cc8f` at 100 %.
 - Hardened `release-smoke.mjs` against the candidate: **PASS**. Mobile menu specs (Pixel 7 and iPhone 14 WebKit): 35 passed, 2 skipped, 2 failed. The 2 failures are `menu-geometry` "tracks the header when a narrow viewport reflows". It fails identically on production, so it is not caused by #402: the test expects the header to grow at 320 px, which only happens when the design-preview banner wraps. CI runs it against the preview-mode build, where it passes. Follow-up: make that assertion independent of the banner.
