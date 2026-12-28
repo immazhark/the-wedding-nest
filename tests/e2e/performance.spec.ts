@@ -199,6 +199,19 @@ test("only the body font is preloaded, and each critical font is fetched once", 
     expect(fetches.filter((p) => font.test(p))).toHaveLength(1);
 });
 
+// "EXPLORE DÉCOR" is set in capitals; without É in the subset the page fetched the full 30 kB face too.
+test("the decor page does not fetch the full body font", async ({ page }) => {
+  await page.goto("/services/nikah-decoration-hyderabad/", { waitUntil: "networkidle" });
+  const fonts = await page.evaluate(() =>
+    performance
+      .getEntriesByType("resource")
+      .map((e) => e.name)
+      .filter((name) => /instrument-sans/.test(name)),
+  );
+  expect(fonts).toHaveLength(1);
+  expect(fonts[0]).toMatch(/\.subset\./);
+});
+
 test("decor service photograph reduces the measured encoded payload by at least 20 percent", async ({
   page,
   isMobile,
