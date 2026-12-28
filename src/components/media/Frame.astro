@@ -7,7 +7,7 @@
  * `ratio` may differ per breakpoint by passing a class (e.g. "aspect-[4/5] md:aspect-[21/9]").
  */
 import type { ApprovedPhoto } from "../../lib/media/catalog";
-import { Picture } from "astro:assets";
+import { getImage, Picture } from "astro:assets";
 import {
   RATIOS,
   focalClass,
@@ -32,6 +32,8 @@ interface Props {
   sizes?: string;
   /** Encoder quality (1-100). Lower for dark, scrimmed hero images to cut the bytes that gate LCP. */
   quality?: number | undefined;
+  /** Phone art direction: a centred full-height crop, so a phone never downloads the unseen sides. */
+  phoneCrop?: { media: string; aspect: number; widths: number[]; sizes: string } | undefined;
   tone?: "light" | "dark";
   class?: string;
   /** Extra classes for the inner media layer (used for motion). */
@@ -49,6 +51,7 @@ const {
   priority = false,
   sizes = "100vw",
   quality,
+  phoneCrop,
   tone = "light",
   class: className = "",
   mediaClass = "",
@@ -61,27 +64,79 @@ const effectiveFocal = published?.focal ?? focal;
 const effectiveCaption = image ? published?.caption : caption;
 const effectiveCredit = image ? published?.credit : credit;
 const aspect = aspectClass ?? RATIOS[ratio];
+const widths = [640, 960, 1280, 1440, 1920, 2560];
+const imageClass = [
+  "frame-media absolute inset-0 h-full w-full object-cover",
+  focalClass(effectiveFocal),
+  mediaClass,
+];
+const encode = quality === undefined ? {} : { quality };
+// <Picture> cannot carry extra sources, so an art-directed frame writes the same markup itself.
+const directed =
+  image && phoneCrop
+    ? {
+        phone: await Promise.all(
+          (["avif", "webp"] as const).map(async (format) => {
+            const { media, aspect: ratio, widths: crops, sizes } = phoneCrop;
+            const files = await Promise.all(
+              crops.map((width) =>
+                getImage({
+                  src: image,
+                  width,
+                  height: Math.round(width / ratio),
+                  fit: "cover",
+                  position: "center",
+                  format,
+                  ...encode,
+                }),
+              ),
+            );
+            const srcset = files.map((file, i) => `${file.src} ${crops[i]}w`).join(", ");
+            return { media, type: `image/${format}`, srcset, sizes };
+          }),
+        ),
+        wide: await Promise.all(
+          (["avif", "webp"] as const).map(async (format) => {
+            const file = await getImage({ src: image, widths, sizes, format, ...encode });
+            return { type: `image/${format}`, srcset: file.srcSet.attribute, sizes };
+          }),
+        ),
+        fallback: await getImage({ src: image, widths, sizes, format: "jpg", ...encode }),
+      }
+    : undefined;
 ---
 
 <figure class:list={["frame", className]} data-frame={image ? "image" : "placeholder"}>
   <div
     class:list={["relative overflow-hidden", aspect, tone === "dark" ? "bg-kohl-soft" : "bg-stone"]}
   >
-    {image ? (
+    {image && directed ? (
+      <picture>
+        {[...directed.phone, ...directed.wide].map((source) => (
+          <source {...source} />
+        ))}
+        <img
+          src={directed.fallback.src}
+          srcset={directed.fallback.srcSet.attribute}
+          sizes={sizes}
+          {...directed.fallback.attributes}
+          alt={effectiveAlt}
+          loading={priority ? "eager" : "lazy"}
+          fetchpriority={priority ? "high" : "auto"}
+          class:list={imageClass}
+        />
+      </picture>
+    ) : image ? (
       <Picture
         src={image}
         alt={effectiveAlt}
         formats={["avif", "webp"]}
-        widths={[640, 960, 1280, 1440, 1920, 2560]}
+        widths={widths}
         sizes={sizes}
-        {...(quality === undefined ? {} : { quality })}
+        {...encode}
         loading={priority ? "eager" : "lazy"}
         fetchpriority={priority ? "high" : "auto"}
-        class:list={[
-          "frame-media absolute inset-0 h-full w-full object-cover",
-          focalClass(effectiveFocal),
-          mediaClass,
-        ]}
+        class:list={imageClass}
       />
     ) : (
       <div class:list={["frame-media absolute inset-0", mediaClass]} aria-hidden="true">
