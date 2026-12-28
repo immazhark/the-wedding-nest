@@ -1,5 +1,7 @@
 # Release readiness — website-only publication, 21 Dec 2026
 
+> **28 Dec 2026:** this file is the historical 20 Dec readiness report. Current state: [progress.md](../progress.md).
+
 > **25 Dec 2026:** website-only publication is LIVE. Acceptance evidence, open defects and owner actions: [production-acceptance-2026-12-25.md](production-acceptance-2026-12-25.md).
 
 > **24 Dec 2026 status:** #398, #397 and #400 are merged (main `c6023fc`). Checklist items 3 and 4 are done (performance exception approved, merges done). Remaining: items 1–2 (owner review, brochures), then 5–7 via [runbooks.md](runbooks.md) A3–A10. The sections below are the 20 Dec record; current versions and rollback target are in `docs/progress.md`.

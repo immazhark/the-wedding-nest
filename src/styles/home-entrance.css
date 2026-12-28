@@ -1,14 +1,16 @@
 /* The opening: a full-bleed photograph of a real stage, type set over a soft scrim. */
 .grand {
+  /* The headline also follows the window height, so the whole opening fits a short laptop screen. */
+  --text-display: clamp(2.75rem, min(1.5rem + 4.6vw, 11.5svh), 6.5rem);
   position: relative;
   background: var(--color-kohl);
 }
 .grand-stage {
   position: relative;
   /* A floor, not a fixed height: on short windows the copy must grow the stage, never be clipped by it. */
-  min-height: clamp(34rem, calc(100svh - 7rem), 62rem);
+  min-height: var(--opening);
   display: flex;
-  align-items: flex-end;
+  align-items: flex-start;
   overflow: hidden;
 }
 .grand-photo {
@@ -22,16 +24,13 @@
 .grand-scrim {
   position: absolute;
   inset: 0;
-  /* Dark where the words sit, open where the stage is: the floral stage should read as the subject. */
-  background:
-    linear-gradient(
-      to top,
-      rgb(11 17 14 / 0.88) 0%,
-      rgb(11 17 14 / 0.5) 40%,
-      rgb(11 17 14 / 0.06) 76%
-    ),
-    linear-gradient(to right, rgb(11 17 14 / 0.6) 0%, transparent 62%),
-    linear-gradient(to bottom, rgb(11 17 14 / 0.45) 0%, transparent 22%);
+  /* On phones the words sit at the top, so the photograph opens up below them. */
+  background: linear-gradient(
+    to bottom,
+    rgb(11 17 14 / 0.5) 0%,
+    rgb(11 17 14 / 0.42) 55%,
+    rgb(11 17 14 / 0.12) 100%
+  );
 }
 @media (min-width: 48rem) {
   .grand-scrim {
@@ -55,8 +54,11 @@
   padding-bottom: 6.5rem;
 }
 @media (min-width: 48rem) {
+  .grand-stage {
+    align-items: flex-end;
+  }
   .grand-copy-inner {
-    padding-bottom: 7.5rem;
+    padding-block: 1.5rem 5.75rem;
   }
 }
 .grand-copy h1 {
@@ -73,20 +75,21 @@
   z-index: -1;
   inset: -5rem -50vw 0;
   pointer-events: none;
-  background: linear-gradient(to bottom, rgb(11 17 14 / 0.76) 11rem, rgb(11 17 14 / 0.48) 20rem);
+  background: linear-gradient(to bottom, rgb(11 17 14 / 0.78) 11rem, rgb(11 17 14 / 0.72) 20rem);
   mask-image: linear-gradient(
     to bottom,
     transparent,
     #000 7rem,
-    #000 calc(100% - 9rem),
+    #000 calc(100% - 6.5rem),
     transparent
   );
 }
 @media (min-width: 48rem) {
   .grand-copy-inner::before {
+    inset: -7rem -50vw 0;
     background: linear-gradient(
       to right,
-      rgb(11 17 14 / 0.6) calc(50vw + 34rem),
+      rgb(11 17 14 / 0.68) calc(50vw + 34rem),
       transparent calc(50vw + 66rem)
     );
   }
@@ -187,7 +190,6 @@
   grid-row: 1 / span 2;
   grid-column: 2;
   align-self: center;
-  color: var(--color-saffron);
 }
 .menu-rail-link::after {
   content: "";
@@ -207,8 +209,7 @@
 /* Keep the text column stable; reduced motion retains the underline without travel. */
 @media (prefers-reduced-motion: no-preference) {
   .menu-rail-name,
-  .menu-rail-line,
-  .menu-rail-arrow {
+  .menu-rail-line {
     transition: transform 0.5s var(--ease-editorial);
   }
   .menu-rail-link::after {
@@ -219,10 +220,6 @@
   .menu-rail-link:hover .menu-rail-line,
   .menu-rail-link:focus-visible .menu-rail-line {
     transform: translateX(0.75rem);
-  }
-  .menu-rail-link:hover .menu-rail-arrow,
-  .menu-rail-link:focus-visible .menu-rail-arrow {
-    transform: translateX(6px);
   }
 }
 

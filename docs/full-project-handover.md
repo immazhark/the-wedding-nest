@@ -1,5 +1,7 @@
 # The Wedding Nest — Complete Project Handover (Cloud-First, v5)
 
+> **Historical brief.** The current state is in [progress.md](progress.md); open actions are in [release/post-launch-backlog.md](release/post-launch-backlog.md).
+
 **Updated 16 November 2026.** This document consolidates the earlier Claude Chat / ChatGPT planning into GitHub for Claude Code Cloud and Codex. **This is a requirements brief, not proof that the site is implemented.** Where it conflicts with the live repository or verified infrastructure, inspect evidence and update the decision log.
 
 ## 1. Business, ownership and audience

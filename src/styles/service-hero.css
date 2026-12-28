@@ -2,9 +2,7 @@
 .svc-hero {
   position: relative;
   overflow: hidden;
-  min-height: min(82svh, 52rem);
   display: grid;
-  align-items: end;
   background: linear-gradient(to bottom, var(--color-kohl), var(--color-garnet-deep));
 }
 .svc-hero-photo {
@@ -15,15 +13,71 @@
 .svc-hero-scrim {
   position: absolute;
   inset: 0;
-  /* A full-bleed opening keeps the photograph luminous: dark where the words sit, open elsewhere. */
-  background:
-    linear-gradient(to top, rgb(11 17 14 / 0.78) 0%, rgb(11 17 14 / 0.25) 42%, transparent 70%),
-    linear-gradient(to right, rgb(11 17 14 / 0.82) 0%, rgb(11 17 14 / 0.45) 50%, transparent 78%);
+  /* On phones the words sit at the top, so the photograph opens up below them. */
+  background: linear-gradient(
+    to bottom,
+    rgb(11 17 14 / 0.5) 0%,
+    rgb(11 17 14 / 0.42) 55%,
+    rgb(11 17 14 / 0.12) 100%
+  );
+}
+@media (min-width: 48rem) {
+  .svc-hero-scrim {
+    /* A full-bleed opening keeps the photograph luminous: dark where the words sit, open elsewhere. */
+    background:
+      linear-gradient(to top, rgb(11 17 14 / 0.78) 0%, rgb(11 17 14 / 0.25) 42%, transparent 70%),
+      linear-gradient(to right, rgb(11 17 14 / 0.82) 0%, rgb(11 17 14 / 0.45) 50%, transparent 78%);
+  }
+}
+/* With a photograph the opening fills the screen; without one it is only as tall as its words. */
+.svc-hero-split,
+.svc-hero-full {
+  min-height: var(--opening);
+}
+@media (max-width: 30rem) {
+  /* Always a little narrower than the 3:4 phone photograph, so its full height shows even after rounding. */
+  .svc-hero-full {
+    min-height: max(var(--opening), 134vw);
+  }
 }
 .svc-hero-copy {
   position: relative;
+  display: flex;
+  flex-direction: column;
   width: 100%;
-  padding-bottom: 6.5rem;
+  padding-block: 0.75rem 1.5rem;
+}
+/* The next section rises over this edge in a 4.5rem arch. */
+.svc-hero:has(+ .arch-over) .svc-hero-copy {
+  padding-bottom: 4.75rem;
+}
+/* Sized by width and by window height, so the words and buttons are all visible on landing. */
+.svc-hero-copy h1 {
+  font-size: clamp(2.1rem, min(9.6vw, 1.5rem + 3vw, 7.5svh), 4.25rem);
+  max-width: 18ch;
+}
+.svc-hero-lede {
+  margin-top: 0.875rem;
+  font-size: clamp(1rem, 0.9rem + 0.45vw, 1.35rem);
+  line-height: 1.45;
+}
+.svc-hero-actions {
+  margin-top: 1.25rem;
+}
+/* The breadcrumb keeps one place on every page; the words centre in the space below it. */
+@media (min-width: 48rem) {
+  .svc-hero-copy {
+    padding-top: 1.5rem;
+  }
+  .svc-hero-copy h1 {
+    margin-top: auto;
+  }
+  .svc-hero-lede {
+    margin-top: 1.25rem;
+  }
+  .svc-hero-actions {
+    margin: 1.75rem 0 auto;
+  }
 }
 .svc-details {
   background: linear-gradient(to bottom, var(--color-garnet-deep), var(--color-kohl));
@@ -39,22 +93,22 @@
   outline-offset: 0.6rem;
 }
 
-/* Opening: copy on the dark chapter, the photograph crisp beside it (never scrimmed or blurred). */
+/* Opening: copy on the dark chapter, the photograph crisp beside it (never scrimmed or blurred).
+   On phones the photograph takes whatever height the words leave free. */
 .svc-hero-split {
-  display: grid;
-  min-height: 0;
+  grid-template-rows: minmax(7rem, 1fr) auto;
   align-items: stretch;
-  padding-bottom: 4.5rem; /* the details section rises over this edge in an arch */
 }
 .svc-hero-split .svc-hero-copy {
   order: 2;
-  padding-block: 2.5rem 1rem;
 }
 .svc-hero-split .svc-hero-figure {
   order: 1;
   position: relative;
 }
 .svc-hero-split .svc-hero-figure > :first-child {
+  position: absolute;
+  inset: 0;
   border-radius: 0;
 }
 @media (min-width: 64rem) {
@@ -69,20 +123,12 @@
     background: linear-gradient(to right, var(--color-kohl), transparent);
   }
 }
-.svc-hero-split .svc-hero-copy h1 {
-  font-size: clamp(2.5rem, 1.5rem + 3vw, 4.25rem);
-  max-width: 16ch;
-}
 @media (min-width: 64rem) {
   .svc-hero-split {
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    min-height: clamp(32rem, calc(100svh - 7rem), 46rem);
-    padding-bottom: 0;
+    grid-template: minmax(0, 1fr) / repeat(2, minmax(0, 1fr));
   }
   .svc-hero-split .svc-hero-copy {
     order: 1;
-    align-self: center;
-    padding-block: 5rem 8rem;
     padding-right: 2rem;
     /* the copy column starts at the page gutter even though the grid spans the viewport */
     padding-left: max(3rem, calc((100vw - 90rem) / 2 + 3rem));
@@ -91,10 +137,6 @@
   }
   .svc-hero-split .svc-hero-figure {
     order: 2;
-    height: 100%;
-  }
-  .svc-hero-split .svc-hero-figure > :first-child {
-    height: 100%;
   }
 }
 
@@ -109,11 +151,13 @@
   border-top: 1px solid color-mix(in srgb, var(--color-ivory) 20%, transparent);
 }
 
-.svc-hero-full {
-  min-height: min(88svh, 56rem);
-}
 .svc-hero-full .svc-hero-copy {
   z-index: 1;
+}
+@media (max-width: 47.99rem) {
+  .svc-hero-full .svc-hero-copy {
+    align-self: start; /* the shading ends with the words */
+  }
 }
 /* Depth only behind the words, fading out at its edges: the wide scrim alone left bright drapes under
    the text on phones. Strongest behind the small gold line, lighter below it. */
@@ -121,9 +165,9 @@
   content: "";
   position: absolute;
   z-index: -1;
-  inset: 0 -50vw;
+  inset: -9rem -50vw -6rem;
   pointer-events: none;
-  background: linear-gradient(to bottom, rgb(11 17 14 / 0.79) 14rem, rgb(11 17 14 / 0.56) 24rem);
+  background: linear-gradient(to bottom, rgb(11 17 14 / 0.79) 14rem, rgb(11 17 14 / 0.76) 24rem);
   mask-image: linear-gradient(
     to bottom,
     transparent,
@@ -136,7 +180,7 @@
   .svc-hero-full .svc-hero-copy::before {
     background: linear-gradient(
       to right,
-      rgb(11 17 14 / 0.54) calc(50vw + 34rem),
+      rgb(11 17 14 / 0.6) calc(50vw + 34rem),
       transparent calc(50vw + 58rem)
     );
   }

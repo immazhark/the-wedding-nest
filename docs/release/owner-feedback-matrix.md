@@ -16,6 +16,18 @@ Checked on the release candidate (review URL, `b725d34`) unless stated. Earlier 
 | Mobile layout | **Met (emulated)** | No horizontal overflow on any released route at mobile width (`planner-release.spec.ts`, release gates). Mobile screenshots of every key page are in [screenshots/](screenshots/). Not tested on a physical phone |
 | Approved planner wording | **Met** | Heading, description, both buttons and the supporting line render verbatim ([mobile hand-off](screenshots/mobile-planner-handoff.jpg)) |
 
+## Feedback of 28 Dec 2026
+
+Implementation is #417 unless stated. **Owner visual acceptance is pending** until recorded on #417.
+
+| Requirement | Implementation | Evidence |
+|---|---|---|
+| Every opening is complete on one screen, main button included | Done | `tests/e2e/opening-view.spec.ts`, six screen sizes; 78 of 78 audit conditions |
+| Same distance under the header on every phone | Done | Same test, gap of 40 px or less |
+| One breadcrumb design with the short service names; planner and privacy included | Done | Same test, 11 pages compared |
+| Arrows centred, one style, pointing down for moves within the page | Done | Same test (centring); checked by eye (direction) |
+| The phone menu never shows open while the page loads | Released, #418 | `tests/e2e/navigation-fallback.spec.ts`, passed on production 28 Dec |
+
 ## What is needed from the owner
 
 1. **The four original catering brochure files** (Deccani Delight, Nawabi Zaiqa, Daawat-E-Khaas, Shahi), as images or PDFs, so the 90 entries can be compared line by line.

@@ -1,4 +1,6 @@
-# Publication phases and runbooks (updated 24 Dec 2026)
+# Publication phases and runbooks (updated 28 Dec 2026)
+
+> **Phase A was completed on 25 Dec 2026.** Steps A0–A12 and the facts below are the record of that publication, not current instructions. Still current: the [rollback runbook](#rollback-runbook), Phase B and Phase C. Current versions are in [progress.md](../progress.md).
 
 Read-only facts these steps rely on (rechecked 20 Dec 2026, after #398 and #397 merged):
 
@@ -10,7 +12,7 @@ Read-only facts these steps rely on (rechecked 20 Dec 2026, after #398 and #397 
 - Public DNS (1.1.1.1, rechecked 24 Dec): Cloudflare nameservers; **no** A, AAAA or CNAME record at the apex and nothing for `www`. That is why the apex does not load (browser `ERR_HTTP2_PROTOCOL_ERROR`); it is not an outage.
 - Preview-URL aliases send `x-robots-tag: noindex` (Cloudflare's own header for preview URLs); the production host sends the build's `noindex, nofollow`. Both block indexing.
 
-## Phase A — website-only (conditional GO)
+## Phase A — website-only (published 25 Dec 2026; historical record)
 
 | | |
 |---|---|
@@ -100,8 +102,10 @@ the smoke output.
 
 ## Rollback runbook
 
-Rollback must restore **both** the routing and the deployment. Run the steps in order; each takes
-about a minute.
+**For a bad release, run R2 only**, with the previous version named in [progress.md](../progress.md); keep the domains and `PUBLIC_SITE_RELEASED`. Check that `release-smoke.mjs https://theweddingnest.in` prints PASS, then revert the change on `main`, because the next merge deploys `main` again.
+
+The full sequence below also takes the site off the domain. Rollback must then restore **both** the
+routing and the deployment. Run the steps in order; each takes about a minute.
 
 - **R1 — routing (take the site off the domain):**
   1. Worker → *Settings → Domains & Routes*: remove both custom domains.

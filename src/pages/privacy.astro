@@ -1,6 +1,7 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import "../styles/inner-pages.css";
+import Breadcrumbs from "../components/Breadcrumbs.astro";
 import { PLANNER_MODE, SITE } from "../lib/site/config";
 
 // The released website with intake off gets its own notice; every other build keeps the
@@ -18,9 +19,16 @@ const released = PLANNER_MODE === "contact-only";
 >
   <article>
     <header class="page-hero on-dark">
-      <div class="mx-auto max-w-4xl px-4 sm:px-8 py-24 md:py-32">
-        <p class="eyebrow text-saffron">{released ? "Privacy" : "Before enquiries open"}</p>
-        <h1 class="mt-6 text-[length:var(--text-headline)] text-ivory">Privacy, in plain words.</h1>
+      <div class="mx-auto max-w-[90rem] px-4 sm:px-8 lg:px-12 pt-3 md:pt-6">
+        <Breadcrumbs
+          items={[
+            { name: "Home", href: "/" },
+            { name: "Privacy", href: "/privacy/" },
+          ]}
+        />
+      </div>
+      <div class="mx-auto max-w-4xl px-4 sm:px-8 pb-14 md:pt-8 md:pb-20">
+        <h1 class="text-[length:var(--text-headline)] text-ivory">Privacy, in plain words.</h1>
         {released ? (
           <p class="mt-6 max-w-2xl text-lg text-stone">
             This notice explains how this website handles your planning choices, and what happens

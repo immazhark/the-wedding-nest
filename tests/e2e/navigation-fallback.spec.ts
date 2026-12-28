@@ -105,3 +105,16 @@ test("the mobile menu stays closed while the page is still arriving", async ({ p
     server.close();
   }
 });
+
+test("the phone menu button stays on screen when text is enlarged to 200%", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  for (const path of ["/", "/services/nikah-decoration-hyderabad/"]) {
+    await page.goto(path);
+    const logo = page.locator("[data-site-header] a svg").first();
+    const normal = (await logo.boundingBox())!;
+    expect(normal.height).toBeCloseTo(36, 0);
+    await page.evaluate(() => (document.documentElement.style.fontSize = "200%"));
+    const button = (await page.locator("[data-menu-toggle]").boundingBox())!;
+    expect(button.x + button.width, path).toBeLessThanOrEqual(360);
+  }
+});

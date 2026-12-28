@@ -4,9 +4,19 @@
 
 ## Current state — 28 December 2026 (canonical handoff record)
 
-**Production:** main `b4e1efa` (#416). Worker `the-wedding-nest` version `e84cc646-8f01-4314-b274-8f6a7ed47780` at 100 %, created 28 Dec 2026 13:12 UTC. Website only, noindex, intake off, no Real User Monitoring. Releasing these records changes no page.
+**Production before #417:** main `29bbdfc` (#418). Worker `the-wedding-nest` version `c26121f2-549a-44d6-9ee9-ecee7d60dca8`, deployment `681b3aee-6ba5-413d-b358-da35740a1caf`, 100 %, 28 Dec 2026 14:09 UTC. Exact-main CI 52311851757 green (4 of 4). Bindings: `ASSETS` and `ENQUIRIES_ENABLED="false"`; no secrets, no D1. Website only, noindex, intake off, no Real User Monitoring.
 
-**Rollback:** `npx wrangler rollback 1c772cc4-c5bd-4aac-a914-4e4cc23e414a --name the-wedding-nest --message "release rollback"` (#414), then `c3b3b0ab-958f-40df-b3bf-1d39bd6eee7d` (#411), then `5ee22725-c75a-4ebd-8a02-fdc007f855c2` (#415). Full steps: [runbooks.md](release/runbooks.md#rollback-runbook).
+**This record is part of #417.** When #417 is merged, its version, CI run and live acceptance are recorded as a comment on [#417](https://github.com/immazhark/the-wedding-nest/pull/417), not in a further commit, because every commit to `main` creates another production version.
+
+**Rollback:** from #417, `npx wrangler rollback c26121f2-549a-44d6-9ee9-ecee7d60dca8 --name the-wedding-nest --message "release rollback"` (#418), then `bf05b3a9-c178-4548-8749-25375470f524` (#419, same pages as #416), then `1c772cc4-c5bd-4aac-a914-4e4cc23e414a` (#414). Full steps: [runbooks.md](release/runbooks.md#rollback-runbook).
+
+**#417 — the final design change for the website-only launch (needs the owner's visual approval to merge):**
+- Every opening fits one screen; one breadcrumb design; centred, redrawn arrows (owner feedback of 28 Dec).
+- The nikah phone hero stays narrower than its photograph at 480 px. This was the one CI failure on the earlier head `8299a11` (run 52308821054).
+- The phone menu button stays on screen when text is enlarged to 200 %. Before, the logo pushed it off the screen; this was already live.
+- Combined with #418 and #419 and audited as a released build: 13 pages at 6 screen sizes, 78 of 78 conditions clean (1366x625, 1536x730, 1920x940, 768x950, 412x738, 393x670). Emulated Chromium, not physical phones.
+
+**#418 live check (28 Dec):** smoke PASS; menu and navigation tests 21 passed, 3 skipped by design, including its own slow-connection test; hero contrast and photograph tests passed.
 
 **Released on 28 Dec, in this order, each checked live before the next:**
 
@@ -27,7 +37,7 @@
 Smoke, redirects, security headers, noindex on 13 pages and the 503 intake refusal passed after each release. **D3 and D4 are closed.**
 
 **Owner approvals and exact scope (28 Dec):**
-- #404 and #406 to #416: approved and used. Every later merge to `main` redeploys production and needs a new approval.
+- #404 and #406 to #416: approved and used. #418 and #419 were merged from the owner's GitHub account on 28 Dec. Every later merge to `main` redeploys production and needs a new approval.
 - Not approved: indexing, enquiry intake, production database, secrets, email delivery, CSP relaxation, RUM, paid services. HSTS deferred.
 
 **Phone speed after these releases** (lab, Slow 4G, 4x CPU, 412 px, LCP medians, alternating pairs on preview builds; not field data):
@@ -41,18 +51,15 @@ Smoke, redirects, security headers, noindex on 13 pages and the 503 intake refus
 
 The page audit of 28 Dec found no broken resource, unexpected console message or sideways scroll on the 13 public pages, and CLS at most 0.054.
 
-**Open pull requests (drafts; neither may be merged without a release approval):**
-- **#417** — owner feedback of 28 Dec: every opening fits one screen, one breadcrumb design, centred and redrawn arrows.
-- **#418** — the phone menu can show open for a moment on a slow connection, before the header script has run (0.009 layout shift in the Lighthouse runs).
-- Closed without merging: #405 (hero preload).
+**Open pull requests:** #417 only. #418 and #419 are released. #405 (hero preload) was closed without merging.
 
 **Unresolved:**
 - **#399:** open. The five-run Lighthouse workflow on production (run 52300314437, 28 Dec 13:01 UTC, before #416, which does not change the home page) gave a home median LCP of 2,167 ms from 4 valid runs (2,139 to 2,288; about 2,550 ms that morning). The closing target is 1,800 ms, so the exception stays. CLS 0.000. Planner median 2,043 ms; repeat runs before and after #409 overlap (1,915 and 2,000 ms before, 1,572 to 2,051 ms after), so no regression is shown.
 - Nikah and trousseau are still above 1.8 s on a slow phone. Their hero photographs (151 kB, 143 kB) are the remaining cost; stronger compression would soften the detail.
 
-**Pending owner actions:** release decisions on #417 and #418, phone and screen-reader checks, Resend comparison. All steps: [release/manual-checks.md](release/manual-checks.md).
+**Pending owner actions:** visual approval and release of #417; phone and screen-reader checks; brochure comparison and spellings; the decision to promote the site publicly. All steps: [release/manual-checks.md](release/manual-checks.md). The Resend DNS comparison is done (28 Dec).
 
-**Next task without the owner:** none that changes production. All other open actions: [release/post-launch-backlog.md](release/post-launch-backlog.md).
+**Next task without the owner:** none that changes production. Design is frozen for the website-only launch after #417. All other open actions: [release/post-launch-backlog.md](release/post-launch-backlog.md).
 
 ## Previous state — 28 December 2026 (post-release audit, before #404)
 
