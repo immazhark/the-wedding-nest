@@ -73,7 +73,7 @@
   z-index: -1;
   inset: -5rem -50vw 0;
   pointer-events: none;
-  background: linear-gradient(to bottom, rgb(11 17 14 / 0.71) 11rem, rgb(11 17 14 / 0.37) 20rem);
+  background: linear-gradient(to bottom, rgb(11 17 14 / 0.71) 11rem, rgb(11 17 14 / 0.44) 20rem);
   mask-image: linear-gradient(
     to bottom,
     transparent,
