@@ -75,7 +75,10 @@ test("the mobile menu stays closed while the page is still arriving", async ({ p
     const upstream = await fetch(new URL(request.url!, baseURL));
     const body = Buffer.from(await upstream.arrayBuffer());
     response.setHeader("content-type", upstream.headers.get("content-type") ?? "");
-    if (request.url !== "/") return response.end(body);
+    if (request.url !== "/") {
+      response.end(body);
+      return;
+    }
     const cut = body.indexOf("</nav>") + "</nav>".length;
     response.write(body.subarray(0, cut));
     await paused;
