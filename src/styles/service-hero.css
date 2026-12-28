@@ -131,3 +131,30 @@
 .svc-hero-full .svc-hero-copy a:not(.btn-grand) {
   text-shadow: 0 1px 14px rgb(0 0 0 / 0.65);
 }
+/* Depth only behind the words, fading out at its edges: the wide scrim alone left bright drapes under
+   the text on phones. Strongest behind the small gold line, lighter below it. */
+.svc-hero-full .svc-hero-copy::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 calc(50% - 50vw) 0 -50vw;
+  pointer-events: none;
+  background: linear-gradient(to bottom, rgb(11 17 14 / 0.79) 14rem, rgb(11 17 14 / 0.52) 24rem);
+  mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    #000 7rem,
+    #000 calc(100% - 9rem),
+    transparent
+  );
+}
+@media (min-width: 48rem) {
+  .svc-hero-full .svc-hero-copy::before {
+    right: 0;
+    background: linear-gradient(
+      to right,
+      rgb(11 17 14 / 0.5) calc(50vw + 34rem),
+      transparent calc(50vw + 58rem)
+    );
+  }
+}
