@@ -119,7 +119,9 @@ const directed =
           src={directed.fallback.src}
           srcset={directed.fallback.srcSet.attribute}
           sizes={sizes}
-          {...directed.fallback.attributes}
+          width={directed.fallback.attributes.width}
+          height={directed.fallback.attributes.height}
+          decoding="async"
           alt={effectiveAlt}
           loading={priority ? "eager" : "lazy"}
           fetchpriority={priority ? "high" : "auto"}
