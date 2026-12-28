@@ -1,6 +1,8 @@
 # Current handoff
 
-> **Latest (28 Dec 2026, evening):** #418 released (main `29bbdfc`, production `c26121f2`). #417 is the only open pull request and the last design change before the public launch; its release evidence is a comment on that pull request. Resend DNS comparison closed. Canonical record: the first section of [progress.md](progress.md).
+> **Latest (29 Dec 2026):** #417 released (main `b152b89`, production `22a8fd6e`) and accepted live. #420 (enlarged text on phones) is the only open pull request; its release evidence is a comment on it. Canonical record: the first section of [progress.md](progress.md).
+>
+> **Earlier (28 Dec 2026, evening):** #418 released (main `29bbdfc`, production `c26121f2`). #417 is the only open pull request and the last design change before the public launch; its release evidence is a comment on that pull request. Resend DNS comparison closed. Canonical record: the first section of [progress.md](progress.md).
 >
 > **Earlier (28 Dec 2026):** the canonical record is the first section of [progress.md](progress.md). #406 to #416 released (main `b4e1efa`, production `e84cc646`, rollback `1c772cc4`). D3 and D4 closed. #417 (openings, breadcrumbs, arrows) and #418 (menu flash) are open and need release approval. Indexing and intake off.
 >
