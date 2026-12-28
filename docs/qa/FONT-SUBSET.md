@@ -19,3 +19,7 @@ Owner approved narrowing the optical-size range. Both Fraunces subsets are now i
 The saffron italic closing word of each headline ("between.", "begins here.", "wandered off.", "celebration.") is part of the Grand Entrance identity; removing the italic face would make browsers synthesise a slant. Instead `src/assets/fonts/fraunces-accent-italic.woff2` (6,108 bytes) holds only the glyphs those words need (space, `.`, `a b c d e f g h i l n o r s t w`), cut from the existing italic subset, so glyph shapes are identical. It is declared after the broad italic subset with a narrow `unicode-range`; the broad subset still serves any other italic text.
 
 Measured (local build, Chromium desktop, networkidle, actual font requests, home): 21,764 + 23,632 + 6,108 = **51,504 bytes** (was 74,132; target 60,000 met). The broad italic subset (28,736) is not requested on home or the planner. Catering still requests both italic files (menu taglines use other letters), 80,240 bytes in total, 6,108 more than before; its italic text is the menu cards, not the hero. Changing hero or footer italic wording to use other letters loads the broad subset again: update the accent glyph set and `unicode-range` together.
+
+## Capital e-acute — 28 December 2026
+
+The body subset had "é" but not "É". The decor button is set in capitals ("EXPLORE DÉCOR"), so that page also fetched the full 30 kB face for one letter. U+00C9 is now in the body subset. When text with an accent is set in capitals, the subset needs the capital letter too.
