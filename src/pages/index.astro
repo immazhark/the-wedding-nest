@@ -129,6 +129,14 @@ const cateringMenus = (
   return m?.tagline ? [{ name: s.title, line: m.tagline }] : [];
 });
 const stages = plannerStages(PLANNER_MODE);
+// A phone shows about 40% of the 3:2 stage photograph. The 4:5 crop keeps the full height, so framing
+// is unchanged; widths and sizes are the wide set scaled by 0.8/1.5, so sharpness is unchanged too.
+const PHONE_HERO = {
+  media: "(max-width: 30rem)",
+  aspect: 4 / 5,
+  widths: [344, 512, 684, 768],
+  sizes: "53vw",
+};
 ---
 
 <BaseLayout>
@@ -154,6 +162,7 @@ const stages = plannerStages(PLANNER_MODE);
         priority
         sizes="100vw"
         quality={40}
+        phoneCrop={PHONE_HERO}
         class="grand-photo"
         mediaClass="grand-media"
       />
