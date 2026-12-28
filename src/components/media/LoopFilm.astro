@@ -3,6 +3,7 @@
  * A short, silent film in a tall frame: poster first, plays only while visible, never under reduced
  * motion, and always pausable (WCAG 2.2.2). Without JavaScript the poster simply stays.
  */
+import { Picture } from "astro:assets";
 import type { ServiceFilm } from "../../lib/services/photos";
 
 interface Props {
@@ -12,11 +13,12 @@ const { film } = Astro.props;
 ---
 
 <div class="loop-frame" data-loop>
-  <img
+  <Picture
     src={film.poster}
     alt=""
-    width={film.width}
-    height={film.height}
+    formats={["avif", "webp"]}
+    widths={[400, film.poster.width]}
+    sizes="(min-width: 768px) 28rem, 92vw"
     loading="lazy"
     decoding="async"
     class="loop-poster"

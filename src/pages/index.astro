@@ -14,6 +14,8 @@ import { publishedStories, featuredStoryPath } from "../lib/stories/publication"
 import { publishedTestimonials } from "../lib/testimonials/publication";
 import Testimonials from "../components/Testimonials.astro";
 import kitchenPoster from "../assets/media/kitchen-loop-poster.jpg";
+import filmLandscapePoster from "../assets/media/film-landscape-poster.jpg";
+import filmPortraitPoster from "../assets/media/film-portrait-poster.jpg";
 
 // DRAFT COPY — editorial working draft pending owner approval (docs/creative-excellence-standards.md).
 // No claims about prices, clients, venues, awards or guarantees.
@@ -376,12 +378,13 @@ const PHONE_HERO = {
       </h2>
       <div class="film-grid mt-14">
         <div class="film-card film-wide" data-film>
-          <img
+          <Picture
             class="film-poster"
-            src="/media/film-landscape-poster.jpg"
+            src={filmLandscapePoster}
             alt=""
-            width="1280"
-            height="720"
+            formats={["avif", "webp"]}
+            widths={[640, 1280]}
+            sizes="(min-width: 768px) 66vw, 92vw"
             loading="lazy"
             decoding="async"
             aria-hidden="true"
@@ -412,12 +415,13 @@ const PHONE_HERO = {
           </p>
         </div>
         <div class="film-card film-tall" data-film>
-          <img
+          <Picture
             class="film-poster"
-            src="/media/film-portrait-poster.jpg"
+            src={filmPortraitPoster}
             alt=""
-            width="608"
-            height="1080"
+            formats={["avif", "webp"]}
+            widths={[336, 608]}
+            sizes="21rem"
             loading="lazy"
             decoding="async"
             aria-hidden="true"
