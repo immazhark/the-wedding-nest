@@ -32,6 +32,8 @@ Use VoiceOver on the iPhone and TalkBack on the Android phone.
 
 ## 3. Resend DNS
 
+**Passed 28 Dec 2026; no owner action.** An independent audit compared the Resend account with the zone: the domain is verified and all four records match, including the `rsend` CNAME (`send.forge.rmta.net`). Receiving, open tracking and click tracking are off. Real inbox delivery is not verified. Repeat only after a DNS change.
+
 Resend dashboard → Domains → `theweddingnest.in`. Compare each value with public DNS, read on 28 Dec 2026:
 
 | Name | Type | Public value |

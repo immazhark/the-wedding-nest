@@ -1,6 +1,8 @@
 # Current handoff
 
-> **Latest (28 Dec 2026):** the canonical record is the first section of [progress.md](progress.md). #406 to #416 released (main `b4e1efa`, production `e84cc646`, rollback `1c772cc4`). D3 and D4 closed. #417 (openings, breadcrumbs, arrows) and #418 (menu flash) are open and need release approval. Indexing and intake off.
+> **Latest (28 Dec 2026, evening):** #418 released (main `29bbdfc`, production `c26121f2`). #417 is the only open pull request and the last design change before the public launch; its release evidence is a comment on that pull request. Resend DNS comparison closed. Canonical record: the first section of [progress.md](progress.md).
+>
+> **Earlier (28 Dec 2026):** the canonical record is the first section of [progress.md](progress.md). #406 to #416 released (main `b4e1efa`, production `e84cc646`, rollback `1c772cc4`). D3 and D4 closed. #417 (openings, breadcrumbs, arrows) and #418 (menu flash) are open and need release approval. Indexing and intake off.
 >
 > **Earlier (28 Dec 2026):** #403 released (main `00822ff`, production `de2586a9`); #404 is docs only and rebuilds the same site. Website-only release accepted. Open: D3 (Cloudflare injects its analytics beacon; owner is handling it) and D4 (406 HTTP 5xx, needs zone-analytics read access). HSTS deferred. Indexing and intake off. Record: release/production-acceptance-2026-12-25.md. Open actions: release/post-launch-backlog.md.
 >
