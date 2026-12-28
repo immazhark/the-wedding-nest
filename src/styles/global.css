@@ -153,6 +153,13 @@
     -webkit-font-smoothing: antialiased;
   }
 
+  /* Enlarged text: a long word wraps instead of widening its column past the screen. */
+  @media (max-width: 47.99rem) {
+    body {
+      overflow-wrap: anywhere;
+    }
+  }
+
   h1,
   h2,
   h3 {
