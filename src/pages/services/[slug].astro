@@ -132,6 +132,14 @@ const PHONE_HERO = {
   widths: [320, 480, 640, 720],
   sizes: "50vw",
 };
+// Beside the words, a phone shows a 4:3 photograph across its full width. These widths match common
+// screens exactly, so a phone neither downloads unseen sides nor scales a larger file down.
+const PHONE_SPLIT = {
+  media: "(max-width: 30rem)",
+  aspect: 4 / 3,
+  widths: [720, 1082, 1180, 1290],
+  sizes: "100vw",
+};
 const light = look.tone !== "dark";
 const ink = light ? "text-ink" : "text-ivory";
 const soft = light ? "text-muted" : "text-stone";
@@ -207,6 +215,7 @@ const cta =
           priority
           quality={56}
           sizes="(min-width: 1024px) 58vw, 100vw"
+          phoneCrop={PHONE_SPLIT}
           class="svc-hero-figure"
         />
       )}
