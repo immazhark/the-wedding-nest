@@ -64,6 +64,35 @@ test("Data Saver leaves decorative canvas uninitialized", async ({ page }) => {
   expect(size).toEqual({ width: 300, height: 150 });
 });
 
+// #399: motion work used to run while the hero photograph was still loading and delayed its paint.
+test("opening motion waits until the hero photograph has loaded", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.addInitScript(() => {
+    const arc = CanvasRenderingContext2D.prototype.arc;
+    CanvasRenderingContext2D.prototype.arc = function (...args) {
+      if (this.canvas.hasAttribute("data-dust")) performance.mark("dust");
+      return arc.apply(this, args);
+    };
+  });
+  await page.route(/01-stage-wide/, async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+    await route.continue();
+  });
+  await page.goto("/", { waitUntil: "load" });
+  await page.waitForFunction(() => performance.getEntriesByName("dust").length > 0);
+  const early = await page.evaluate(() => {
+    const [navigation] = performance.getEntriesByType(
+      "navigation",
+    ) as PerformanceNavigationTiming[];
+    const work = [
+      ...performance.getEntriesByName("dust"),
+      ...performance.getEntriesByType("resource").filter((e) => /gsap|ScrollTrigger/i.test(e.name)),
+    ];
+    return work.filter((e) => e.startTime < navigation!.loadEventStart).length;
+  });
+  expect(early).toBe(0);
+});
+
 type MotionProbe = { release?: () => void };
 
 for (const effectiveType of ["4g", "2g", "slow-2g"]) {

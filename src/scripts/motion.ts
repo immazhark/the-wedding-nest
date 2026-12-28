@@ -262,7 +262,6 @@ async function startScrollStory(): Promise<void> {
 
 if (!calm.matches && canLoadStory()) {
   document.documentElement.classList.add("motion-ok");
-  startDust();
   const idle: (cb: () => void) => void =
     "requestIdleCallback" in window
       ? (cb) => window.requestIdleCallback(cb, { timeout: 1500 })
@@ -282,5 +281,11 @@ if (!calm.matches && canLoadStory()) {
       document.documentElement.classList.add("motion-failed");
     });
   };
-  idle(loadWhenPermitted);
+  const begin = () => {
+    startDust();
+    idle(loadWhenPermitted);
+  };
+  // The eager hero photograph (LCP) loads first; starting sooner delays its paint on slow phones.
+  if (document.readyState === "complete") begin();
+  else window.addEventListener("load", begin, { once: true });
 }
