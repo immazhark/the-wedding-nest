@@ -382,3 +382,19 @@ test("gifting photograph meets the desktop payload budget and records both profi
     contentType: "image/png",
   });
 });
+
+// #399: the hero request used to wait for both stylesheets, which delayed the LCP image on phones.
+test("home hero photograph is preloaded with the exact candidates it renders", async ({ page }) => {
+  const heroRequests: string[] = [];
+  page.on("request", (request) => {
+    if (/\/01-stage-wide\.[^/]+$/.test(request.url())) heroRequests.push(request.url());
+  });
+  await page.goto("/", { waitUntil: "networkidle" });
+  const preload = page.locator('head link[rel="preload"][as="image"]');
+  const source = page.locator('.grand-photo source[type="image/avif"]');
+  await expect(preload).toHaveCount(1);
+  await expect(preload).toHaveAttribute("type", "image/avif");
+  expect(await preload.getAttribute("imagesrcset")).toBe(await source.getAttribute("srcset"));
+  expect(await preload.getAttribute("imagesizes")).toBe(await source.getAttribute("sizes"));
+  expect(heroRequests).toHaveLength(1);
+});

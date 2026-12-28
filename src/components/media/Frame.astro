@@ -9,6 +9,7 @@
 import type { ApprovedPhoto } from "../../lib/media/catalog";
 import { Picture } from "astro:assets";
 import {
+  FRAME_WIDTHS,
   RATIOS,
   focalClass,
   publishedMediaForFrame,
@@ -72,7 +73,7 @@ const aspect = aspectClass ?? RATIOS[ratio];
         src={image}
         alt={effectiveAlt}
         formats={["avif", "webp"]}
-        widths={[640, 960, 1280, 1440, 1920, 2560]}
+        widths={FRAME_WIDTHS}
         sizes={sizes}
         {...(quality === undefined ? {} : { quality })}
         loading={priority ? "eager" : "lazy"}

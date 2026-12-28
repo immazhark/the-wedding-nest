@@ -2,9 +2,10 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import "../styles/home-doors.css";
 import "../styles/home-entrance.css";
-import { Picture } from "astro:assets";
+import { Picture, getImage } from "astro:assets";
 import Frame from "../components/media/Frame.astro";
 import { approvedHomePhotos, approvedEventPhotos } from "../lib/media/catalog";
+import { FRAME_WIDTHS } from "../lib/media/schema";
 import { OCCASIONS, SERVICES } from "../lib/enquiry/schema";
 import { plannerStages } from "../lib/enquiry/flow";
 import { PLANNER_MODE } from "../lib/site/config";
@@ -127,20 +128,38 @@ const cateringMenus = (
   return m?.tagline ? [{ name: s.title, line: m.tagline }] : [];
 });
 const stages = plannerStages(PLANNER_MODE);
+// Without a preload the browser requests the hero (LCP) only after the stylesheets have loaded.
+// Every value here must match the hero Frame below, or the photograph downloads twice.
+const heroPhoto = approvedHomePhotos["home-hero"];
+const HERO = { sizes: "100vw", quality: 40 };
+const heroPreload =
+  heroPhoto &&
+  (await getImage({ src: heroPhoto.image, format: "avif", widths: FRAME_WIDTHS, ...HERO }));
 ---
 
 <BaseLayout>
+  {heroPreload && (
+    <link
+      slot="head"
+      rel="preload"
+      as="image"
+      type="image/avif"
+      href={heroPreload.src}
+      imagesrcset={heroPreload.srcSet.attribute}
+      imagesizes={HERO.sizes}
+      fetchpriority="high"
+    />
+  )}
   <!-- Opening: the grand entrance. Curtains part on the real stage photograph. -->
   <section class="grand" aria-labelledby="hero-title">
     <div class="grand-stage">
       <Frame
-        photo={approvedHomePhotos["home-hero"]}
+        photo={heroPhoto}
         aspectClass="h-full"
         tone="dark"
         placeholder="The opening photograph — a wide moment from a TWN wedding"
         priority
-        sizes="100vw"
-        quality={40}
+        {...HERO}
         class="grand-photo"
         mediaClass="grand-media"
       />

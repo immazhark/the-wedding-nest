@@ -96,6 +96,9 @@ export function publishedMediaForFrame(hasImage: boolean, entry: unknown): Media
   return hasImage ? mediaEntrySchema.parse(entry) : undefined;
 }
 
+/** Responsive widths of every framed photograph; the hero preload must request the same set. */
+export const FRAME_WIDTHS = [640, 960, 1280, 1440, 1920, 2560];
+
 /** Supported frame ratios (width / height). Layouts choose by the photograph, not one crop. */
 export const RATIOS = {
   portrait: "aspect-[4/5]",
