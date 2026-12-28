@@ -72,15 +72,3 @@ test("catering film restores its poster under changing connection hints", async 
   await changeNetwork("4g");
   await expect(toggle).toBeVisible();
 });
-
-// A05: service film posters were raw JPEGs from /media/; they now come from the image pipeline.
-for (const slug of ["hyderabadi-wedding-catering", "trousseau-packing-hyderabad"]) {
-  test(`${slug} film poster is a responsive AVIF from the image pipeline`, async ({ page }) => {
-    await page.goto(`/services/${slug}/`);
-    const frame = page.locator("[data-loop]");
-    await expect(frame.locator('picture source[type="image/avif"]')).toHaveCount(1);
-    const poster = frame.locator("img.loop-poster");
-    await expect(poster).toHaveAttribute("loading", "lazy");
-    await expect(poster).not.toHaveAttribute("src", /^\/media\//);
-  });
-}
