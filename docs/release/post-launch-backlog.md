@@ -4,8 +4,8 @@ This is the one register of open actions. Item numbers are stable; closed items 
 
 | # | Item | Source | Gate |
 |---|---|---|---|
-| 1 | Home LCP to ≤ 1.8 s (#399, due 3 Jan 2027). Preload tested and rejected (#405). Motion after load is in #407 (small gain). Next: preload one font instead of two; needs a design review | Issue #399 | Engineering |
-| 2 | Four remaining film posters as AVIF/WebP: ready in #406, recovered from `4edb417` | #406 | Owner release approval |
+| 1 | Home LCP to ≤ 1.8 s (#399, due 3 Jan 2027). Fix ready in #415 (lab median 1,536 ms) | Issue #399 | Owner release approval |
+| 2 | Trousseau (3.1 s) and venue (2.4 s) phone LCP in the lab: large hero photographs. Measure smaller hero files without visible loss | Page audit 28 Dec | Engineering |
 | 3 | Compare catering menus line by line with the original brochures; apply spelling confirmations | [owner-feedback-matrix.md](owner-feedback-matrix.md) | Owner supplies files |
 | 4 | Domains are attached in the dashboard (A6, 25 Dec); `wrangler.jsonc` has no `routes` yet. Move the custom domains into `wrangler.jsonc` (`routes` with `custom_domain: true`) so routing lives in the repository | [runbooks.md](runbooks.md) | Owner approval |
 | 5 | Phase B — indexing | [runbooks.md](runbooks.md#phase-b--indexing-prepared-not-enabled) | Owner approval |
@@ -19,4 +19,4 @@ This is the one register of open actions. Item numbers are stable; closed items 
 
 Closed 25 Dec: D1 mobile menu contrast (released in `aa54aed`); D2 managed robots.txt (resolved on the zone; the hardened smoke check passes).
 
-Closed 28 Dec: item 14, D4 (413 HTTP 5xx on 24–25 Dec: 402 edge DNS errors and 11 expected refusals; no application failure); item 9, D3 (owner's Cloudflare rule; 88 acceptance tests passed on the apex, 0 failed); item 10, `menu-geometry` banner assumption (#403, `00822ff`).
+Closed 28 Dec: the earlier item 2, film posters (#406 released); item 14, D4 (413 HTTP 5xx on 24–25 Dec: 402 edge DNS errors and 11 expected refusals; no application failure); item 9, D3 (owner's Cloudflare rule; 88 acceptance tests passed on the apex, 0 failed); item 10, `menu-geometry` banner assumption (#403, `00822ff`).
