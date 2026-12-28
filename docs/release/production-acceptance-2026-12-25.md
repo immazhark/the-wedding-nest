@@ -5,6 +5,32 @@ This is the one authoritative release record, newest section first.
 Read-only acceptance of https://theweddingnest.in after the owner completed runbook steps A5–A8.
 Results in the 25 Dec sections were observed directly on 25 Dec 2026 unless it is marked **owner-confirmed** or **pending**.
 
+## Release of #404 and closure of D3 — 28 Dec 2026 (times in UTC)
+
+| Item | Result |
+|---|---|
+| Change | #404 (docs only), approved head `3271a7a`, squash-merged 01:53:55 → **`2873444`** |
+| Deployment | **`d17d52fe-5a45-4717-a568-94019deb32a4`** at 100 %, created 01:54:50; still active when D3 was checked. Rollback target `de2586a9-a168-4a3c-a52d-1f4457612b44` |
+| Exact-main CI | Run 52205475913 on `2873444`: success |
+| Pages | 13 pages and robots.txt byte-identical before and after the merge, and again after the Cloudflare rule |
+| Smoke, redirects, intake | PASS. Three 301s to the apex keep path and query. `POST /api/enquiry` → 503; GET, PUT, OPTIONS → 405. noindex header and meta, robots `Disallow: /` and CSP unchanged |
+
+### D3 closed
+
+- **Fix (owner, Cloudflare dashboard):** Configuration Rule "TWN - Disable Real User Monitoring", all incoming requests, Disable RUM, active. No CSP, code or test was changed. The rule itself is owner-confirmed; the effect below was measured.
+- **HTML (02:21:57):** no beacon on any of the 13 pages, with a browser user agent and with a plain client.
+- **Browser requests (by 02:25:22):** 39 of 39 checks passed (13 pages; desktop Chromium, Pixel 7, iPhone 14 WebKit): no third-party request, no `/cdn-cgi/rum` request, no CSP refusal in the console.
+- **Acceptance on the apex (from 02:23:21):** 91 tests, **88 passed, 0 failed, 3 skipped** (mobile-only tests on desktop). All 24 console gates that failed before now pass; they include axe and overflow. The earlier record says 82 passed and 3 skipped; its exact test list was not recorded, so this run used the larger set: all six acceptance specs, without `planner-release` on WebKit.
+
+### Findings from the wider WebKit run
+
+An extra run also put `planner-release` on emulated WebKit, which the project configuration excludes. No site regression was found:
+
+- **Report-only CSP notice:** WebKit logs that the report-only policy has no `report-to`, so it has no effect there. The enforced policy is not affected. Backlog item 15.
+- **`menu-geometry` race:** the test read the gap in a second call, after the menu had already re-attached. It failed on both origins; with the measurement in one call it passed 20 of 20.
+- **Keyboard test:** Playwright's WebKit does not Tab to links (known limit in `playwright.config.ts`). A real iPhone check is in [manual-checks.md](manual-checks.md).
+- **Preview of the merged #404 branch:** `26fb7ef2` returns Cloudflare error 1101 on every path, static files included. Production and six other versions return 200. Cause not established; it is on workers.dev, outside the D4 zone.
+
 ## Post-release audit and stabilization — 28 Dec 2026
 
 Read-only checks. No Cloudflare setting, CSP rule or site code was changed. Browser results are Playwright emulation, not physical devices. Open actions live only in [post-launch-backlog.md](post-launch-backlog.md).
@@ -39,7 +65,7 @@ The docs-only merge of #404 rebuilds the same site. Its commit, CI run and versi
 | Assets | 1,424 built files requested: 1,419 returned 200 and 2 failed on the client side, then returned 200 on retry. The 3 `operator/` files return 404, as designed. No 5xx |
 | Intake | `ENQUIRIES_ENABLED="false"`, bindings `ASSETS` only, no secrets. `POST /api/enquiry` → 503 `enquiries_disabled`; GET, PUT, OPTIONS → 405; operator routes → 404 |
 
-### D3 — analytics script: root cause confirmed
+### D3 — analytics script: root cause confirmed (closed later on 28 Dec, see above)
 
 - **What:** one `<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/…" data-cf-beacon=…>`, the Cloudflare Web Analytics (RUM) beacon.
 - **Where it is added:** Cloudflare's edge, for the `theweddingnest.in` zone. The raw home page is 367 characters longer for a browser user agent, and that single tag is the whole difference. It appears on all 13 apex pages for a browser user agent. It never appears for curl, on workers.dev, in the source or in any built file.

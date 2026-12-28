@@ -1,6 +1,8 @@
 # Current handoff
 
-> **Latest (28 Dec 2026):** #403 released (main `00822ff`, production `de2586a9`); #404 is docs only and rebuilds the same site. Website-only release accepted. Open: D3 (Cloudflare injects its analytics beacon; owner is handling it) and D4 (406 HTTP 5xx, needs zone-analytics read access). HSTS deferred. Indexing and intake off. Record: release/production-acceptance-2026-12-25.md. Open actions: release/post-launch-backlog.md.
+> **Latest (28 Dec 2026):** the canonical record is the first section of [progress.md](progress.md). #404 released (main `2873444`, production `d17d52fe`, rollback `de2586a9`). D3 closed. D4 open. #406 and #407 wait for a release approval. Indexing and intake off.
+>
+> **Earlier (28 Dec 2026):** #403 released (main `00822ff`, production `de2586a9`); #404 is docs only and rebuilds the same site. Website-only release accepted. Open: D3 (Cloudflare injects its analytics beacon; owner is handling it) and D4 (406 HTTP 5xx, needs zone-analytics read access). HSTS deferred. Indexing and intake off. Record: release/production-acceptance-2026-12-25.md. Open actions: release/post-launch-backlog.md.
 >
 > **Earlier (25 Dec 2026, release):** #402 released: main `aa54aed`, production Worker `f7a596e1` at 100 %, exact-main CI 51683890522 green. Acceptance ACCEPTED (smoke PASS, mobile menu fixed at 14.84:1, 0 axe violations). D2 resolved. D3 (Cloudflare Web Analytics injection) still open with the owner. PR #403 (menu-geometry test, both build modes) open. Rollback target `2101cc8f`. Indexing and intake off. See progress.md.
 >

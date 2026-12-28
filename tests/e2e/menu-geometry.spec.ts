@@ -22,8 +22,13 @@ test("open mobile menu stays attached to the header bottom across viewport reflo
   await expect.poll(gap).toBeLessThanOrEqual(2);
   // Forced reflow, the same in every build mode: grow the header (the menu is now detached by the
   // growth), then resize so the menu must re-measure and re-attach.
-  await header.evaluate((element: HTMLElement) => (element.style.paddingBottom = "48px"));
-  expect(await gap()).toBeGreaterThan(40);
+  // Grow and measure in one task: a late resize event may re-attach the menu before a second call.
+  const detached = await header.evaluate((element: HTMLElement) => {
+    element.style.paddingBottom = "48px";
+    const menu = document.querySelector("[data-menu]")!;
+    return Math.abs(menu.getBoundingClientRect().top - element.getBoundingClientRect().bottom);
+  });
+  expect(detached).toBeGreaterThan(40);
   await page.setViewportSize({ width: 360, height: 650 });
   await expect.poll(gap).toBeLessThanOrEqual(2);
   await page.setViewportSize({ width: 700, height: 650 });

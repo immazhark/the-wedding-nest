@@ -2,7 +2,34 @@
 
 > **Handoff rule:** update this file (and the "Current state" line in HANDOFF.md) after every merge, owner decision or change of open work, so any new agent (Claude, ChatGPT, Codex) or auditor starts from the actual latest state. Record what is merged, open, held and unverified; never an unverified PASS.
 
-## Current state — 28 December 2026 (post-release audit; D3 and D4 open)
+## Current state — 28 December 2026 (canonical handoff record)
+
+**Production:** main `2873444` (#404, docs only). Worker `the-wedding-nest` version `d17d52fe-5a45-4717-a568-94019deb32a4` at 100 %, created 2026-12-28T01:54:50Z. Bindings and flags unchanged: website only, noindex, intake off.
+
+**Rollback:** `npx wrangler rollback de2586a9-a168-4a3c-a52d-1f4457612b44 --name the-wedding-nest --message "release rollback"` (then `f7a596e1`). It serves the same pages as the current version. Full steps: [runbooks.md](release/runbooks.md#rollback-runbook).
+
+**Verified after #404:** exact-main CI green; smoke PASS on the apex and workers.dev; all 13 pages and robots.txt byte-identical before and after; redirects, noindex, CSP, menu and the 503 intake refusal correct. **D3 closed** after the owner's Cloudflare rule: 88 acceptance tests passed, 0 failed, 3 skipped, and no analytics request on any of the 13 pages. Not a full acceptance while D4 and the physical-device checks are open. Evidence: [release/production-acceptance-2026-12-25.md](release/production-acceptance-2026-12-25.md).
+
+**Owner approvals and exact scope (28 Dec):**
+- Website-only publication: approved. #404 merge and its redeployment: approved and used.
+- Every later production release (any merge to `main`) needs a new approval.
+- Not approved: indexing, enquiry intake, production database, secrets, email delivery, CSP relaxation, paid services. HSTS deferred.
+
+**Open pull requests (none may be merged without a release approval):**
+- **#406** — serves the four remaining film posters as AVIF/WebP (recovered from the lost WIP `4edb417`).
+- **#407** — starts the home motion after the hero photograph has loaded. Small gain (55–204 ms, ranges overlap).
+- **The PR that carries this record** — documentation and one test-race fix; no site code.
+- Closed without merging: #405 (hero preload), slower with throttling really applied. Measurements are on #399.
+
+**Unresolved:**
+- **D4:** 406 HTTP 5xx in 24 hours, not attributed. Needs the owner's analytics view or a read-only token.
+- **#399:** home LCP over the 1.8 s budget (exception approved, due 3 Jan 2027).
+
+**Pending owner actions:** release decision on the open pull requests, D4 screenshots or token, phone and screen-reader checks, Resend comparison. All steps: [release/manual-checks.md](release/manual-checks.md).
+
+**Next task without the owner:** get #406 and #407 ready for release review, then test preloading one font instead of two for #399 (fonts are the largest remaining delay to first paint; the result needs a design review). All other open actions: [release/post-launch-backlog.md](release/post-launch-backlog.md).
+
+## Previous state — 28 December 2026 (post-release audit, before #404)
 
 - **Released:** #403 (tests only) → main `00822ff`, production `de2586a9` at 100 %. Rollback target `f7a596e1` (`aa54aed`). #404 (docs only) follows and rebuilds the same site; its evidence is on that PR.
 - **Acceptance (28 Dec):** smoke PASS; acceptance specs 82/82 on workers.dev; 58 passed and 24 failed on the apex, all 24 only because of D3. 13 pages were byte-identical to a clean build of `aa54aed`. Mobile menu 15.77:1. Home LCP 2,686 ms, budget still not met (#399). Emulated browsers only. Evidence: [release/production-acceptance-2026-12-25.md](release/production-acceptance-2026-12-25.md).
