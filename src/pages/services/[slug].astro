@@ -2,6 +2,7 @@
 import type { GetStaticPaths } from "astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import Breadcrumbs from "../../components/Breadcrumbs.astro";
+import { SERVICES } from "../../lib/enquiry/schema";
 import { editorialBreadcrumbs } from "../../lib/site/breadcrumbs";
 import "../../styles/inner-pages.css";
 import "../../styles/service-panels.css";
@@ -28,7 +29,10 @@ interface Props {
   page: ApprovedServicePage;
 }
 const { page } = Astro.props;
-const breadcrumbs = editorialBreadcrumbs({ title: page.title, path: `/services/${page.slug}/` });
+const breadcrumbs = editorialBreadcrumbs({
+  title: SERVICES.find((service) => service.id === page.plannerService)!.label,
+  path: `/services/${page.slug}/`,
+});
 const plannerHref = `/plan-your-event/?service=${page.plannerService}`;
 const photos = servicePhotos(page.slug);
 const answers = cateringAnswers(page);
@@ -160,24 +164,15 @@ const cta =
 >
   <article>
     <header class:list={["svc-hero on-dark", split && "svc-hero-split", full && "svc-hero-full"]}>
-      <div
-        class:list={[
-          "svc-hero-copy mx-auto w-full max-w-[90rem] px-4 sm:px-8 lg:px-12",
-          !split && "pt-24 pb-14 md:pt-40 md:pb-20",
-          full && "md:pt-56",
-        ]}
-      >
-        <Breadcrumbs items={breadcrumbs.items} onImage={full} />
-        <p class="eyebrow text-saffron fade-in [--i:1]">Explore an event service</p>
-        <h1 class="mt-6 text-[length:var(--text-display)] max-w-[14ch] text-ivory">
+      <div class="svc-hero-copy mx-auto w-full max-w-[90rem] px-4 sm:px-8 lg:px-12">
+        <Breadcrumbs items={breadcrumbs.items} />
+        <h1 class="text-ivory">
           <span class="line-mask">
             <span class="[--i:2]">{page.title}</span>
           </span>
         </h1>
-        <p class="mt-8 max-w-xl text-[length:var(--text-lede)] text-stone fade-in [--i:4]">
-          {page.introduction}
-        </p>
-        <div class="mt-10 flex flex-wrap items-center gap-x-8 gap-y-5 fade-in [--i:5]">
+        <p class="svc-hero-lede max-w-xl text-stone fade-in [--i:4]">{page.introduction}</p>
+        <div class="svc-hero-actions flex flex-wrap items-center gap-x-6 gap-y-2 sm:gap-x-8 fade-in [--i:5]">
           <a class="btn-grand" href={cta[0]}>
             <span>{cta[1]}</span>
             <span class="btn-grand-chip" aria-hidden="true">
@@ -210,7 +205,7 @@ const cta =
       {split && photos.hero && (
         <Frame
           photo={photos.hero}
-          aspectClass="aspect-[4/3] lg:aspect-auto lg:h-full"
+          aspectClass="h-full"
           tone="dark"
           priority
           quality={56}

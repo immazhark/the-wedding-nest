@@ -15,7 +15,9 @@ test("catering rail preserves layout and respects live reduced motion", async ({
     }));
   const initial = await dimensions();
   await link.focus();
-  await expect(arrow).not.toHaveCSS("transform", "none");
+  await expect
+    .poll(() => arrow.evaluate((element) => getComputedStyle(element, "::before").transform))
+    .not.toBe("none");
   await expect(name).not.toHaveCSS("transform", "none");
   await expect.poll(dimensions).toEqual(initial);
   await page.emulateMedia({ reducedMotion: "reduce" });

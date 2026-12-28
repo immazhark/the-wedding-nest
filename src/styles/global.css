@@ -122,7 +122,10 @@
   --text-lede: clamp(1.1rem, 1rem + 0.45vw, 1.35rem);
 
   --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
-  --arrow-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.4' stroke-linecap='round'%3E%3Cpath d='M3 12h17M14 6l6 6-6 6'/%3E%3C/svg%3E");
+  /* A long, fine arrow with sharp mitred corners. */
+  --arrow-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.3'%3E%3Cpath d='M1.5 12h20M15.5 5.8 21.7 12l-6.2 6.2'/%3E%3C/svg%3E");
+  /* What a visitor sees under the header on landing (header 4.5rem plus its hairline). */
+  --opening: calc(100svh - 4.5rem - 1px);
 }
 
 @layer base {
@@ -356,47 +359,77 @@
   transform: translateX(-101%);
   transition: transform 0.55s var(--ease-editorial);
 }
+/* One drawn arrow in one circle, everywhere: centred, and on hover a second arrow slides in behind it. */
 .btn-grand-chip,
-.btn .arrow {
+.btn .arrow,
+.door-arrow,
+.menu-rail-arrow {
   position: relative;
   overflow: hidden;
   display: grid;
-  place-items: center;
+  /* The text arrow stays in the markup as a fallback; without this its empty row pushes the icon up. */
+  place-content: center;
   flex: none;
   width: 2.5rem;
   height: 2.5rem;
   border-radius: 50%;
-  background: var(--color-kohl);
-  color: var(--color-ivory);
-  font-size: 0; /* the text arrow stays in the markup as a fallback */
+  font-size: 0;
+  line-height: 0;
   transition:
     background-color 0.45s var(--ease-editorial),
+    border-color 0.45s var(--ease-editorial),
     color 0.45s var(--ease-editorial);
+}
+.btn-grand-chip,
+.btn .arrow {
+  background: var(--color-kohl);
+  color: var(--color-ivory);
 }
 .btn .arrow {
   width: 2rem;
   height: 2rem;
 }
-.btn-grand-chip::before,
-.btn-grand-chip::after,
-.btn .arrow::before,
-.btn .arrow::after {
+.door-arrow,
+.menu-rail-arrow {
+  border: 1px solid color-mix(in srgb, var(--color-saffron) 60%, transparent);
+  color: var(--color-saffron);
+}
+:is(.btn-grand-chip, .btn .arrow, .door-arrow, .menu-rail-arrow)::before,
+:is(.btn-grand-chip, .btn .arrow, .door-arrow, .menu-rail-arrow)::after {
   content: "";
   grid-area: 1 / 1;
-  width: 1.15rem;
-  height: 1.15rem;
+  width: 1.25rem;
+  height: 1.25rem;
   background: currentColor;
+  -webkit-mask: var(--arrow-icon) center / contain no-repeat;
   mask: var(--arrow-icon) center / contain no-repeat;
 }
-.btn-grand-chip::after,
-.btn .arrow::after {
+:is(.btn-grand-chip, .btn .arrow, .door-arrow, .menu-rail-arrow)::after {
   transform: translateX(-250%);
 }
-:is(.btn-grand, .btn):is(:hover, :focus-visible) :is(.btn-grand-chip, .arrow)::before {
+:is(.btn-grand, .btn, .door-link, .menu-rail-link):is(:hover, :focus-visible)
+  :is(.btn-grand-chip, .arrow, .door-arrow, .menu-rail-arrow)::before {
   transform: translateX(250%);
 }
-:is(.btn-grand, .btn):is(:hover, :focus-visible) :is(.btn-grand-chip, .arrow)::after {
+:is(.btn-grand, .btn, .door-link, .menu-rail-link):is(:hover, :focus-visible)
+  :is(.btn-grand-chip, .arrow, .door-arrow, .menu-rail-arrow)::after {
   transform: none;
+}
+:is(.door-link, .menu-rail-link):is(:hover, :focus-visible) :is(.door-arrow, .menu-rail-arrow) {
+  border-color: var(--color-saffron);
+  background: var(--color-saffron);
+  color: var(--color-kohl);
+}
+/* A button that moves down this page points down. */
+.btn-grand[href^="#"] .btn-grand-chip {
+  transform: rotate(90deg);
+}
+@media (max-width: 30rem) {
+  .btn-grand {
+    gap: 0.75rem;
+    padding-left: 1.35rem;
+    letter-spacing: 0.12em;
+  }
 }
 .btn-grand:is(:hover, :focus-visible) {
   color: var(--color-ivory);
@@ -777,32 +810,7 @@ footer.on-dark {
  * Service looks: tone of the gallery chapter, full-bleed opening, gallery layouts.
  * ========================================================================== */
 
-/* Premium details: one drawn arrow everywhere, glass controls, a drawn tick, softer fields. */
-.door-arrow,
-.menu-rail-arrow {
-  position: relative;
-  overflow: hidden;
-  font-size: 0;
-}
-.door-arrow::before,
-.menu-rail-arrow::before {
-  content: "";
-  display: block;
-  width: 1.15rem;
-  height: 1.15rem;
-  margin: auto;
-  background: currentColor;
-  -webkit-mask: var(--arrow-icon) center / contain no-repeat;
-  mask: var(--arrow-icon) center / contain no-repeat;
-}
-.menu-rail-arrow {
-  display: grid;
-  place-items: center;
-  width: 2.5rem;
-  height: 2.5rem;
-  border: 1px solid color-mix(in srgb, var(--color-saffron) 45%, transparent);
-  border-radius: 50%;
-}
+/* Premium details: glass controls, a drawn tick, softer fields. */
 .gallery-zoom,
 .lightbox-btn {
   -webkit-backdrop-filter: blur(10px) saturate(1.2);
@@ -857,10 +865,8 @@ footer svg {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .btn-grand-chip::before,
-  .btn-grand-chip::after,
-  .btn .arrow::before,
-  .btn .arrow::after {
+  :is(.btn-grand-chip, .btn .arrow, .door-arrow, .menu-rail-arrow)::before,
+  :is(.btn-grand-chip, .btn .arrow, .door-arrow, .menu-rail-arrow)::after {
     transition: transform 0.55s var(--ease-editorial);
   }
 }

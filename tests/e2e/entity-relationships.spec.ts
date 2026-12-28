@@ -15,9 +15,7 @@ test("published service markup connects page, service and verified publisher", a
   expect(service.provider["@id"]).toBe(organization["@id"]);
   const trail = page.getByRole("navigation", { name: "Breadcrumb", exact: true });
   await expect(trail.getByRole("link", { name: "Home", exact: true })).toHaveAttribute("href", "/");
-  await expect(trail.locator('[aria-current="page"]')).toHaveText(
-    await page.getByRole("heading", { level: 1 }).innerText(),
-  );
+  await expect(trail.locator('[aria-current="page"]')).toHaveText("Catering & menus");
   expect(breadcrumbs["@type"]).toBe("BreadcrumbList");
   expect(breadcrumbs.itemListElement.map((item: { name: string }) => item.name)).toEqual(
     (await trail.locator("li").allTextContents()).map((text) => text.trim()),

@@ -2,6 +2,7 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import "../styles/inner-pages.css";
 import "../styles/arches.css";
+import Breadcrumbs from "../components/Breadcrumbs.astro";
 import Planner from "../components/planner/Planner.astro";
 import { PLANNER_MODE } from "../lib/site/config";
 
@@ -19,10 +20,15 @@ const steps = PLANNER_MODE === "contact-only" ? "four" : "five";
       <span></span>
       <span></span>
     </div>
-    <div class="mx-auto max-w-[90rem] px-4 sm:px-8 lg:px-12 pt-8 pb-24 sm:pt-20 md:pt-28 md:pb-32">
+    <div class="mx-auto max-w-[90rem] px-4 sm:px-8 lg:px-12 pt-3 pb-24 md:pt-6 md:pb-32">
       <header class="max-w-3xl">
-        <p class="eyebrow text-saffron fade-in [--i:1]">Plan your event</p>
-        <h1 class="mt-4 sm:mt-6 text-[length:var(--text-headline)] text-ivory">
+        <Breadcrumbs
+          items={[
+            { name: "Home", href: "/" },
+            { name: "Plan your event", href: "/plan-your-event/" },
+          ]}
+        />
+        <h1 class="md:mt-8 text-[length:var(--text-headline)] text-ivory">
           <span class="line-mask">
             <span class="[--i:2]">Tell us about your</span>
           </span>
