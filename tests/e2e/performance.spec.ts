@@ -169,7 +169,9 @@ for (const path of ["/", "/plan-your-event/", "/services/hyderabadi-wedding-cate
   });
 }
 
-test("critical latin fonts are preloaded and fetched only once", async ({ page }) => {
+test("only the body font is preloaded, and each critical font is fetched once", async ({
+  page,
+}) => {
   await page.goto("/", { waitUntil: "networkidle" });
   const preloaded = await page.evaluate(() =>
     [...document.querySelectorAll<HTMLLinkElement>('link[rel="preload"][as="font"]')].map(
@@ -180,10 +182,9 @@ test("critical latin fonts are preloaded and fetched only once", async ({ page }
       }),
     ),
   );
-  expect(preloaded).toHaveLength(2);
-  const paths = preloaded.map((link) => link.path);
-  expect(paths.some((p) => /instrument-sans-latin-wght-normal\..+\.woff2$/.test(p))).toBe(true);
-  expect(paths.some((p) => /fraunces-latin-opsz-normal\..+\.woff2$/.test(p))).toBe(true);
+  // Preloading the headline font too delayed first paint on a phone (#399); it still loads from CSS.
+  expect(preloaded).toHaveLength(1);
+  expect(preloaded[0]!.path).toMatch(/instrument-sans-latin-wght-normal\..+\.woff2$/);
   for (const link of preloaded) {
     expect(link.type).toBe("font/woff2");
     // Fonts are fetched in anonymous CORS mode; a mismatch would download each file twice.
@@ -194,7 +195,8 @@ test("critical latin fonts are preloaded and fetched only once", async ({ page }
       (e) => new URL(e.name).pathname,
     ),
   );
-  for (const path of paths) expect(fetches.filter((p) => p === path)).toHaveLength(1);
+  for (const font of [/instrument-sans-latin-wght-normal\./, /fraunces-latin-opsz-normal\./])
+    expect(fetches.filter((p) => font.test(p))).toHaveLength(1);
 });
 
 test("decor service photograph reduces the measured encoded payload by at least 20 percent", async ({
