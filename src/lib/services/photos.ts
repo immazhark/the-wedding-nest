@@ -8,14 +8,14 @@
  * photograph, then a lightbox mosaic that lets visitors explore the work before any planning.
  */
 import { approvedEventPhotos, type ApprovedPhoto } from "../media/catalog";
+import cateringPoster from "../../assets/media/catering-pot-to-plate-poster.jpg";
+import trousseauPoster from "../../assets/media/trousseau-packing-poster.jpg";
 
 const ev = "../../assets/events/";
 
 export interface ServiceFilm {
   src: string;
-  poster: string;
-  width: number;
-  height: number;
+  poster: ImageMetadata;
   eyebrow: string;
   heading: string;
   caption: string;
@@ -76,9 +76,7 @@ const SOURCES: Record<string, Source> = {
     team: `${ev}catering/service-team/01-service-team-with-banner.jpg`,
     film: {
       src: "/media/catering-pot-to-plate.mp4",
-      poster: "/media/catering-pot-to-plate-poster.jpg",
-      width: 720,
-      height: 960,
+      poster: cateringPoster,
       eyebrow: "In the kitchen",
       heading: "From the pot to the plate.",
       caption: "Preparation and plating, filmed in a Wedding Nest catering kitchen.",
@@ -133,9 +131,7 @@ const SOURCES: Record<string, Source> = {
     ],
     film: {
       src: "/media/trousseau-packing.mp4",
-      poster: "/media/trousseau-packing-poster.jpg",
-      width: 540,
-      height: 720,
+      poster: trousseauPoster,
       eyebrow: "The finishing",
       heading: "Packed with care.",
       caption: "Wrapped suitcases and gift boxes, tied with ribbon, tulle and flowers.",

@@ -502,6 +502,10 @@ footer.on-dark {
 .film-card {
   position: relative;
 }
+/* The poster sits in a <picture>; pass the frame's radius through it. */
+.film-card > picture {
+  border-radius: inherit;
+}
 .film-poster {
   position: absolute;
   inset: 0;
