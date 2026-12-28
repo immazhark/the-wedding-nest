@@ -30,8 +30,15 @@
   }
 }
 /* With a photograph the opening fills the screen; without one it is only as tall as its words. */
-.svc-hero:is(.svc-hero-split, .svc-hero-full) {
+.svc-hero-split,
+.svc-hero-full {
   min-height: var(--opening);
+}
+@media (max-width: 30rem) {
+  /* Never wider than the 3:4 phone photograph, so its full height always shows. */
+  .svc-hero-full {
+    min-height: max(var(--opening), 133.4vw);
+  }
 }
 .svc-hero-copy {
   position: relative;

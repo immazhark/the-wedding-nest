@@ -415,7 +415,7 @@
 :is(:hover, :focus-visible) > :is(.btn-grand-chip, .arrow, .door-arrow, .menu-rail-arrow)::after {
   transform: none;
 }
-:is(.door-link, .menu-rail-link):is(:hover, :focus-visible) :is(.door-arrow, .menu-rail-arrow) {
+:is(:hover, :focus-visible) > :is(.door-arrow, .menu-rail-arrow) {
   border-color: var(--color-saffron);
   background: var(--color-saffron);
   color: var(--color-kohl);
