@@ -4,6 +4,8 @@
 @source not "../worker";
 @source not "../lib/http";
 @source not "../lib/site/editorial-fixtures.ts";
+/* Words in comments and scripts, never classes here: without this Tailwind ships about 1.2 kB of dead rules. */
+@source not inline("transition transform blur outline backdrop-filter");
 
 /*
  * Latin-only faces (this English-language site needs no latin-ext or Vietnamese). The full Fontsource
