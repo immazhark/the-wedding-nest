@@ -192,9 +192,11 @@ test("revealing the planner moves nothing: same planner and footer position befo
   page,
 }) => {
   await page.setViewportSize({ width: 412, height: 823 });
-  // Hold scripts back so the browser paints the no-JS fallback first, as slow devices do.
+  // Hold scripts back until the browser has painted the no-JS fallback, as slow devices do.
+  let release = () => {};
+  const painted = new Promise<void>((resolve) => (release = resolve));
   await page.route("**/*.js", async (route) => {
-    await new Promise((resolve) => setTimeout(resolve, 600));
+    await painted;
     await route.continue();
   });
   await page.addInitScript(() => {
@@ -209,7 +211,9 @@ test("revealing the planner moves nothing: same planner and footer position befo
     };
     requestAnimationFrame(sample);
   });
-  await page.goto("/plan-your-event/");
+  await page.goto("/plan-your-event/", { waitUntil: "commit" });
+  await page.waitForFunction(() => "__before" in window);
+  release();
   await expect(page.locator("[data-planner-form]")).toBeVisible();
   const { before, after } = await page.evaluate(() => ({
     before: (window as unknown as { __before?: number[] }).__before,

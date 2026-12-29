@@ -13,7 +13,10 @@ test("mobile navigation remains usable when page modules and the header script f
       await route.continue();
       return;
     }
-    const response = await route.fetch();
+    // Firefox asks for zstd, which Playwright's fetch cannot decode; gzip works in every engine.
+    const response = await route.fetch({
+      headers: { ...route.request().headers(), "accept-encoding": "gzip" },
+    });
     const html = await response.text();
     // Astro can inline small modules at build time. Disable both forms of module execution,
     // without disabling the separate inline layout marker or the rest of the document.
@@ -51,7 +54,10 @@ test("the mobile header is collapsed and working even when page modules fail", a
   await page.setViewportSize({ width: 360, height: 500 });
   await page.route("**/*", async (route) => {
     if (route.request().resourceType() !== "document") return route.continue();
-    const response = await route.fetch();
+    // Firefox asks for zstd, which Playwright's fetch cannot decode; gzip works in every engine.
+    const response = await route.fetch({
+      headers: { ...route.request().headers(), "accept-encoding": "gzip" },
+    });
     const body = (await response.text()).replace(
       /<script\b[^>]*\btype=["']module["'][^>]*>[\s\S]*?<\/script>/gi,
       "",

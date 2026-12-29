@@ -2,7 +2,10 @@ import { expect, test } from "@playwright/test";
 
 test.use({ javaScriptEnabled: false });
 
-test("catering menus provide native keyboard navigation in both directions", async ({ page }) => {
+test("catering menus provide native keyboard navigation in both directions", async ({
+  page,
+  browserName,
+}) => {
   await page.setViewportSize({ width: 360, height: 640 });
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/services/hyderabadi-wedding-catering/");
@@ -21,6 +24,8 @@ test("catering menus provide native keyboard navigation in both directions", asy
     await back.press("Enter");
     await expect(page).toHaveURL(/#menu-index$/);
     await expect(index).toBeFocused();
+    // Safari skips links on Tab unless the user turns that on, so WebKit stops here.
+    if (browserName === "webkit") continue;
     await page.keyboard.press("Tab");
     await expect(choices.first()).toBeFocused();
   }

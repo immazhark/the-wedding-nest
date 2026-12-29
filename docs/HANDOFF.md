@@ -1,6 +1,8 @@
 # Current handoff
 
-> **Latest (29 Dec 2026, evening):** #423 released (main `83dae2d`, production `3e349f6f`). Screen-reader and film checks on two phones passed (ACC-UI-03). #424 (service page wording and a stray line, from the post-release audit) is open and needs the owner's approval to merge. Canonical record: the first section of [progress.md](progress.md).
+> **Latest (30 Dec 2026):** #424 released (main `5242d73`, production `c9424b74`). #425 (silent home page films, browser test corrections) is open and needs the owner's approval to merge. Owner confirmed: opening date 20 November 2024, registrar auto-renew and two-step login. Canonical record: the first section of [progress.md](progress.md).
+>
+> **Earlier (29 Dec 2026, evening):** #423 released (main `83dae2d`, production `3e349f6f`). Screen-reader and film checks on two phones passed (ACC-UI-03).
 >
 > **Earlier (29 Dec 2026):** #422 released (main `ece64e6`, production `2ad528bf`). **Search indexing is ON** and verified. Search Console: property verified, sitemap processed, 12 pages discovered; actual indexing not known yet. #423 (approved catering spellings) waits for screen-reader findings and the owner's approval to merge. Canonical record: the first section of [progress.md](progress.md).
 >

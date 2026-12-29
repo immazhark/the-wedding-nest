@@ -8,7 +8,10 @@ test("planner contact fallback stays usable when modules fail", async ({ page })
       await route.continue();
       return;
     }
-    const response = await route.fetch();
+    // Firefox asks for zstd, which Playwright's fetch cannot decode; gzip works in every engine.
+    const response = await route.fetch({
+      headers: { ...route.request().headers(), "accept-encoding": "gzip" },
+    });
     const html = await response.text();
     const body = html.replace(
       /<script\b[^>]*\btype=["']module["'][^>]*>[\s\S]*?<\/script>/gi,
