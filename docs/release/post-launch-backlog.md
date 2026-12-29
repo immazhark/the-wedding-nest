@@ -18,7 +18,7 @@ This is the one register of open actions. Item numbers are stable; closed items 
 | 22 | The two home page films become silent (#425): the audio track is removed from both files, the picture is unchanged | [media-inventory.md](../media-inventory.md), DEC-11 | Owner approval to merge |
 | 23 | Earlier copies of the two films with sound: the Git history of this repository, and older staging versions while staging preview addresses are on. A rollback to `c9424b74` or older also brings the sound back | Audit 30 Dec | Owner decision |
 
-Closed 30 Dec: the registrar account check, auto-renew and two-step login (REG-02, confirmed by the owner).
+Closed 30 Dec, confirmed by the owner: auto-renew at the registrar (REG-02), and two-step login on Spaceship, Cloudflare, GitHub and Google (REG-02, ACC-01).
 
 Closed 29 Dec, evening: item 3, the seven catering spellings (released in #423); items 7 and 18, screen readers and full film playback on an iPhone 14 and a Pixel 7 Pro (12 of 12, ACC-UI-03).
 
