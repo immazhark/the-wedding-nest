@@ -17,9 +17,9 @@
 |---|---|---|---|---|
 | CF-01 | Cloudflare Worker, production | `the-wedding-nest` version `ddde5227` at 100 %. Bindings `ASSETS` and `ENQUIRIES_ENABLED="false"` only; no secrets, no database | Verified 29 Dec, wrangler | Each release (Claude Code) |
 | CF-02 | Cloudflare Worker, production | `workers.dev` and preview addresses off (404) | Verified 29 Dec, HTTP; #422 | `wrangler.jsonc` or the dashboard setting changes |
-| CF-03 | Cloudflare Builds, production | `PUBLIC_SITE_RELEASED=true` | Verified by its effect 29 Dec (released planner, smoke PASS); the dashboard value is Owner, 25 Dec | Smoke check reports preview wording |
-| CF-04 | Cloudflare Builds, production | `PUBLIC_ALLOW_INDEXING=true` | **Pending.** Approved (DEC-01). The site still sends noindex, 29 Dec | Once set: `release-smoke.mjs --indexing` |
-| CF-05 | Cloudflare Builds, production | `PUBLIC_AI_TRAINING`: not set, so AI training crawlers are allowed once indexing is on | **Pending** owner choice (DEC-10) | Owner decides |
+| CF-03 | Cloudflare Builds, production | `PUBLIC_SITE_RELEASED=true` | Owner dashboard screenshot, 29 Dec 17:42 IST; effect verified 29 Dec (released planner, smoke PASS) | The setting changes, or the smoke check reports preview wording |
+| CF-04 | Cloudflare Builds, production | `PUBLIC_ALLOW_INDEXING=true` | Setting: Owner dashboard screenshot, 29 Dec 17:42 IST. **Effect pending:** at 12:22 UTC production was still the 10:21 UTC build and sent noindex; `main` must be rebuilt | The setting changes. Effect: `release-smoke.mjs --indexing` after the rebuild (Claude Code) |
+| CF-05 | Cloudflare Builds, production | `PUBLIC_AI_TRAINING=disallow` (blocks GPTBot, ClaudeBot, Google-Extended and CCBot; search engines are not affected) | Setting: Owner dashboard screenshot, 29 Dec 17:42 IST. **Effect pending** the same rebuild | The setting changes |
 | CF-06 | Cloudflare zone | Custom domains: apex serves the site; `www` and `http` redirect with 301 | Verified 29 Dec, HTTP | DNS, domain or rule changes |
 | CF-07 | Cloudflare zone | Always Use HTTPS on; TLS 1.2 and 1.3 accepted, 1.1 refused | Redirect verified 29 Dec; TLS versions verified 25 Dec | SSL/TLS settings change |
 | CF-08 | Cloudflare zone | Automatic HTTPS Rewrites and Certificate Transparency monitoring on | Historical: Owner, Nov 2026 ([handover](full-project-handover.md)) | An incident involves them |
@@ -73,7 +73,7 @@
 | DEC-07 | HSTS | Deferred, 28 Dec | — |
 | DEC-08 | Any other merge to `main` (each one redeploys production) | **Separate approval every time** | — |
 | DEC-09 | Fonts, photographs and design stay as approved; development freeze | Yes, 28 Dec | — |
-| DEC-10 | AI training crawlers: allow or block | **Pending** | Before or after CF-04 |
+| DEC-10 | AI training crawlers: **block** | Yes, 29 Dec | CF-05 |
 
 ---
 

@@ -153,6 +153,15 @@ test("indexing: an open robots.txt passes; a blocked or altered one fails", () =
   );
 });
 
+test("indexing: only the AI training crawlers may be blocked", () => {
+  const training = ["GPTBot", "ClaudeBot", "Google-Extended", "CCBot"]
+    .map((bot) => `User-agent: ${bot}\nDisallow: /\n\n`)
+    .join("");
+  assert.deepEqual(indexableRobotsFailures(training + open), []);
+  const search = `User-agent: Googlebot\nDisallow: /\n\n${open}`;
+  assert.match(indexableRobotsFailures(search).join(), /blocks the whole site for Googlebot/);
+});
+
 test("indexing: the sitemap lists the public pages on the apex only", () => {
   const xml = (...urls) => urls.map((u) => `<url><loc>${u}</loc></url>`).join("");
   const home = "https://theweddingnest.in/";

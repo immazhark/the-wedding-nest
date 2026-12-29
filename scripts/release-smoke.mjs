@@ -88,10 +88,18 @@ export function robotsFailures(txt) {
   return fail;
 }
 
+// Same list as src/lib/site/seo-files.ts.
+const AI_TRAINING_CRAWLERS = new Set(["GPTBot", "ClaudeBot", "Google-Extended", "CCBot"]);
+
 /** robots.txt once indexing is approved: open to everyone, with the sitemap. */
 export function indexableRobotsFailures(txt) {
   const fail = [];
-  if (/^\s*Disallow:\s*\/\s*$/im.test(txt)) fail.push("robots.txt: blocks the whole site");
+  // The owner may block AI training crawlers (PUBLIC_AI_TRAINING); nobody else may be blocked.
+  for (const group of txt.split(/^(?=User-agent:)/im)) {
+    const agent = group.match(/^User-agent:\s*(\S+)/i)?.[1];
+    if (/^Disallow:\s*\/\s*$/im.test(group) && !AI_TRAINING_CRAWLERS.has(agent))
+      fail.push(`robots.txt: blocks the whole site for ${agent}`);
+  }
   if (!/^User-agent: \*\s+Allow: \/\s*$/m.test(txt))
     fail.push("robots.txt: no Allow: / for everyone");
   if (!/^Sitemap: https:\/\/theweddingnest\.in\/sitemap\.xml\s*$/m.test(txt))
