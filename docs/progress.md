@@ -4,13 +4,13 @@
 
 ## Current state — 29 December 2026 (canonical handoff record)
 
-**Production before #423:** main `ece64e6` (#422). Worker `the-wedding-nest` version `ddde5227-c790-4d7e-9f0b-75c31f79dd30`, 100 %, 29 Dec 2026 10:21 UTC. CI 52499802005 green (4 of 4). Live acceptance: 175 passed, 0 failed, 72 skipped; full record in the [#422 comment](https://github.com/immazhark/the-wedding-nest/pull/422#issuecomment-8182791510). Intake off, no Real User Monitoring.
+**Production before #423:** main `ece64e6` (#422). Worker `the-wedding-nest` version `2ad528bf-2b69-49de-94f9-6fdb0c8bf09e`, 100 %, 29 Dec 2026 12:26 UTC: the same commit rebuilt with indexing on. **Search indexing is ON**; the indexing smoke check passed. CI 52499802005 green (4 of 4). Live acceptance of the first build of this commit (`ddde5227`, noindex): 175 passed, 0 failed, 72 skipped; full record in the [#422 comment](https://github.com/immazhark/the-wedding-nest/pull/422#issuecomment-8182791510). Intake off, no Real User Monitoring.
 
 **#423 — approved catering spellings (prepared, needs the owner's approval to merge).** Seven corrections after the brochure comparison ([matrix](release/owner-feedback-matrix.md)). It waits for any screen-reader fixes, so both go out in one release.
 
-**#422 — indexing release (released 29 Dec):** switches off the production `workers.dev` and preview addresses, crops the label out of the photography photograph, and makes `release-smoke.mjs --indexing` prove that pages are open to search engines. **Merging it does not turn indexing on.** That needs the build variable `PUBLIC_ALLOW_INDEXING=true` and a rebuild; steps in [Phase B](release/runbooks.md#phase-b--indexing). Release evidence goes in comments on #422; read them for the live state.
+**#422 — indexing release (released 29 Dec):** switches off the production `workers.dev` and preview addresses, crops the label out of the photography photograph, and makes `release-smoke.mjs --indexing` prove that pages are open to search engines. The owner then set `PUBLIC_ALLOW_INDEXING=true` and `PUBLIC_AI_TRAINING=disallow` and rebuilt; see [Phase B](release/runbooks.md#phase-b--indexing). Release evidence goes in comments on #422; read them for the live state.
 
-**Rollback:** from #423, `npx wrangler rollback ddde5227-c790-4d7e-9f0b-75c31f79dd30 --name the-wedding-nest --message "release rollback"` (#422, noindex; if indexing is already on, use the latest indexable version named in the #422 comments), then `9f9b43e9-5c4a-412f-83db-0cb3d45317c8` (#421). Full steps: [runbooks.md](release/runbooks.md#rollback-runbook).
+**Rollback:** from #423, `npx wrangler rollback 2ad528bf-2b69-49de-94f9-6fdb0c8bf09e --name the-wedding-nest --message "release rollback"` (#422, indexable). **Every older version is noindex** and would tell search engines to drop the site; use one (`ddde5227`, then `9f9b43e9`) only in an emergency. Full steps: [runbooks.md](release/runbooks.md#rollback-runbook).
 
 **#417 — the final design change for the website-only launch (approved by the owner and released 28 Dec):**
 - Every opening fits one screen; one breadcrumb design; centred, redrawn arrows (owner feedback of 28 Dec).
@@ -61,7 +61,7 @@ The page audit of 28 Dec found no broken resource, unexpected console message or
 
 **Settings already verified and owner decisions:** [the register](launch-decisions.md). Do not ask the owner to repeat them.
 
-**Pending owner actions:** the indexing build variable and Search Console; screen-reader checks; approval to merge #423. The owner accepted the site on a phone on 29 Dec. All steps: [release/manual-checks.md](release/manual-checks.md). The Resend DNS comparison is done (28 Dec).
+**Pending owner actions:** Search Console; screen-reader checks; approval to merge #423. The owner accepted the site on a phone on 29 Dec. All steps: [release/manual-checks.md](release/manual-checks.md). The Resend DNS comparison is done (28 Dec).
 
 **Next task without the owner:** none that changes production. Design is frozen for the website-only launch after #417. All other open actions: [release/post-launch-backlog.md](release/post-launch-backlog.md).
 

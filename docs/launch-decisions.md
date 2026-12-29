@@ -15,11 +15,11 @@
 
 | Ref | Platform, environment | Setting and value | Status, date, evidence | Reverify when |
 |---|---|---|---|---|
-| CF-01 | Cloudflare Worker, production | `the-wedding-nest` version `ddde5227` at 100 %. Bindings `ASSETS` and `ENQUIRIES_ENABLED="false"` only; no secrets, no database | Verified 29 Dec, wrangler | Each release (Claude Code) |
-| CF-02 | Cloudflare Worker, production | `workers.dev` and preview addresses off (404) | Verified 29 Dec, HTTP; #422 | `wrangler.jsonc` or the dashboard setting changes |
+| CF-01 | Cloudflare Worker, production | `the-wedding-nest` version `2ad528bf-2b69-49de-94f9-6fdb0c8bf09e` at 100 %, created 12:26 UTC 29 Dec: `ece64e6` (#422) rebuilt with the settings in CF-03 to CF-05. Bindings on the previous version of the same commit: `ASSETS` and `ENQUIRIES_ENABLED="false"` only; no secrets, no database | Verified 29 Dec, wrangler | Each release (Claude Code) |
+| CF-02 | Cloudflare Worker, production | `workers.dev` and preview addresses off (404), including those of the current and previous versions | Verified 29 Dec after the rebuild, HTTP; #422 | `wrangler.jsonc` or the dashboard setting changes |
 | CF-03 | Cloudflare Builds, production | `PUBLIC_SITE_RELEASED=true` | Owner dashboard screenshot, 29 Dec 17:42 IST; effect verified 29 Dec (released planner, smoke PASS) | The setting changes, or the smoke check reports preview wording |
-| CF-04 | Cloudflare Builds, production | `PUBLIC_ALLOW_INDEXING=true` | Setting: Owner dashboard screenshot, 29 Dec 17:42 IST. **Effect pending:** at 12:22 UTC production was still the 10:21 UTC build and sent noindex; `main` must be rebuilt | The setting changes. Effect: `release-smoke.mjs --indexing` after the rebuild (Claude Code) |
-| CF-05 | Cloudflare Builds, production | `PUBLIC_AI_TRAINING=disallow` (blocks GPTBot, ClaudeBot, Google-Extended and CCBot; search engines are not affected) | Setting: Owner dashboard screenshot, 29 Dec 17:42 IST. **Effect pending** the same rebuild | The setting changes |
+| CF-04 | Cloudflare Builds, production | `PUBLIC_ALLOW_INDEXING=true` | Setting: owner dashboard screenshots, 29 Dec 17:42 and 18:11 IST. Effect verified 29 Dec: `release-smoke.mjs --indexing` PASS; 12 of 12 sitemap pages are `index, follow`, self-canonical, with no noindex header; the 404 page stays noindex | The setting changes |
+| CF-05 | Cloudflare Builds, production | `PUBLIC_AI_TRAINING=disallow` (blocks GPTBot, ClaudeBot, Google-Extended and CCBot) | Setting: owner dashboard screenshots, 29 Dec 17:42 and 18:11 IST. Effect verified 29 Dec: `robots.txt` blocks these four on every page and allows Googlebot, Bingbot, OAI-SearchBot, ChatGPT-User, Claude-SearchBot and Claude-User on 12 of 12 | The setting changes |
 | CF-06 | Cloudflare zone | Custom domains: apex serves the site; `www` and `http` redirect with 301 | Verified 29 Dec, HTTP | DNS, domain or rule changes |
 | CF-07 | Cloudflare zone | Always Use HTTPS on; TLS 1.2 and 1.3 accepted, 1.1 refused | Redirect verified 29 Dec; TLS versions verified 25 Dec | SSL/TLS settings change |
 | CF-08 | Cloudflare zone | Automatic HTTPS Rewrites and Certificate Transparency monitoring on | Historical: Owner, Nov 2026 ([handover](full-project-handover.md)) | An incident involves them |
@@ -31,6 +31,7 @@
 | CF-14 | Cloudflare D1, production | No production enquiry database | Verified 29 Dec, wrangler | Phase C starts |
 | CF-15 | Cloudflare D1, staging | Migration ledger empty; 0006 and 0007 not applied | Historical 20 Dec ([plan](staging-migration-reconciliation.md)) | Before any staging migration |
 | CF-16 | Cloudflare analytics | 5xx errors of 24–25 Dec explained; no application failure | Owner reading and test evidence, 28 Dec | Any 530 on the apex or `www`, or a 5xx outside `/api/enquiry` |
+| CF-17 | Cloudflare zone | The edge itself answers 403 to GPTBot, ClaudeBot and CCBot, and 200 to the six search and user crawlers in CF-05. The site has no such rule, so it is a Cloudflare setting; its name was not read. It agrees with DEC-10 | Verified by effect 29 Dec, with imitated crawler names; real crawlers may be treated differently | A search engine reports 403, or DEC-10 changes |
 | DNS-01 | DNS | Nameservers `abdullah` and `isla.ns.cloudflare.com`; DNSSEC active | Verified 29 Dec, public DNS and registry | Nameservers or registrar change |
 | DNS-02 | DNS, apex | No MX, TXT or CAA record | Verified 29 Dec, public DNS | A record is added (GSC-01 adds one TXT) |
 | DNS-03 | DNS, email | Resend records: `send` MX and SPF, `resend._domainkey`, `rsend` CNAME | Match verified in Resend 28 Dec by an independent audit; the MX, SPF and CNAME values and the presence of DKIM rechecked 29 Dec | A DNS or Resend domain change |
@@ -44,7 +45,7 @@
 | GH-03 | GitHub | Built-in secret scanning and push protection off; the CI `secret-scan` job covers pull requests. Dependabot security updates on | Verified 29 Dec, GitHub API | Owner enables them (optional) |
 | ACC-01 | Cloudflare, GitHub, Google accounts | Two-step login on | **Unverified** | Once, by the owner |
 | GSC-01 | Google Search Console | Domain property and ownership TXT record | **Pending.** No TXT record at the apex, 29 Dec | Once verified: only if ownership is lost |
-| GSC-02 | Google Search Console | Sitemap `https://theweddingnest.in/sitemap.xml` (12 pages) submitted | **Pending**, after CF-04 passes | After submission: only on an error |
+| GSC-02 | Google Search Console | Sitemap `https://theweddingnest.in/sitemap.xml` submitted | **Pending**, ready to do after GSC-01. The file is live with 12 pages, 29 Dec | After submission: only on an error |
 | GBP-01 | Google Business Profile | A listing exists, with genuine reviews | Historical: Owner, Nov 2026 ([reviews](customer-testimonials.md)). Do not create a second one | The listing changes |
 | GBP-02 | Google Business Profile | Website link and details match the site | **Unverified** | Once, by the owner |
 | N/A-01 | Railway, Neon, Firebase, Backblaze | Not used: no reference in this repository | Verified 29 Dec, repository search | One is adopted |
@@ -64,7 +65,7 @@
 
 | Ref | Decision and scope | Authorized | Depends on |
 |---|---|---|---|
-| DEC-01 | Search indexing for theweddingnest.in | Yes, 29 Dec | CF-02 done; CF-04 |
+| DEC-01 | Search indexing for theweddingnest.in | Yes, 29 Dec; **on since 12:26 UTC, 29 Dec** | — |
 | DEC-02 | Website-only launch | Yes, 24 Dec; live 25 Dec | — |
 | DEC-03 | Home page speed exception (#399), no end date | Yes, 29 Dec | — |
 | DEC-04 | Seven catering spellings, released together with screen-reader fixes | Content yes, 29 Dec. **Merge of #423: not yet** | ACC-UI-03 |

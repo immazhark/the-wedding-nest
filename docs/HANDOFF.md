@@ -1,6 +1,6 @@
 # Current handoff
 
-> **Latest (29 Dec 2026):** #422 released (main `ece64e6`, production `ddde5227`) and accepted live. Indexing is approved and starts only when `PUBLIC_ALLOW_INDEXING=true` is set in Cloudflare and `main` is rebuilt; live state: the comments on #422. #423 (approved catering spellings) waits for screen-reader findings and the owner's approval to merge. Canonical record: the first section of [progress.md](progress.md).
+> **Latest (29 Dec 2026):** #422 released (main `ece64e6`, production `2ad528bf`). **Search indexing is ON** and verified. #423 (approved catering spellings) waits for screen-reader findings and the owner's approval to merge. Canonical record: the first section of [progress.md](progress.md).
 >
 > **Earlier (28 Dec 2026, evening):** #418 released (main `29bbdfc`, production `c26121f2`). #417 is the only open pull request and the last design change before the public launch; its release evidence is a comment on that pull request. Resend DNS comparison closed. Canonical record: the first section of [progress.md](progress.md).
 >
