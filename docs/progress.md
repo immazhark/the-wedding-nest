@@ -4,11 +4,11 @@
 
 ## Current state — 29 December 2026 (canonical handoff record)
 
-**Production before #421:** main `214d32e` (#420). Worker `the-wedding-nest` version `7ac21b11-2608-40f1-8a25-0ea38bf3b5b5`, 100 %, 28 Dec 2026 22:54 UTC. Exact-main CI 52403195046 green (4 of 4). Live acceptance: 168 passed, 0 failed, 71 skipped by design; full record in the [#420 comment](https://github.com/immazhark/the-wedding-nest/pull/420#issuecomment-8167568191). Website only, noindex, intake off, no Real User Monitoring.
+**Production before the indexing release:** main `cf4bf69` (#421). Worker `the-wedding-nest` version `9f9b43e9-5c4a-412f-83db-0cb3d45317c8`, 100 %, 28 Dec 2026. CI 52411163317 green (4 of 4). Live acceptance: 175 passed, 0 failed, 72 skipped by design; full record in the [#421 comment](https://github.com/immazhark/the-wedding-nest/pull/421#issuecomment-8168642178). Intake off, no Real User Monitoring.
 
-**#421 — text at 200 % on a 320 px phone (needs the owner's approval to merge).** Removes a 28 px sideways scroll, a cut-off menu icon, planner labels outside their cards, and the "Ho / me" breadcrumb split that #420 introduced. Its release evidence goes in a comment on #421, because every commit to `main` creates another production version.
+**Indexing release (#422, owner approved 29 Dec):** switches off the production `workers.dev` and preview addresses, crops the label out of the photography photograph, and makes `release-smoke.mjs --indexing` prove that pages are open to search engines. **Merging it does not turn indexing on.** That needs the build variable `PUBLIC_ALLOW_INDEXING=true` and a rebuild; steps in [Phase B](release/runbooks.md#phase-b--indexing). Release evidence goes in comments on #422; read them for the live state.
 
-**Rollback:** from #421, `npx wrangler rollback 7ac21b11-2608-40f1-8a25-0ea38bf3b5b5 --name the-wedding-nest --message "release rollback"` (#420), then `22a8fd6e-8fbb-4a86-8b93-a28e753e0db1` (#417). Full steps: [runbooks.md](release/runbooks.md#rollback-runbook).
+**Rollback:** `npx wrangler rollback 9f9b43e9-5c4a-412f-83db-0cb3d45317c8 --name the-wedding-nest --message "release rollback"` (#421), then `7ac21b11-2608-40f1-8a25-0ea38bf3b5b5` (#420). Full steps: [runbooks.md](release/runbooks.md#rollback-runbook).
 
 **#417 — the final design change for the website-only launch (approved by the owner and released 28 Dec):**
 - Every opening fits one screen; one breadcrumb design; centred, redrawn arrows (owner feedback of 28 Dec).
@@ -38,7 +38,7 @@ Smoke, redirects, security headers, noindex on 13 pages and the 503 intake refus
 
 **Owner approvals and exact scope (28 Dec):**
 - #404 and #406 to #416: approved and used. #418 and #419 were merged from the owner's GitHub account on 28 Dec. Every later merge to `main` redeploys production and needs a new approval.
-- Not approved: indexing, enquiry intake, production database, secrets, email delivery, CSP relaxation, RUM, paid services. HSTS deferred.
+- Not approved: enquiry intake, production database, secrets, email delivery, CSP relaxation, RUM, paid services. HSTS deferred.
 
 **Phone speed after these releases** (lab, Slow 4G, 4x CPU, 412 px, LCP medians, alternating pairs on preview builds; not field data):
 
@@ -51,13 +51,13 @@ Smoke, redirects, security headers, noindex on 13 pages and the 503 intake refus
 
 The page audit of 28 Dec found no broken resource, unexpected console message or sideways scroll on the 13 public pages, and CLS at most 0.054.
 
-**Open pull requests:** #421 only. #417 to #420 are released. #405 (hero preload) was closed without merging.
+**Open pull requests:** #422 only. #417 to #421 are released. #405 (hero preload) was closed without merging.
 
 **Unresolved:**
-- **#399:** open. The five-run Lighthouse workflow on production (run 52300314437, 28 Dec 13:01 UTC, before #416, which does not change the home page) gave a home median LCP of 2,167 ms from 4 valid runs (2,139 to 2,288; about 2,550 ms that morning). The closing target is 1,800 ms, so the exception stays. CLS 0.000. Planner median 2,043 ms; repeat runs before and after #409 overlap (1,915 and 2,000 ms before, 1,572 to 2,051 ms after), so no regression is shown. After #417 (run 52398595731, 29 Dec): home 2,212 ms from 4 valid runs, planner 1,622 ms from 5; CLS 0.000.
+- **#399:** open. The five-run Lighthouse workflow on production (run 52300314437, 28 Dec 13:01 UTC, before #416, which does not change the home page) gave a home median LCP of 2,167 ms from 4 valid runs (2,139 to 2,288; about 2,550 ms that morning). The closing target is 1,800 ms; the owner extended the exception on 29 Dec. CLS 0.000. Planner median 2,043 ms; repeat runs before and after #409 overlap (1,915 and 2,000 ms before, 1,572 to 2,051 ms after), so no regression is shown. After #417 (run 52398595731, 29 Dec): home 2,212 ms from 4 valid runs, planner 1,622 ms from 5; CLS 0.000.
 - Nikah and trousseau are still above 1.8 s on a slow phone. Their hero photographs (151 kB, 143 kB) are the remaining cost; stronger compression would soften the detail.
 
-**Pending owner actions:** phone and screen-reader checks; brochure comparison and spellings; the decision to promote the site publicly. All steps: [release/manual-checks.md](release/manual-checks.md). The Resend DNS comparison is done (28 Dec).
+**Pending owner actions:** the indexing build variable and Search Console; screen-reader checks; brochure comparison and spellings. The owner accepted the site on a phone on 29 Dec. All steps: [release/manual-checks.md](release/manual-checks.md). The Resend DNS comparison is done (28 Dec).
 
 **Next task without the owner:** none that changes production. Design is frozen for the website-only launch after #417. All other open actions: [release/post-launch-backlog.md](release/post-launch-backlog.md).
 

@@ -12,7 +12,7 @@ domain, no DNS change, no indexing, no intake, no database change.
 | Decision | Verdict | Why |
 |---|---|---|
 | Phase A — website-only publication | **Conditional GO** | Release candidate passes every automated gate; conditions are the owner's explicit approvals below and the performance exception (home LCP over 1.8 s) |
-| Phase B — search indexing | **NO-GO** | Not approved; needs `workers_dev:false`, `preview_urls:false`, `PUBLIC_ALLOW_INDEXING=true` and a Search Console property ([runbooks](runbooks.md#phase-b--indexing-prepared-not-enabled)) |
+| Phase B — search indexing | **NO-GO** | Not approved; needs `workers_dev:false`, `preview_urls:false`, `PUBLIC_ALLOW_INDEXING=true` and a Search Console property ([runbooks](runbooks.md#phase-b--indexing)) |
 | Phase C — automated enquiry intake | **NO-GO** | No production D1, secrets, Turnstile or Access; staging migrations 0006/0007 not applied; owner gates M05/M06/M08/M10 open |
 
 ## Evidence index

@@ -5,7 +5,7 @@
 Read-only facts these steps rely on (rechecked 20 Dec 2026, after #398 and #397 merged):
 
 - Cloudflare account ID `622f5e5653654f07ac689d7410a7f427`. Production Worker `the-wedding-nest` (top-level config, no `--env`). **Do not touch** `the-wedding-nest-staging`.
-- `wrangler.jsonc` has no `routes`; `workers_dev` and `preview_urls` are both `true`; `ENQUIRIES_ENABLED` is `"false"`.
+- `wrangler.jsonc` has no `routes`; `workers_dev` and `preview_urls` are both `true` (both `false` since Phase B, so steps that use a `workers.dev` address now use the apex); `ENQUIRIES_ENABLED` is `"false"`.
 - Workers Builds deploys `main` to production (build `npm run build`, deploy `npx wrangler deploy`, per `docs/deployment.md`).
 - Build-time `PUBLIC_*` variables are set in the Workers Builds settings. Wrangler cannot read them, so the owner checks them in the dashboard. **Corrected 25 Dec:** PR preview builds do **not** get `PUBLIC_SITE_RELEASED`. The PR #402 preview (`42565c4`) served the design-preview build: the smoke test found 7 preview-mode findings. To check a release candidate, build it with `PUBLIC_SITE_RELEASED=true` and upload it with `wrangler versions upload --preview-alias …` (0 % traffic).
 - The site's canonical host is `https://theweddingnest.in/` (apex).
@@ -128,14 +128,15 @@ site must go dark.
 Rollback rehearsal status: both targets exist (read-only `wrangler deployments list`, 20 Dec). The
 rollback was not executed, because that would change production traffic.
 
-## Phase B — indexing (prepared, not enabled)
+## Phase B — indexing
 
 | | |
 |---|---|
-| Gates | Separate owner approval after Phase A is stable; Search Console ownership of the domain |
+| Gates | Owner approval: **given 29 Dec 2026**. Search Console ownership of the domain: owner |
+| Order | 1. Merge the config below (the site stays noindex). 2. Owner adds the build variable: Worker → *Settings → Build → Variables and secrets*, `PUBLIC_ALLOW_INDEXING` = `true`, text. 3. Retry the latest `main` build. 4. Run the checks. 5. Submit `https://theweddingnest.in/sitemap.xml` in Search Console |
 | Config | `wrangler.jsonc`: `workers_dev: false`, `preview_urls: false` (the build refuses indexing otherwise: `assertIndexableRelease`). Build: `PUBLIC_ALLOW_INDEXING=true` |
-| Checks to run then | `release-smoke.mjs --indexing` passes. `robots.txt` allows `/` and lists the sitemap. No `x-robots-tag: noindex`. Every page canonical is on the apex. `sitemap-index.xml` lists only published routes. The `workers.dev` and preview URLs are gone (404) |
-| Rollback | Remove `PUBLIC_ALLOW_INDEXING` and rebuild (`noindex` returns). Request removal in Search Console if needed |
+| Checks to run then | `release-smoke.mjs --indexing` passes. `robots.txt` allows `/` and lists the sitemap. No `x-robots-tag: noindex`. Every page canonical is on the apex. `sitemap.xml` lists only published routes. The `workers.dev` and preview URLs are gone (404) |
+| Rollback | For a bad release, `wrangler rollback` alone (it does not bring back the `workers.dev` address, so check on the apex). To stop indexing: remove `PUBLIC_ALLOW_INDEXING` and rebuild (`noindex` returns). Request removal in Search Console if needed |
 
 ## Phase C — automated enquiry intake (NO-GO)
 

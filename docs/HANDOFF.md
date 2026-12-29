@@ -1,6 +1,6 @@
 # Current handoff
 
-> **Latest (29 Dec 2026):** #420 released (main `214d32e`, production `7ac21b11`) and accepted live. #421 (enlarged text at 320 px) is the only open pull request and needs owner approval; its release evidence will be a comment on it. Canonical record: the first section of [progress.md](progress.md).
+> **Latest (29 Dec 2026):** #421 released (main `cf4bf69`, production `9f9b43e9`) and accepted live. The owner approved search indexing; #422 prepares it, and it starts only when `PUBLIC_ALLOW_INDEXING=true` is set in Cloudflare and `main` is rebuilt. Canonical record: the first section of [progress.md](progress.md); live state: the comments on #422.
 >
 > **Earlier (28 Dec 2026, evening):** #418 released (main `29bbdfc`, production `c26121f2`). #417 is the only open pull request and the last design change before the public launch; its release evidence is a comment on that pull request. Resend DNS comparison closed. Canonical record: the first section of [progress.md](progress.md).
 >

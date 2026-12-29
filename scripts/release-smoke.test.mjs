@@ -1,6 +1,13 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { headerFailures, pageFailures, robotsFailures, visibleText } from "./release-smoke.mjs";
+import {
+  headerFailures,
+  indexableRobotsFailures,
+  pageFailures,
+  robotsFailures,
+  sitemapFailures,
+  visibleText,
+} from "./release-smoke.mjs";
 
 const head =
   '<link rel="canonical" href="https://theweddingnest.in/plan-your-event/">' +
@@ -32,6 +39,10 @@ test("missing noindex fails unless indexing is the approved phase", () => {
   const indexable = released.replace("noindex, nofollow", "index, follow");
   assert.match(pageFailures("/plan-your-event/", indexable).join(), /noindex/);
   assert.deepEqual(pageFailures("/plan-your-event/", indexable, { indexing: true }), []);
+  assert.match(
+    pageFailures("/plan-your-event/", released, { indexing: true }).join(),
+    /robots meta is not/,
+  );
 });
 
 test("visible Sangeet and missing home contact links fail", () => {
@@ -112,6 +123,7 @@ test("response headers: a missing noindex header fails unless indexing is approv
   h.delete("x-robots-tag");
   assert.match(headerFailures("/", h).join(), /x-robots-tag lacks noindex/);
   assert.deepEqual(headerFailures("/", h, { indexing: true }), []);
+  assert.match(headerFailures("/", goodHeaders, { indexing: true }).join(), /still sends noindex/);
 });
 
 test("response headers: a missing frame-ancestors CSP fails", () => {
@@ -123,4 +135,29 @@ test("response headers: a missing frame-ancestors CSP fails", () => {
 test("HTML: a page without a noindex robots meta fails", () => {
   const noMeta = released.replace('<meta name="robots" content="noindex, nofollow">', "");
   assert.match(pageFailures("/plan-your-event/", noMeta).join(), /robots meta lacks noindex/);
+});
+
+const open = `User-agent: *
+Allow: /
+Disallow: /operator/
+Sitemap: https://theweddingnest.in/sitemap.xml
+`;
+
+test("indexing: an open robots.txt passes; a blocked or altered one fails", () => {
+  assert.deepEqual(indexableRobotsFailures(open), []);
+  assert.match(indexableRobotsFailures(blocked).join(), /blocks the whole site/);
+  assert.match(indexableRobotsFailures(blocked).join(), /sitemap/);
+  assert.match(
+    indexableRobotsFailures(`# BEGIN Cloudflare Managed content\n${open}`).join(),
+    /managed/,
+  );
+});
+
+test("indexing: the sitemap lists the public pages on the apex only", () => {
+  const xml = (...urls) => urls.map((u) => `<url><loc>${u}</loc></url>`).join("");
+  const home = "https://theweddingnest.in/";
+  assert.deepEqual(sitemapFailures(xml(home, `${home}plan-your-event/`)), []);
+  assert.match(sitemapFailures("").join(), /home page/);
+  assert.match(sitemapFailures(xml(home, "https://x.workers.dev/")).join(), /unexpected/);
+  assert.match(sitemapFailures(xml(home, `${home}operator/`)).join(), /unexpected/);
 });

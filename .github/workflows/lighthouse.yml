@@ -5,8 +5,8 @@ on:
   workflow_dispatch:
     inputs:
       origin:
-        description: "Origin to measure (preview or staging; never real submissions)"
-        default: "https://the-wedding-nest.mazharkhan-it.workers.dev"
+        description: "Origin to measure (read-only page loads)"
+        default: "https://theweddingnest.in"
   pull_request:
     paths:
       - ".github/workflows/lighthouse.yml"
@@ -19,7 +19,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
-      ORIGIN: ${{ inputs.origin || 'https://the-wedding-nest.mazharkhan-it.workers.dev' }}
+      ORIGIN: ${{ inputs.origin || 'https://theweddingnest.in' }}
     steps:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
