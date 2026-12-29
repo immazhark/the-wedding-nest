@@ -1,6 +1,6 @@
 # Manual checks and prepared investigations
 
-Prepared 28 Dec 2026. None of these has been run unless a result is written next to it.
+Steps only. Results, dates and when to repeat a check are in the [register](../launch-decisions.md).
 Evidence for each section: date, device and OS version, browser, pass or fail per step, one screenshot of the home page and one of the décor page, and a screenshot or short screen recording for every failure. Sections 1 and 2 need the owner or someone holding the phone; emulated browsers do not replace them.
 
 ## 1. Physical phone (about 10 minutes per phone)

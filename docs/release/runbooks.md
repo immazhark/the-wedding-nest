@@ -132,8 +132,8 @@ rollback was not executed, because that would change production traffic.
 
 | | |
 |---|---|
-| Gates | Owner approval: **given 29 Dec 2026**. Search Console ownership of the domain: owner |
-| Order | 1. Merge the config below (the site stays noindex). 2. Owner adds the build variable: Worker → *Settings → Build → Variables and secrets*, `PUBLIC_ALLOW_INDEXING` = `true`, text. 3. Retry the latest `main` build. 4. Run the checks. 5. Submit `https://theweddingnest.in/sitemap.xml` in Search Console |
+| Gates | Owner approval: **given 29 Dec 2026**. Search Console ownership of the domain: **done 29 Dec 2026** (GSC-01 in the [register](../launch-decisions.md)) |
+| Order | 1. Merge the config below (the site stays noindex). 2. Owner adds the build variable: Worker → *Settings → Build → Variables and secrets*, `PUBLIC_ALLOW_INDEXING` = `true`, text. 3. Retry the latest `main` build. 4. Run the checks. 5. Submit `https://theweddingnest.in/sitemap.xml` in Search Console (done 29 Dec 2026, GSC-02) |
 | Config | `wrangler.jsonc`: `workers_dev: false`, `preview_urls: false` (the build refuses indexing otherwise: `assertIndexableRelease`). Build: `PUBLIC_ALLOW_INDEXING=true` |
 | Checks to run then | `release-smoke.mjs --indexing` passes. `robots.txt` allows `/` and lists the sitemap. No `x-robots-tag: noindex`. Every page canonical is on the apex. `sitemap.xml` lists only published routes. The `workers.dev` and preview URLs are gone (404) |
 | Rollback | For a bad release, `wrangler rollback` alone (it does not bring back the `workers.dev` address, so check on the apex). To stop indexing: remove `PUBLIC_ALLOW_INDEXING` and rebuild (`noindex` returns). Request removal in Search Console if needed |

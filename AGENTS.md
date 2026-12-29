@@ -12,6 +12,7 @@ Then read [DESIGN.md](DESIGN.md), [the living requirement matrix](docs/qa/DESIGN
 
 Read README.md, CLAUDE.md, docs/decisions.md, docs/product-direction.md, docs/engineering-tooling.md, and docs/progress.md before changes.
 
+- **Manual checks and owner decisions (permanent, owner 29 Dec 2026):** verify once, record once, reuse until changed. Read the register at the top of `docs/launch-decisions.md` before asking the owner for any dashboard check, use read-only tools first, and update its row when a setting or decision changes. No duplicate lists, no secrets, no deployment only for documentation.
 - GitHub is source of truth. Use short feature branches and reviewable PRs; squash merge when approved.
 - Do not invent business facts, reviews, pricing, event photographs, or phone numbers. Use genuine approved media only.
 - Implemented stack (see CLAUDE.md; no migration implied): Astro + TypeScript + Tailwind, selective GSAP, Cloudflare Workers, D1 for leads.
