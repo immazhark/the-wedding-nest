@@ -20,6 +20,12 @@ Per job:
 | workerd (135) | 27 | 108: operator UI 36, visual captures 24, fonts 20, CSS budgets 24, door image density 4 |
 | cross-browser (21) | 18 | 3: operator fail-closed |
 
+## Live run of 29 Dec 2026 (#425)
+
+174 passed, 0 failed, 34 skipped on the live site. All 34 are "Duplicate by design" and passed on the
+other project: 11 phone-menu tests skip on desktop; 23 desktop tests skip on Pixel 7 (door films 8,
+opening views and shared page details 14, desktop navigation 1).
+
 ## Gap found and fixed
 
 The site-wide suite (console errors, CSP violations, axe, overflow) ran only on the design-preview

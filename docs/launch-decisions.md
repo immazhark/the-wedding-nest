@@ -15,7 +15,7 @@
 
 | Ref | Platform, environment | Setting and value | Status, date, evidence | Reverify when |
 |---|---|---|---|---|
-| CF-01 | Cloudflare Worker, production | `the-wedding-nest` version `c9424b74-331e-4015-9006-f89c67d1ff48` at 100 %, created 20:37 UTC 29 Dec: `5242d73` (#424). All 13 pages and all 8 script, style and font files are byte-identical to a clean build of that commit with the settings in CF-03 to CF-05. Once #425 is released, its release comment names the newer version | Verified 29 Dec, wrangler and HTTP | Each release (Claude Code) |
+| CF-01 | Cloudflare Worker, production | `the-wedding-nest` version `b4d60e71-ec29-4d0a-bebf-62953f44af77` at 100 %, created 21:40 UTC 29 Dec: `e5434dc` (#425). **The oldest version allowed for a rollback** ([runbook](release/runbooks.md#rollback-runbook)). All 13 pages, all 8 script, style and font files and both home films are byte-identical to a clean build of that commit with the settings in CF-03 to CF-05. Once #426 is released, its release comment names the newer version | Verified 29 Dec, wrangler and HTTP | Each release (Claude Code) |
 | CF-02 | Cloudflare Worker, production | `workers.dev` and preview addresses off (404), including those of the current and previous versions | Verified 29 Dec after the rebuild, HTTP; #422 | `wrangler.jsonc` or the dashboard setting changes |
 | CF-03 | Cloudflare Builds, production | `PUBLIC_SITE_RELEASED=true` | Owner dashboard screenshot, 29 Dec 17:42 IST; effect verified 29 Dec (released planner, smoke PASS) | The setting changes, or the smoke check reports preview wording |
 | CF-04 | Cloudflare Builds, production | `PUBLIC_ALLOW_INDEXING=true` | Setting: owner dashboard screenshots, 29 Dec 17:42 and 18:11 IST. Effect verified 29 Dec: `release-smoke.mjs --indexing` PASS; 12 of 12 sitemap pages are `index, follow`, self-canonical, with no noindex header; the 404 page stays noindex | The setting changes |
@@ -27,7 +27,7 @@
 | CF-10 | Cloudflare zone | HSTS off | Verified 29 Dec, HTTP header; DEC-07 | Owner decides to enable it |
 | CF-11 | Cloudflare zone | Rule "TWN - Disable Real User Monitoring" active for all requests | Rule: Owner, 28 Dec. Effect verified 29 Dec (no analytics script) | The script reappears |
 | CF-12 | Cloudflare zone | Managed `robots.txt` off | Verified by its effect 29 Dec | Smoke check reports it |
-| CF-13 | Cloudflare Worker, staging | `the-wedding-nest-staging`: 200, noindex, fictional data only, own D1 `twn-enquiries-staging`; four secrets present (names checked, not values); `/operator` behind Cloudflare Access | Verified 29 Dec, wrangler and HTTP | Staging configuration changes |
+| CF-13 | Cloudflare Worker, staging | `the-wedding-nest-staging`: 200, noindex, fictional data only, own D1 `twn-enquiries-staging`; four secrets present (names checked, not values); `/operator` behind Cloudflare Access. Version addresses: on until #426 is released, then off; the main staging address stays | Verified 29 Dec, wrangler and HTTP. Version addresses read 30 Dec: 9 of 10 served films with sound | Staging configuration changes |
 | CF-14 | Cloudflare D1, production | No production enquiry database | Verified 29 Dec, wrangler | Phase C starts |
 | CF-15 | Cloudflare D1, staging | Migration ledger empty; 0006 and 0007 not applied | Historical 20 Dec ([plan](staging-migration-reconciliation.md)) | Before any staging migration |
 | CF-16 | Cloudflare analytics | 5xx errors of 24–25 Dec explained; no application failure | Owner reading and test evidence, 28 Dec | Any 530 on the apex or `www`, or a 5xx outside `/api/enquiry` |
@@ -61,7 +61,7 @@
 |---|---|---|---|
 | ACC-UI-01 | Live site on a phone. Device and steps not recorded | Owner, 29 Dec ([comment](https://github.com/immazhark/the-wedding-nest/pull/421#issuecomment-8180511261)) | A visual or layout change, for that part only |
 | ACC-UI-02 | Footer, gallery and photograph viewer | Owner, 11 Dec | They change |
-| ACC-UI-03 | Screen readers and film playback on physical phones: skip link and focus; mobile menu; gallery and photograph viewer; planner; contact links, including WhatsApp; wedding films with sound, full screen and complete playback. The films tested had sound; #425 removes the sound and does not change the controls. Not a full WCAG certification | **PASS**, 12 of 12, no defects. Owner, 29 Dec 2026: iPhone 14, Safari, VoiceOver 6 of 6; Pixel 7 Pro, Chrome, TalkBack 6 of 6 ([#423 comment](https://github.com/immazhark/the-wedding-nest/pull/423)). OS versions and the exact deployment were not recorded | Navigation, planner, viewer or film controls change |
+| ACC-UI-03 | Screen readers and film playback on physical phones: skip link and focus; mobile menu; gallery and photograph viewer; planner; contact links, including WhatsApp; wedding films with sound, full screen and complete playback. The films tested had sound; #425 removed the sound and did not change the controls. Not a full WCAG certification | **PASS**, 12 of 12, no defects. Owner, 29 Dec 2026: iPhone 14, Safari, VoiceOver 6 of 6; Pixel 7 Pro, Chrome, TalkBack 6 of 6 ([#423 comment](https://github.com/immazhark/the-wedding-nest/pull/423)). OS versions and the exact deployment were not recorded | Navigation, planner, viewer or film controls change |
 | ACC-CT-01 | Catering: 4 menus, 32 categories, 90 entries, 5 add-ons and Sweet Endings match the original brochures | Owner, 29 Dec ([matrix](release/owner-feedback-matrix.md)) | Menu content changes |
 | ACC-MD-01 | Published photographs and films: permission obtained | Owner, 8 and 11 Dec ([inventory](media-inventory.md)) | New media is added |
 | ACC-BZ-01 | Phone numbers, email, address and hours on the site | Owner, 18 and 24 Nov (table below) | The business changes them |
@@ -80,7 +80,9 @@
 | DEC-08 | Any other merge to `main` (each one redeploys production) | **Separate approval every time** | — |
 | DEC-09 | Fonts, photographs and design stay as approved; development freeze | Yes, 28 Dec | — |
 | DEC-10 | AI training crawlers: **block** | Yes, 29 Dec | CF-05 |
-| DEC-11 | The two home page films are published without sound. No replacement music | Yes, 30 Dec. **Merge of #425: not yet** | DEC-08 |
+| DEC-11 | The two home page films are published without sound. No replacement music. No rollback to a version with sound | Yes, 30 Dec; **released in #425, 29 Dec UTC** | CF-01 |
+| DEC-12 | Older staging version addresses switched off; the repeated car photograph removed | Prepared on the owner's approval, 30 Dec. **Merge of #426: not yet** | DEC-08 |
+| DEC-13 | GitHub repository private | **Preferred, not switched.** Needs the owner's final approval after the cost and protection findings in [backlog](release/post-launch-backlog.md) item 23 | Backlog 23 |
 
 ---
 

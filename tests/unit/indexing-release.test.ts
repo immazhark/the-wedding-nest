@@ -22,8 +22,9 @@ describe("indexable release boundary", () => {
       readFileSync("wrangler.jsonc", "utf8"),
     );
     expect(() => assertIndexableRelease(approved, config)).not.toThrow();
-    // Wrangler environments inherit both keys, so staging must set its own.
-    expect(config.env.staging).toMatchObject({ workers_dev: true, preview_urls: true });
+    // Wrangler environments inherit both keys, so staging must set its own address. Its version
+    // addresses stay off: they keep every earlier build public (owner, 30 Dec 2026).
+    expect(config.env.staging).toMatchObject({ workers_dev: true, preview_urls: false });
   });
 
   it("requires a separately approved public release", () => {

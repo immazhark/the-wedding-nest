@@ -642,7 +642,7 @@ test("films download nothing until play is pressed, then hand over to native con
     /wedding film of details.*without sound/,
   );
   await expect(page.locator(".film-tall video")).toHaveAccessibleDescription(/without sound/);
-  await expect(page.getByText("only when you press play, and has no sound.")).toBeVisible();
+  await expect(page.getByText("Press play to watch. The films have no sound.")).toBeVisible();
   expect(filmRequests).toHaveLength(0);
   await button.click();
   await expect(button).toBeHidden();

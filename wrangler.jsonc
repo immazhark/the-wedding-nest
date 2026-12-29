@@ -30,9 +30,10 @@
     // Deploy: npx wrangler deploy --env staging (after creating the DB; see docs/enquiry-api.md).
     "staging": {
       "name": "the-wedding-nest-staging",
-      // Without these, staging would inherit the production values and lose its only address.
+      // Without this, staging would inherit the production value and lose its only address.
       "workers_dev": true,
-      "preview_urls": true,
+      // Version addresses would keep every earlier staging build public.
+      "preview_urls": false,
       "vars": {
         "ENQUIRIES_ENABLED": "true",
         "ALLOWED_ORIGINS": "https://the-wedding-nest-staging.mazharkhan-it.workers.dev",
