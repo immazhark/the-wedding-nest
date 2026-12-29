@@ -35,9 +35,9 @@ describe("parseMenuBody", () => {
   });
 
   it("handles a body without a tagline", () => {
-    const m = parseMenuBody("Desserts: Fruit Punch, Malayi Rabdi.");
+    const m = parseMenuBody("Desserts: Fruit Punch, Malai Rabdi.");
     expect(m?.tagline).toBeUndefined();
-    expect(m?.courses).toEqual([{ label: "Desserts", items: ["Fruit Punch", "Malayi Rabdi"] }]);
+    expect(m?.courses).toEqual([{ label: "Desserts", items: ["Fruit Punch", "Malai Rabdi"] }]);
   });
 
   it("loses no word of any published catering menu", () => {

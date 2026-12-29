@@ -6,7 +6,7 @@ This is the one register of open actions. Item numbers are stable; closed items 
 |---|---|---|---|
 | 1 | Home LCP: 2,212 ms median on production, 29 Dec; target 1,800 ms | #399 | Exception extended by the owner 29 Dec |
 | 2 | Nikah (2.4 s) and trousseau (2.4 s) phone LCP in the lab, after #413, #414 and #416. The rest is photograph size; going further trades detail for speed | Page audit 28 Dec | Owner decision, optional |
-| 3 | Compare catering menus line by line with the original brochures; apply spelling confirmations | [owner-feedback-matrix.md](owner-feedback-matrix.md) | Owner supplies files |
+| 3 | Release the seven approved catering spelling corrections, together with any screen-reader fixes (item 7). The brochure comparison is closed (29 Dec) | [owner-feedback-matrix.md](owner-feedback-matrix.md) | Owner approval to merge |
 | 4 | Domains are attached in the dashboard (A6, 25 Dec); `wrangler.jsonc` has no `routes` yet. Move the custom domains into `wrangler.jsonc` (`routes` with `custom_domain: true`) so routing lives in the repository | [runbooks.md](runbooks.md) | Owner approval |
 | 5 | Phase B — indexing: approved 29 Dec. Left: the build variable, the live check, Search Console | [runbooks.md](runbooks.md#phase-b--indexing) | Owner steps in Cloudflare and Google |
 | 6 | Phase C — automated intake (production D1, Turnstile, Access, migrations 0006/0007 rehearsal) | [runbooks.md](runbooks.md#phase-c--automated-enquiry-intake-no-go) | Owner gates M05/M06/M08/M10 |

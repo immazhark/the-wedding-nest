@@ -4,11 +4,13 @@
 
 ## Current state — 29 December 2026 (canonical handoff record)
 
-**Production before the indexing release:** main `cf4bf69` (#421). Worker `the-wedding-nest` version `9f9b43e9-5c4a-412f-83db-0cb3d45317c8`, 100 %, 28 Dec 2026. CI 52411163317 green (4 of 4). Live acceptance: 175 passed, 0 failed, 72 skipped by design; full record in the [#421 comment](https://github.com/immazhark/the-wedding-nest/pull/421#issuecomment-8168642178). Intake off, no Real User Monitoring.
+**Production before #423:** main `ece64e6` (#422). Worker `the-wedding-nest` version `ddde5227-c790-4d7e-9f0b-75c31f79dd30`, 100 %, 29 Dec 2026 10:21 UTC. CI 52499802005 green (4 of 4). Live acceptance: 175 passed, 0 failed, 72 skipped; full record in the [#422 comment](https://github.com/immazhark/the-wedding-nest/pull/422#issuecomment-8182791510). Intake off, no Real User Monitoring.
 
-**Indexing release (#422, owner approved 29 Dec):** switches off the production `workers.dev` and preview addresses, crops the label out of the photography photograph, and makes `release-smoke.mjs --indexing` prove that pages are open to search engines. **Merging it does not turn indexing on.** That needs the build variable `PUBLIC_ALLOW_INDEXING=true` and a rebuild; steps in [Phase B](release/runbooks.md#phase-b--indexing). Release evidence goes in comments on #422; read them for the live state.
+**#423 — approved catering spellings (prepared, needs the owner's approval to merge).** Seven corrections after the brochure comparison ([matrix](release/owner-feedback-matrix.md)). It waits for any screen-reader fixes, so both go out in one release.
 
-**Rollback:** `npx wrangler rollback 9f9b43e9-5c4a-412f-83db-0cb3d45317c8 --name the-wedding-nest --message "release rollback"` (#421), then `7ac21b11-2608-40f1-8a25-0ea38bf3b5b5` (#420). Full steps: [runbooks.md](release/runbooks.md#rollback-runbook).
+**#422 — indexing release (released 29 Dec):** switches off the production `workers.dev` and preview addresses, crops the label out of the photography photograph, and makes `release-smoke.mjs --indexing` prove that pages are open to search engines. **Merging it does not turn indexing on.** That needs the build variable `PUBLIC_ALLOW_INDEXING=true` and a rebuild; steps in [Phase B](release/runbooks.md#phase-b--indexing). Release evidence goes in comments on #422; read them for the live state.
+
+**Rollback:** from #423, `npx wrangler rollback ddde5227-c790-4d7e-9f0b-75c31f79dd30 --name the-wedding-nest --message "release rollback"` (#422, noindex; if indexing is already on, use the latest indexable version named in the #422 comments), then `9f9b43e9-5c4a-412f-83db-0cb3d45317c8` (#421). Full steps: [runbooks.md](release/runbooks.md#rollback-runbook).
 
 **#417 — the final design change for the website-only launch (approved by the owner and released 28 Dec):**
 - Every opening fits one screen; one breadcrumb design; centred, redrawn arrows (owner feedback of 28 Dec).
@@ -51,13 +53,13 @@ Smoke, redirects, security headers, noindex on 13 pages and the 503 intake refus
 
 The page audit of 28 Dec found no broken resource, unexpected console message or sideways scroll on the 13 public pages, and CLS at most 0.054.
 
-**Open pull requests:** #422 only. #417 to #421 are released. #405 (hero preload) was closed without merging.
+**Open pull requests:** #423 only. #417 to #422 are released. #405 (hero preload) was closed without merging.
 
 **Unresolved:**
 - **#399:** open. The five-run Lighthouse workflow on production (run 52300314437, 28 Dec 13:01 UTC, before #416, which does not change the home page) gave a home median LCP of 2,167 ms from 4 valid runs (2,139 to 2,288; about 2,550 ms that morning). The closing target is 1,800 ms; the owner extended the exception on 29 Dec. CLS 0.000. Planner median 2,043 ms; repeat runs before and after #409 overlap (1,915 and 2,000 ms before, 1,572 to 2,051 ms after), so no regression is shown. After #417 (run 52398595731, 29 Dec): home 2,212 ms from 4 valid runs, planner 1,622 ms from 5; CLS 0.000.
 - Nikah and trousseau are still above 1.8 s on a slow phone. Their hero photographs (151 kB, 143 kB) are the remaining cost; stronger compression would soften the detail.
 
-**Pending owner actions:** the indexing build variable and Search Console; screen-reader checks; brochure comparison and spellings. The owner accepted the site on a phone on 29 Dec. All steps: [release/manual-checks.md](release/manual-checks.md). The Resend DNS comparison is done (28 Dec).
+**Pending owner actions:** the indexing build variable and Search Console; screen-reader checks; approval to merge #423. The owner accepted the site on a phone on 29 Dec. All steps: [release/manual-checks.md](release/manual-checks.md). The Resend DNS comparison is done (28 Dec).
 
 **Next task without the owner:** none that changes production. Design is frozen for the website-only launch after #417. All other open actions: [release/post-launch-backlog.md](release/post-launch-backlog.md).
 

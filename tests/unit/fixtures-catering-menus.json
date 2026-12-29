@@ -46,7 +46,7 @@
     "categories": [
       {
         "label": "Platter",
-        "items": ["Veg Rolls", "Crispy Fish", "Pancko Chicken", "Tandoori Chicken"]
+        "items": ["Veg Rolls", "Crispy Fish", "Panko Chicken", "Tandoori Chicken"]
       },
       {
         "label": "Main Course",
@@ -54,7 +54,7 @@
           "Mutton Harees/Mutton Marag",
           "Achari Chicken",
           "Pepper Chicken",
-          "Zaffrani Mutton Biryani",
+          "Zafrani Mutton Biryani",
           "Mirchi Ka Salan",
           "Dahi Ki Chatni"
         ]
@@ -73,7 +73,7 @@
       },
       {
         "label": "Main Table",
-        "items": ["Chicken Leg Roast", "Mutton Mandi", "Joyzi Halwa"]
+        "items": ["Chicken Leg Roast", "Mutton Mandi", "Jouzi Halwa"]
       },
       {
         "label": "Beverages",
@@ -99,7 +99,7 @@
           "Mutton Marag",
           "Achari Chicken",
           "Pepper Chicken",
-          "Zaffrani Mutton Biryani",
+          "Zafrani Mutton Biryani",
           "Mirchi Ka Salan",
           "Dahi Ki Chatni"
         ]
@@ -114,11 +114,11 @@
       },
       {
         "label": "Desserts",
-        "items": ["Fruit Punch", "Malayi Rabdi"]
+        "items": ["Fruit Punch", "Malai Rabdi"]
       },
       {
         "label": "Main Table",
-        "items": ["Chicken Leg Roast", "Mutton Mandi", "Mutton Kareli", "Joyzi Halwa"]
+        "items": ["Chicken Leg Roast", "Mutton Mandi", "Mutton Kareli", "Jouzi Halwa"]
       },
       {
         "label": "Beverages",
@@ -140,7 +140,7 @@
       },
       {
         "label": "Mix Platter",
-        "items": ["Veg Rolls", "Zafraani Cheese Roll", "Malayi Kebab"]
+        "items": ["Veg Rolls", "Zafrani Cheese Roll", "Malai Kebab"]
       },
       {
         "label": "Main Course",
@@ -149,7 +149,7 @@
           "Achari Chicken",
           "Pepper Chicken",
           "Kadayi Mutton",
-          "Zaffrani Mutton Biryani",
+          "Zafrani Mutton Biryani",
           "Mirchi Ka Salan",
           "Dahi Ki Chatni"
         ]
@@ -173,7 +173,7 @@
           "Mutton Mandi",
           "Mutton Kareli",
           "Mutton Chops",
-          "Joyzi Halwa"
+          "Jouzi Halwa"
         ]
       },
       {
