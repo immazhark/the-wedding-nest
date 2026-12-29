@@ -1,8 +1,9 @@
 # Accessibility findings — release candidate (20 Dec 2026)
 
 Tools: axe-core via Playwright (Chromium), emulated viewports and emulated reduced motion.
-**Not performed:** physical-device testing, or testing with a real screen reader
-(VoiceOver, TalkBack, NVDA).
+**Not performed for this record:** testing on physical devices or with a real screen reader.
+**Since then (29 Dec):** the owner passed VoiceOver on an iPhone 14 and TalkBack on a Pixel 7 Pro
+([register](../launch-decisions.md), ACC-UI-03). NVDA has not been tested.
 
 ## Colour contrast
 

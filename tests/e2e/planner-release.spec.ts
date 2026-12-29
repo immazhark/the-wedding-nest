@@ -223,10 +223,16 @@ test("revealing the planner moves nothing: same planner and footer position befo
 });
 
 test("planner copy says four steps, never five", async ({ page }) => {
-  for (const path of ["/", "/plan-your-event/"]) {
+  for (const path of ["/", ...publishedServiceSlugs().map((slug) => `/services/${slug}/`)]) {
     await page.goto(path);
-    await expect(page.locator("main")).not.toContainText(/\bfive\b/i);
+    await expect(page.locator("main"), path).not.toContainText(/\bfive\b/i);
+    if (path !== "/")
+      await expect(page.locator(".svc-close"), path).toContainText("four-step planner");
+    // An empty list box would draw a stray line above the real list.
+    await expect(page.locator(".svc-panels:not(:has(*))"), path).toHaveCount(0);
   }
+  await page.goto("/plan-your-event/");
+  await expect(page.locator("main")).not.toContainText(/\bfive\b/i);
   await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", /four-step/);
   await expect(page.getByText(/Four short steps/)).toBeVisible();
 });

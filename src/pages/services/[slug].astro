@@ -12,7 +12,7 @@ import "../../styles/service-hero.css";
 import Frame from "../../components/media/Frame.astro";
 import Gallery from "../../components/media/Gallery.astro";
 import LoopFilm from "../../components/media/LoopFilm.astro";
-import { SITE, serviceJsonLd } from "../../lib/site/config";
+import { PLANNER_MODE, SITE, serviceJsonLd } from "../../lib/site/config";
 import { servicePhotos } from "../../lib/services/photos";
 import { parseMenuBody } from "../../lib/services/menu";
 import { cateringAnswers } from "../../lib/services/catering-answers";
@@ -299,68 +299,70 @@ const cta =
             </dl>
           </section>
         )}
-        <div class="svc-panels mt-14 md:mt-20">
-          {menus.map(({ section, menu }, i) => (
-            <div
-              class:list={[
-                "svc-panel menu-card",
-                section.title === PREMIUM_MENU && "menu-card--premium",
-              ]}
-              id={`menu-${i + 1}`}
-              tabindex="-1"
-            >
-              <div class="menu-card-side">
-                <span class="svc-numeral" aria-hidden="true">
-                  {String(i + 1).padStart(2, "0")}
-                </span>
-                <div class="menu-head">
-                  {section.title === PREMIUM_MENU && (
-                    <p class="menu-premium-mark">Our most premium menu</p>
+        {menus.length > 0 && (
+          <div class="svc-panels mt-14 md:mt-20">
+            {menus.map(({ section, menu }, i) => (
+              <div
+                class:list={[
+                  "svc-panel menu-card",
+                  section.title === PREMIUM_MENU && "menu-card--premium",
+                ]}
+                id={`menu-${i + 1}`}
+                tabindex="-1"
+              >
+                <div class="menu-card-side">
+                  <span class="svc-numeral" aria-hidden="true">
+                    {String(i + 1).padStart(2, "0")}
+                  </span>
+                  <div class="menu-head">
+                    {section.title === PREMIUM_MENU && (
+                      <p class="menu-premium-mark">Our most premium menu</p>
+                    )}
+                    <h3 class="svc-panel-title">{section.title}</h3>
+                    {menu.tagline && <p class="menu-tagline">“{menu.tagline}”</p>}
+                  </div>
+                </div>
+                {photos.menus[i] && (
+                  <Frame
+                    photo={photos.menus[i]}
+                    aspectClass="aspect-[4/5]"
+                    tone="dark"
+                    sizes="(min-width: 1024px) 22rem, (min-width: 768px) 38vw, 80vw"
+                    class="menu-card-photo"
+                  />
+                )}
+                <div class="menu">
+                  <dl class="menu-courses">
+                    {menu.courses.map((course) => (
+                      <div class="menu-course">
+                        <dt>{course.label}</dt>
+                        <dd>
+                          <ul>
+                            {course.items.map((item) => (
+                              <li>{item}</li>
+                            ))}
+                          </ul>
+                        </dd>
+                      </div>
+                    ))}
+                  </dl>
+                  {menu.notes.map((note) => (
+                    <p class="menu-note">{note}.</p>
+                  ))}
+                  {menus.length > 1 && (
+                    <a
+                      href="#menu-index"
+                      class="link-underline mt-4 inline-flex min-h-11 items-center gap-2 text-sand"
+                    >
+                      <span aria-hidden="true">↑</span>
+                      Back to menu choices
+                    </a>
                   )}
-                  <h3 class="svc-panel-title">{section.title}</h3>
-                  {menu.tagline && <p class="menu-tagline">“{menu.tagline}”</p>}
                 </div>
               </div>
-              {photos.menus[i] && (
-                <Frame
-                  photo={photos.menus[i]}
-                  aspectClass="aspect-[4/5]"
-                  tone="dark"
-                  sizes="(min-width: 1024px) 22rem, (min-width: 768px) 38vw, 80vw"
-                  class="menu-card-photo"
-                />
-              )}
-              <div class="menu">
-                <dl class="menu-courses">
-                  {menu.courses.map((course) => (
-                    <div class="menu-course">
-                      <dt>{course.label}</dt>
-                      <dd>
-                        <ul>
-                          {course.items.map((item) => (
-                            <li>{item}</li>
-                          ))}
-                        </ul>
-                      </dd>
-                    </div>
-                  ))}
-                </dl>
-                {menu.notes.map((note) => (
-                  <p class="menu-note">{note}.</p>
-                ))}
-                {menus.length > 1 && (
-                  <a
-                    href="#menu-index"
-                    class="link-underline mt-4 inline-flex min-h-11 items-center gap-2 text-sand"
-                  >
-                    <span aria-hidden="true">↑</span>
-                    Back to menu choices
-                  </a>
-                )}
-              </div>
-            </div>
-          ))}
-        </div>
+            ))}
+          </div>
+        )}
         {menus.length === 0 && others.length > 0 && (
           <div class="svc-panels mt-14 md:mt-20">
             {others.map((section, i) => (
@@ -471,8 +473,9 @@ const cta =
           Tell us what you're considering.
         </h2>
         <p class="mt-6 mx-auto text-stone max-w-xl">
-          Start the five-step planner with this topic selected. Your date and budget can remain
-          undecided, and availability is discussed before anything is confirmed.
+          Start the {PLANNER_MODE === "contact-only" ? "four" : "five"}-step planner with this topic
+          selected. Your date and budget can remain undecided, and availability is discussed before
+          anything is confirmed.
         </p>
         <div class="mt-10 flex flex-wrap items-center justify-center gap-x-8 gap-y-5">
           <a class="btn-grand" href={plannerHref}>

@@ -15,7 +15,7 @@
 
 | Ref | Platform, environment | Setting and value | Status, date, evidence | Reverify when |
 |---|---|---|---|---|
-| CF-01 | Cloudflare Worker, production | `the-wedding-nest` version `2ad528bf-2b69-49de-94f9-6fdb0c8bf09e` at 100 %, created 12:26 UTC 29 Dec: `ece64e6` (#422) rebuilt with the settings in CF-03 to CF-05. Bindings on the previous version of the same commit: `ASSETS` and `ENQUIRIES_ENABLED="false"` only; no secrets, no database | Verified 29 Dec, wrangler | Each release (Claude Code) |
+| CF-01 | Cloudflare Worker, production | `the-wedding-nest` version `3e349f6f-c72d-48d6-869b-0d07234c1e11` at 100 %, created 15:08 UTC 29 Dec: `83dae2d` (#423). All 13 pages and all 8 script, style and font files are byte-identical to a clean build of that commit with the settings in CF-03 to CF-05. Once #424 is released, its release comment names the newer version | Verified 29 Dec, wrangler and HTTP | Each release (Claude Code) |
 | CF-02 | Cloudflare Worker, production | `workers.dev` and preview addresses off (404), including those of the current and previous versions | Verified 29 Dec after the rebuild, HTTP; #422 | `wrangler.jsonc` or the dashboard setting changes |
 | CF-03 | Cloudflare Builds, production | `PUBLIC_SITE_RELEASED=true` | Owner dashboard screenshot, 29 Dec 17:42 IST; effect verified 29 Dec (released planner, smoke PASS) | The setting changes, or the smoke check reports preview wording |
 | CF-04 | Cloudflare Builds, production | `PUBLIC_ALLOW_INDEXING=true` | Setting: owner dashboard screenshots, 29 Dec 17:42 and 18:11 IST. Effect verified 29 Dec: `release-smoke.mjs --indexing` PASS; 12 of 12 sitemap pages are `index, follow`, self-canonical, with no noindex header; the 404 page stays noindex | The setting changes |
@@ -52,7 +52,7 @@
 | GSC-06 | Google Search Console | Search generative AI: **Include**. This is a Google Search setting; the AI training block (CF-05, DEC-10) is separate and unchanged | Owner evidence, Search Console, 29 Dec 2026, 20:00 IST | The setting changes |
 | GSC-07 | Google Search Console | `robots.txt` report not populated yet. The live file itself is verified (CF-05) | **Pending**, waiting for Google. Owner evidence, 29 Dec 2026, 20:00 IST | Allow Google processing time; then only if the report shows an error |
 | GBP-01 | Google Business Profile | A listing exists, with genuine reviews | Historical: Owner, Nov 2026 ([reviews](customer-testimonials.md)). Do not create a second one | The listing changes |
-| GBP-02 | Google Business Profile | Official website `https://theweddingnest.in/` submitted; not yet approved by Google. Updated business description submitted; not yet approved by Google. Name The Wedding Nest, phone +91 99669 73113 and registered address PIN code 500028: the same as on the site. Primary category: Wedding service. Opening date: not configured, needs owner confirmation. Full business hours: **unverified** ([backlog](release/post-launch-backlog.md), item 20) | **Pending Google review** (website and description). Owner screenshots, 29 Dec 2026: website 19:51 IST, description 19:59 IST; name, category and phone **verified** from the same day's screenshots. Name, phone and PIN code on the live site verified 29 Dec, HTTP | Website and description: do not submit again; only after Google approves or rejects them. Name, category, phone: only if they change |
+| GBP-02 | Google Business Profile | Official website `https://theweddingnest.in/` submitted; not yet approved by Google. Updated business description submitted; not yet approved by Google. Name The Wedding Nest, phone +91 99669 73113 and registered address PIN code 500028: the same as on the site. Primary category: Wedding service. Business hours: Monday to Sunday, 09:00 to 00:00, **PASS** (owner dashboard screenshot, 29 Dec 2026, 21:16 IST; the same as the site text and structured data). Opening date: not configured, needs owner confirmation ([backlog](release/post-launch-backlog.md), item 20) | **Pending Google review** (website and description). Owner screenshots, 29 Dec 2026: website 19:51 IST, description 19:59 IST; name, category and phone **verified** from the same day's screenshots. Name, phone and PIN code on the live site verified 29 Dec, HTTP | Website and description: do not submit again; only after Google approves or rejects them. Name, category, phone, hours: only if they change |
 | N/A-01 | Railway, Neon, Firebase, Backblaze | Not used: no reference in this repository | Verified 29 Dec, repository search | One is adopted |
 
 ## Owner acceptance
@@ -61,7 +61,7 @@
 |---|---|---|---|
 | ACC-UI-01 | Live site on a phone. Device and steps not recorded | Owner, 29 Dec ([comment](https://github.com/immazhark/the-wedding-nest/pull/421#issuecomment-8180511261)) | A visual or layout change, for that part only |
 | ACC-UI-02 | Footer, gallery and photograph viewer | Owner, 11 Dec | They change |
-| ACC-UI-03 | VoiceOver, TalkBack and full film playback | **Pending** ([steps](release/manual-checks.md)) | Navigation, planner, viewer or film controls change |
+| ACC-UI-03 | Screen readers and film playback on physical phones: skip link and focus; mobile menu; gallery and photograph viewer; planner; contact links, including WhatsApp; wedding films with sound, full screen and complete playback. Not a full WCAG certification | **PASS**, 12 of 12, no defects. Owner, 29 Dec 2026: iPhone 14, Safari, VoiceOver 6 of 6; Pixel 7 Pro, Chrome, TalkBack 6 of 6 ([#423 comment](https://github.com/immazhark/the-wedding-nest/pull/423)). OS versions and the exact deployment were not recorded | Navigation, planner, viewer or film controls change |
 | ACC-CT-01 | Catering: 4 menus, 32 categories, 90 entries, 5 add-ons and Sweet Endings match the original brochures | Owner, 29 Dec ([matrix](release/owner-feedback-matrix.md)) | Menu content changes |
 | ACC-MD-01 | Published photographs and films: permission obtained | Owner, 8 and 11 Dec ([inventory](media-inventory.md)) | New media is added |
 | ACC-BZ-01 | Phone numbers, email, address and hours on the site | Owner, 18 and 24 Nov (table below) | The business changes them |
@@ -73,7 +73,7 @@
 | DEC-01 | Search indexing for theweddingnest.in | Yes, 29 Dec; **on since 12:26 UTC, 29 Dec** | — |
 | DEC-02 | Website-only launch | Yes, 24 Dec; live 25 Dec | — |
 | DEC-03 | Home page speed exception (#399), no end date | Yes, 29 Dec | — |
-| DEC-04 | Seven catering spellings, released together with screen-reader fixes | Content yes, 29 Dec. **Merge of #423: not yet** | ACC-UI-03 |
+| DEC-04 | Seven catering spellings | Yes, 29 Dec; **released in #423, 29 Dec** | — |
 | DEC-05 | Automated enquiries, production database, email delivery | **No** | Phase C gates |
 | DEC-06 | Analytics, Real User Monitoring, paid services | **No** | — |
 | DEC-07 | HSTS | Deferred, 28 Dec | — |
