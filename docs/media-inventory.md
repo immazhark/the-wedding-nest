@@ -113,8 +113,10 @@ Every video was probed and scanned with ffmpeg (25 Nov, local only): true displa
 rotation metadata), duration, frame rate, scene-cut count and mean audio level, plus a timestamped contact
 sheet at roughly one frame per 1-2 seconds across the whole timeline. The strongest candidates were
 inspected on those dense sheets before any clip was chosen. **Not done:** real-time playback and listening,
-so audio content (speech or music) is unverified; every published clip is encoded silent. "Loud" tracks are
+so audio content (speech or music) is unverified; every short loop is encoded silent. "Loud" tracks are
 probably music from the phone or an editor: rights are unknown, another reason to publish silent.
+**Correction, 29 Dec:** the two home page films (M022, M023) are published with sound, and the page says so.
+The owner played both to the end on two phones that day. The music rights are backlog item 22.
 
 | ID | Path | Display size | Duration | fps | Audio | Scene cuts | Subject, notes, use |
 | --- | --- | --- | --- | --- | --- | --- | --- |
