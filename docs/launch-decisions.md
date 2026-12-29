@@ -49,7 +49,7 @@
 | GSC-03 | Google Search Console | A historical `http://www` sitemap entry of 4 May 2025, 10 discovered pages. Harmless: `http://www.theweddingnest.in/sitemap.xml` answers one 301 to the current sitemap (200). Removing the entry is safe but optional, and removes no page from Google. Keep the `www` and `http` redirects (CF-06) either way | Entry: Owner, 29 Dec. Redirect verified 29 Dec, HTTP; the four `http://www` pages tested also reach their apex page in one 301. **Not explained:** the entry is older than the registration in REG-01 ([backlog](release/post-launch-backlog.md), item 19) | The redirects change |
 | GSC-04 | Google Search Console | How many of the 12 pages Google has indexed | **Unverified.** GSC-02 proves discovery only, and CF-04 proves only that the pages allow indexing | When someone needs the number: the Page indexing report, once Google has filled it |
 | GBP-01 | Google Business Profile | A listing exists, with genuine reviews | Historical: Owner, Nov 2026 ([reviews](customer-testimonials.md)). Do not create a second one | The listing changes |
-| GBP-02 | Google Business Profile | Website link and details match the site | **Unverified** | Once, by the owner |
+| GBP-02 | Google Business Profile | Official website `https://theweddingnest.in/` submitted; not yet approved by Google. Registered address PIN code 500028, the same as on the site. Name, phone and hours were not part of this check | **Pending Google review.** Owner screenshot, 29 Dec 2026, 19:51 IST. PIN code on the live site verified 29 Dec, HTTP | Only after Google approves or rejects it |
 | N/A-01 | Railway, Neon, Firebase, Backblaze | Not used: no reference in this repository | Verified 29 Dec, repository search | One is adopted |
 
 ## Owner acceptance
