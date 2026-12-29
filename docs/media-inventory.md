@@ -115,8 +115,9 @@ sheet at roughly one frame per 1-2 seconds across the whole timeline. The strong
 inspected on those dense sheets before any clip was chosen. **Not done:** real-time playback and listening,
 so audio content (speech or music) is unverified; every short loop is encoded silent. "Loud" tracks are
 probably music from the phone or an editor: rights are unknown, another reason to publish silent.
-**Correction, 29 Dec:** the two home page films (M022, M023) are published with sound, and the page says so.
-The owner played both to the end on two phones that day. The music rights are backlog item 22.
+**Home page films (M022, M023), 30 Dec:** published with sound until #425, which removes the audio track from
+both files on the owner's decision (DEC-11). The picture was copied, not encoded again: all 724 and 1,490
+frames match the earlier files. The originals stay in the owner's media folder, outside this repository.
 
 | ID | Path | Display size | Duration | fps | Audio | Scene cuts | Subject, notes, use |
 | --- | --- | --- | --- | --- | --- | --- | --- |

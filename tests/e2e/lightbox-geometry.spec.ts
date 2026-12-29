@@ -39,8 +39,11 @@ test("lightbox photos fit the available stage without obscuring wrapped captions
     ] as const) {
       await photo.evaluate(async (element, name) => {
         const image = element as HTMLImageElement;
-        image.src = `/__lightbox-test-${name}.svg`;
-        await image.decode();
+        // Firefox rejects decode() inside <picture> until the new request has started.
+        await new Promise((resolve) => {
+          image.onload = resolve;
+          image.src = `/__lightbox-test-${name}.svg`;
+        });
       }, orientation);
       const image = (await photo.boundingBox())!;
       const text = (await caption.boundingBox())!;
