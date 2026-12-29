@@ -1,8 +1,85 @@
-# Launch decisions — owner review required
+# Manual verification and owner decision register
 
-**Status, 28 Dec 2026:** the website-only release is live at https://theweddingnest.in, noindex, with
-enquiry intake off. Staging accepts fictional data only. The current state is in
-[progress.md](progress.md). Dated entries below are the record of each decision at that time; the
+**The one register of external settings and owner decisions, for ChatGPT, Codex and Claude Code** (owner policy, 29 Dec 2026). Verify once, record once, reuse until changed.
+
+1. Read this before asking the owner for any dashboard check. Never ask again only because a session, audit or release is new.
+2. Use authorized read-only tools before asking the owner.
+3. Reverify only when the setting changes, evidence conflicts, an incident needs it, or the date in "Reverify" arrives.
+4. When a setting or decision changes, edit its row here. Do not start another list. Work still to do lives in the [backlog](release/post-launch-backlog.md); release evidence lives in the pull request comments; the wording of past decisions lives in [decisions.md](decisions.md).
+5. No passwords, keys, codes, private sign-in addresses or customer data. This repository is public.
+6. A row records a fact or an approval already given. It never authorizes a merge, a deployment or a new change. Do not deploy only to update this file.
+
+**Status:** **Verified** = read directly with a tool on that date. **Owner** = confirmed by the owner, not read by a tool. **Historical** = older evidence, not rechecked. **Pending** = to be done. **Unverified** = not known; do not assume.
+
+## Settings
+
+| Ref | Platform, environment | Setting and value | Status, date, evidence | Reverify when |
+|---|---|---|---|---|
+| CF-01 | Cloudflare Worker, production | `the-wedding-nest` version `ddde5227` at 100 %. Bindings `ASSETS` and `ENQUIRIES_ENABLED="false"` only; no secrets, no database | Verified 29 Dec, wrangler | Each release (Claude Code) |
+| CF-02 | Cloudflare Worker, production | `workers.dev` and preview addresses off (404) | Verified 29 Dec, HTTP; #422 | `wrangler.jsonc` or the dashboard setting changes |
+| CF-03 | Cloudflare Builds, production | `PUBLIC_SITE_RELEASED=true` | Verified by its effect 29 Dec (released planner, smoke PASS); the dashboard value is Owner, 25 Dec | Smoke check reports preview wording |
+| CF-04 | Cloudflare Builds, production | `PUBLIC_ALLOW_INDEXING=true` | **Pending.** Approved (DEC-01). The site still sends noindex, 29 Dec | Once set: `release-smoke.mjs --indexing` |
+| CF-05 | Cloudflare Builds, production | `PUBLIC_AI_TRAINING`: not set, so AI training crawlers are allowed once indexing is on | **Pending** owner choice (DEC-10) | Owner decides |
+| CF-06 | Cloudflare zone | Custom domains: apex serves the site; `www` and `http` redirect with 301 | Verified 29 Dec, HTTP | DNS, domain or rule changes |
+| CF-07 | Cloudflare zone | Always Use HTTPS on; TLS 1.2 and 1.3 accepted, 1.1 refused | Redirect verified 29 Dec; TLS versions verified 25 Dec | SSL/TLS settings change |
+| CF-08 | Cloudflare zone | Automatic HTTPS Rewrites and Certificate Transparency monitoring on | Historical: Owner, Nov 2026 ([handover](full-project-handover.md)) | An incident involves them |
+| CF-09 | Cloudflare zone | Certificate for apex and `www`, valid to 22 Feb 2027; Cloudflare renews it | Verified 25 Dec ([record](release/production-acceptance-2026-12-25.md)) | From 15 Feb 2027, by tool |
+| CF-10 | Cloudflare zone | HSTS off | Verified 29 Dec, HTTP header; DEC-07 | Owner decides to enable it |
+| CF-11 | Cloudflare zone | Rule "TWN - Disable Real User Monitoring" active for all requests | Rule: Owner, 28 Dec. Effect verified 29 Dec (no analytics script) | The script reappears |
+| CF-12 | Cloudflare zone | Managed `robots.txt` off | Verified by its effect 29 Dec | Smoke check reports it |
+| CF-13 | Cloudflare Worker, staging | `the-wedding-nest-staging`: 200, noindex, fictional data only, own D1 `twn-enquiries-staging`; four secrets present (names checked, not values); `/operator` behind Cloudflare Access | Verified 29 Dec, wrangler and HTTP | Staging configuration changes |
+| CF-14 | Cloudflare D1, production | No production enquiry database | Verified 29 Dec, wrangler | Phase C starts |
+| CF-15 | Cloudflare D1, staging | Migration ledger empty; 0006 and 0007 not applied | Historical 20 Dec ([plan](staging-migration-reconciliation.md)) | Before any staging migration |
+| CF-16 | Cloudflare analytics | 5xx errors of 24–25 Dec explained; no application failure | Owner reading and test evidence, 28 Dec | Any 530 on the apex or `www`, or a 5xx outside `/api/enquiry` |
+| DNS-01 | DNS | Nameservers `abdullah` and `isla.ns.cloudflare.com`; DNSSEC active | Verified 29 Dec, public DNS and registry | Nameservers or registrar change |
+| DNS-02 | DNS, apex | No MX, TXT or CAA record | Verified 29 Dec, public DNS | A record is added (GSC-01 adds one TXT) |
+| DNS-03 | DNS, email | Resend records: `send` MX and SPF, `resend._domainkey`, `rsend` CNAME | Match verified in Resend 28 Dec by an independent audit; the MX, SPF and CNAME values and the presence of DKIM rechecked 29 Dec | A DNS or Resend domain change |
+| DNS-04 | DNS, email | No DMARC record | Verified 29 Dec, public DNS | Email delivery is planned (Phase C) |
+| REG-01 | Spaceship | Registered 13 Nov 2026, expires 13 Nov 2029, transfer lock on | Verified 29 Dec, public registry | September 2029, or a transfer |
+| REG-02 | Spaceship | Auto-renew and two-step login | **Unverified** | Once, by the owner |
+| RS-01 | Resend | Domain verified; receiving, open and click tracking off | Independent audit in the account, 28 Dec | A Resend change, or Phase C |
+| RS-02 | Resend | Real inbox delivery. Two test runs (8 and 12 Dec) were never approved, and their GitHub environment now holds no key. No email was sent | **Pending**, Phase C; run state verified 29 Dec | Phase C starts |
+| GH-01 | GitHub | Public repository. `main` requires CI `verify`; force push and deletion blocked; squash merge only; administrators can bypass | Verified 29 Dec, GitHub API | Repository settings change |
+| GH-02 | GitHub | No repository Actions secrets; environment `twn-email-receipt` needs a reviewer | Verified 29 Dec, GitHub API | A secret or environment is added |
+| GH-03 | GitHub | Built-in secret scanning and push protection off; the CI `secret-scan` job covers pull requests. Dependabot security updates on | Verified 29 Dec, GitHub API | Owner enables them (optional) |
+| ACC-01 | Cloudflare, GitHub, Google accounts | Two-step login on | **Unverified** | Once, by the owner |
+| GSC-01 | Google Search Console | Domain property and ownership TXT record | **Pending.** No TXT record at the apex, 29 Dec | Once verified: only if ownership is lost |
+| GSC-02 | Google Search Console | Sitemap `https://theweddingnest.in/sitemap.xml` (12 pages) submitted | **Pending**, after CF-04 passes | After submission: only on an error |
+| GBP-01 | Google Business Profile | A listing exists, with genuine reviews | Historical: Owner, Nov 2026 ([reviews](customer-testimonials.md)). Do not create a second one | The listing changes |
+| GBP-02 | Google Business Profile | Website link and details match the site | **Unverified** | Once, by the owner |
+| N/A-01 | Railway, Neon, Firebase, Backblaze | Not used: no reference in this repository | Verified 29 Dec, repository search | One is adopted |
+
+## Owner acceptance
+
+| Ref | What was accepted | Status, date, evidence | Reverify when |
+|---|---|---|---|
+| ACC-UI-01 | Live site on a phone. Device and steps not recorded | Owner, 29 Dec ([comment](https://github.com/immazhark/the-wedding-nest/pull/421#issuecomment-8180511261)) | A visual or layout change, for that part only |
+| ACC-UI-02 | Footer, gallery and photograph viewer | Owner, 11 Dec | They change |
+| ACC-UI-03 | VoiceOver, TalkBack and full film playback | **Pending** ([steps](release/manual-checks.md)) | Navigation, planner, viewer or film controls change |
+| ACC-CT-01 | Catering: 4 menus, 32 categories, 90 entries, 5 add-ons and Sweet Endings match the original brochures | Owner, 29 Dec ([matrix](release/owner-feedback-matrix.md)) | Menu content changes |
+| ACC-MD-01 | Published photographs and films: permission obtained | Owner, 8 and 11 Dec ([inventory](media-inventory.md)) | New media is added |
+| ACC-BZ-01 | Phone numbers, email, address and hours on the site | Owner, 18 and 24 Nov (table below) | The business changes them |
+
+## Decisions in force
+
+| Ref | Decision and scope | Authorized | Depends on |
+|---|---|---|---|
+| DEC-01 | Search indexing for theweddingnest.in | Yes, 29 Dec | CF-02 done; CF-04 |
+| DEC-02 | Website-only launch | Yes, 24 Dec; live 25 Dec | — |
+| DEC-03 | Home page speed exception (#399), no end date | Yes, 29 Dec | — |
+| DEC-04 | Seven catering spellings, released together with screen-reader fixes | Content yes, 29 Dec. **Merge of #423: not yet** | ACC-UI-03 |
+| DEC-05 | Automated enquiries, production database, email delivery | **No** | Phase C gates |
+| DEC-06 | Analytics, Real User Monitoring, paid services | **No** | — |
+| DEC-07 | HSTS | Deferred, 28 Dec | — |
+| DEC-08 | Any other merge to `main` (each one redeploys production) | **Separate approval every time** | — |
+| DEC-09 | Fonts, photographs and design stay as approved; development freeze | Yes, 28 Dec | — |
+| DEC-10 | AI training crawlers: allow or block | **Pending** | Before or after CF-04 |
+
+---
+
+# Launch decisions — detailed record
+
+Dated entries below are the record of each decision at that time; where they differ, the register above is current. The
 decisions on real customer enquiries still apply.
 
 | Decision | Current position | Needed from the business |

@@ -59,6 +59,8 @@ The page audit of 28 Dec found no broken resource, unexpected console message or
 - **#399:** open. The five-run Lighthouse workflow on production (run 52300314437, 28 Dec 13:01 UTC, before #416, which does not change the home page) gave a home median LCP of 2,167 ms from 4 valid runs (2,139 to 2,288; about 2,550 ms that morning). The closing target is 1,800 ms; the owner extended the exception on 29 Dec. CLS 0.000. Planner median 2,043 ms; repeat runs before and after #409 overlap (1,915 and 2,000 ms before, 1,572 to 2,051 ms after), so no regression is shown. After #417 (run 52398595731, 29 Dec): home 2,212 ms from 4 valid runs, planner 1,622 ms from 5; CLS 0.000.
 - Nikah and trousseau are still above 1.8 s on a slow phone. Their hero photographs (151 kB, 143 kB) are the remaining cost; stronger compression would soften the detail.
 
+**Settings already verified and owner decisions:** [the register](launch-decisions.md). Do not ask the owner to repeat them.
+
 **Pending owner actions:** the indexing build variable and Search Console; screen-reader checks; approval to merge #423. The owner accepted the site on a phone on 29 Dec. All steps: [release/manual-checks.md](release/manual-checks.md). The Resend DNS comparison is done (28 Dec).
 
 **Next task without the owner:** none that changes production. Design is frozen for the website-only launch after #417. All other open actions: [release/post-launch-backlog.md](release/post-launch-backlog.md).
