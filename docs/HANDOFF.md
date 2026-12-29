@@ -1,6 +1,6 @@
 # Current handoff
 
-> **Latest (30 Dec 2026):** #424 released (main `5242d73`, production `c9424b74`). #425 (silent home page films, browser test corrections) is open and needs the owner's approval to merge. Owner confirmed: opening date 20 November 2024, registrar auto-renew, and two-step login on Spaceship, Cloudflare, GitHub and Google. Canonical record: the first section of [progress.md](progress.md).
+> **Latest (30 Dec 2026):** #424 released (main `5242d73`, production `c9424b74`). #425 (silent home page films, browser test corrections) is open and needs the owner's approval to merge. Owner confirmed: the opening date in the Google Business Profile (20 November 2024), registrar auto-renew, and two-step login on Spaceship, Cloudflare, GitHub and Google. Canonical record: the first section of [progress.md](progress.md).
 >
 > **Earlier (29 Dec 2026, evening):** #423 released (main `83dae2d`, production `3e349f6f`). Screen-reader and film checks on two phones passed (ACC-UI-03).
 >

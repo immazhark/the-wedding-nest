@@ -67,7 +67,7 @@ The page audit of 28 Dec found no broken resource, unexpected console message or
 
 **Search Console (29 Dec):** domain property verified and sitemap processed, 12 pages discovered (GSC-01, GSC-02). Discovered is not indexed; the number of indexed pages is not known yet (GSC-04). The owner is the only user (GSC-05).
 
-**Pending owner actions:** approval to merge #425; enter the opening date, 20 November 2024, in the Google Business Profile (item 20); the repeated car photograph (item 21); earlier copies of the films (item 23). The profile's website and description wait for Google's review (GBP-02); do not submit them again. The owner accepted the site on a phone on 29 Dec. All steps: [release/manual-checks.md](release/manual-checks.md). The Resend DNS comparison is done (28 Dec).
+**Pending owner actions:** approval to merge #425; decisions on the repeated car photograph (item 21) and on earlier copies of the films (item 23). No required dashboard check is left. The profile's website and description wait for Google's review (GBP-02); do not submit them again. The owner accepted the site on a phone on 29 Dec. All steps: [release/manual-checks.md](release/manual-checks.md). The Resend DNS comparison is done (28 Dec).
 
 **Next task without the owner:** none that changes production. Design is frozen for the website-only launch after #417. All other open actions: [release/post-launch-backlog.md](release/post-launch-backlog.md).
 
