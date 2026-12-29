@@ -167,7 +167,6 @@ const SOURCES: Record<string, Source> = {
     gallery: [
       `${ev}celebrations/decorated-car/01-garlanded-car.jpg`,
       `${ev}celebrations/wedding-cars/01-white-sedan-night.jpg`,
-      `${ev}celebrations/wedding-cars/02-sedan-orange-flowers.jpg`,
       `${ev}celebrations/wedding-cars/05-black-white-sedan-flowers.jpg`,
       `${ev}celebrations/wedding-cars/06-sedan-red-sash-flowers.jpg`,
     ],

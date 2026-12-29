@@ -13,11 +13,10 @@ This is the one register of open actions. Item numbers are stable; closed items 
 | 12 | HSTS: deferred by the owner on 28 Dec | [deployment.md](../deployment.md) | Deferred |
 | 13 | Minor: `/404` returns 200 (the not-found page itself); unknown paths return 404 correctly. Cause: Cloudflare serves the file as a normal page. A fix means routing `/404` through the Worker; nothing links to it, so it waits until Phase B is planned | Acceptance 25 Dec, rechecked 29 Dec | Engineering, low |
 | 15 | The report-only CSP header has no `report-to`, so WebKit ignores it and logs a notice. Decide with CSP enforcement (A07); do not add a reporting service without approval | [production-acceptance-2026-12-25.md](production-acceptance-2026-12-25.md) | Owner decision |
-| 21 | The cars page shows one photograph twice: `decorated-car/01-garlanded-car.jpg` and `wedding-cars/02-sedan-orange-flowers.jpg` are the same picture. Fix: remove one line in `src/lib/services/photos.ts`; the home page card keeps the first file | Audit 29 Dec | Owner decision (DEC-09) |
-| 22 | The two home page films become silent (#425): the audio track is removed from both files, the picture is unchanged | [media-inventory.md](../media-inventory.md), DEC-11 | Owner approval to merge |
-| 23 | Earlier copies of the two films with sound: the Git history of this repository, and older staging versions while staging preview addresses are on. A rollback to `c9424b74` or older also brings the sound back | Audit 30 Dec | Owner decision |
+| 21 | The repeated photograph on the cars page is removed in #426. The copy with the smaller number-plate blur stays first, as on the home page | DEC-12 | Owner approval to merge |
+| 23 | Earlier copies of the two films with sound. Staging version addresses: closed by #426; the versions stay stored in Cloudflare, not public. Git history of this public repository: open. A private repository would close it, but on GitHub Free: `main` loses its enforced `verify` check; 2,000 Actions minutes a month (December used 9,460); 500 MB of stored artifacts (17 GB on 30 Dec, all expiring by 12 Jan 2027). It cannot recall copies already downloaded | DEC-13, audit 30 Dec | Owner decision |
 
-Closed 30 Dec: item 20, the Google Business Profile hours and opening date (GBP-02). Confirmed by the owner: auto-renew at the registrar (REG-02), and two-step login on Spaceship, Cloudflare, GitHub and Google (REG-02, ACC-01).
+Closed 30 Dec: item 22, the home films are silent (#425 released; all 724 and 1,490 frames unchanged). Item 20, the Google Business Profile hours and opening date (GBP-02). Confirmed by the owner: auto-renew at the registrar (REG-02), and two-step login on Spaceship, Cloudflare, GitHub and Google (REG-02, ACC-01).
 
 Closed 29 Dec, evening: item 3, the seven catering spellings (released in #423); items 7 and 18, screen readers and full film playback on an iPhone 14 and a Pixel 7 Pro (12 of 12, ACC-UI-03).
 

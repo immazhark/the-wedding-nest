@@ -4,9 +4,11 @@
 
 ## Current state — 30 December 2026 (canonical handoff record)
 
-**Production:** main `5242d73` (#424). Worker `the-wedding-nest` version `c9424b74-331e-4015-9006-f89c67d1ff48`, 100 %, 29 Dec 2026 20:37 UTC. CI 52608658147 green (4 of 4). **Search indexing is ON.** Intake off, no Real User Monitoring. Release evidence: [comment on #424](https://github.com/immazhark/the-wedding-nest/pull/424#issuecomment-8199222337).
+**Production:** main `e5434dc` (#425). Worker `the-wedding-nest` version `b4d60e71-ec29-4d0a-bebf-62953f44af77`, 100 %, 29 Dec 2026 21:40 UTC. Staging `ea5bb5b3-c0f1-4144-a738-79e69738aa89`, same commit. CI 52619574888 green (4 of 4). **Search indexing is ON.** Intake off, no Real User Monitoring. Release evidence: [comment on #425](https://github.com/immazhark/the-wedding-nest/pull/425#issuecomment-8200921657).
 
-**#425 — silent home page films (open; needs the owner's approval to merge):** removes the audio track from both home page films (DEC-11), corrects the wording beside them, and corrects browser tests that failed in Firefox or WebKit although the site was right. This documentation update is part of it.
+**#426 — maintenance closure (open; needs the owner's approval to merge):** switches off the older staging version addresses, removes the repeated car photograph, and replaces the sentence that promised when a film downloads (one test browser loads it early). This documentation update is part of it. **After it is released the project is in maintenance mode:** no active development, only owner-approved changes.
+
+**#425 — silent home page films (released 29 Dec):** no audio track in either file; the picture is unchanged. The Firefox and WebKit test failures of the audit were test faults; they are corrected and pass on the live site (36 of 36).
 
 **#424 — corrections from the post-release audit (released 29 Dec):** the service pages say "four-step planner", and a stray line above "Details to discuss" is gone.
 
@@ -14,7 +16,7 @@
 
 **#422 — indexing release (released 29 Dec):** switches off the production `workers.dev` and preview addresses, crops the label out of the photography photograph, and makes `release-smoke.mjs --indexing` prove that pages are open to search engines. The owner then set `PUBLIC_ALLOW_INDEXING=true` and `PUBLIC_AI_TRAINING=disallow` and rebuilt; see [Phase B](release/runbooks.md#phase-b--indexing). Release evidence goes in comments on #422; read them for the live state.
 
-**Rollback:** from #425, `npx wrangler rollback c9424b74-331e-4015-9006-f89c67d1ff48 --name the-wedding-nest --message "release rollback"` (#424, indexable). That version and all older ones have the films **with sound**, so prefer a corrected release. From #424, `npx wrangler rollback 3e349f6f-c72d-48d6-869b-0d07234c1e11 --name the-wedding-nest --message "release rollback"` (#423). From #423, `npx wrangler rollback 2ad528bf-2b69-49de-94f9-6fdb0c8bf09e --name the-wedding-nest --message "release rollback"` (#422, indexable). **Every older version is noindex** and would tell search engines to drop the site; use one (`ddde5227`, then `9f9b43e9`) only in an emergency. Full steps: [runbooks.md](release/runbooks.md#rollback-runbook).
+**Rollback:** `npx wrangler rollback b4d60e71-ec29-4d0a-bebf-62953f44af77 --name the-wedding-nest --message "release rollback"` (#425, indexable, silent films). **This is the oldest version allowed.** Older versions publish the films with sound, and those before `2ad528bf` are also noindex. Full steps: [runbooks.md](release/runbooks.md#rollback-runbook).
 
 **#417 — the final design change for the website-only launch (approved by the owner and released 28 Dec):**
 - Every opening fits one screen; one breadcrumb design; centred, redrawn arrows (owner feedback of 28 Dec).
@@ -57,7 +59,7 @@ Smoke, redirects, security headers, noindex on 13 pages and the 503 intake refus
 
 The page audit of 28 Dec found no broken resource, unexpected console message or sideways scroll on the 13 public pages, and CLS at most 0.054.
 
-**Open pull requests:** #425 only. #417 to #424 are released. #405 (hero preload) was closed without merging.
+**Open pull requests:** #426 only. #417 to #425 are released. #405 (hero preload) was closed without merging.
 
 **Unresolved:**
 - **#399:** open. The five-run Lighthouse workflow on production (run 52300314437, 28 Dec 13:01 UTC, before #416, which does not change the home page) gave a home median LCP of 2,167 ms from 4 valid runs (2,139 to 2,288; about 2,550 ms that morning). The closing target is 1,800 ms; the owner extended the exception on 29 Dec. CLS 0.000. Planner median 2,043 ms; repeat runs before and after #409 overlap (1,915 and 2,000 ms before, 1,572 to 2,051 ms after), so no regression is shown. After #417 (run 52398595731, 29 Dec): home 2,212 ms from 4 valid runs, planner 1,622 ms from 5; CLS 0.000. After #423 (run 52563134884, 29 Dec): home 2,158 ms from 4 valid runs, planner 2,052 ms from 5; CLS 0.000.
@@ -67,7 +69,7 @@ The page audit of 28 Dec found no broken resource, unexpected console message or
 
 **Search Console (29 Dec):** domain property verified and sitemap processed, 12 pages discovered (GSC-01, GSC-02). Discovered is not indexed; the number of indexed pages is not known yet (GSC-04). The owner is the only user (GSC-05).
 
-**Pending owner actions:** approval to merge #425; decisions on the repeated car photograph (item 21) and on earlier copies of the films (item 23). No required dashboard check is left. The profile's website and description wait for Google's review (GBP-02); do not submit them again. The owner accepted the site on a phone on 29 Dec. All steps: [release/manual-checks.md](release/manual-checks.md). The Resend DNS comparison is done (28 Dec).
+**Pending owner actions:** approval to merge #426; the decision on a private repository (item 23). No required dashboard check is left. The profile's website and description wait for Google's review (GBP-02); do not submit them again. The owner accepted the site on a phone on 29 Dec. All steps: [release/manual-checks.md](release/manual-checks.md). The Resend DNS comparison is done (28 Dec).
 
 **Next task without the owner:** none that changes production. Design is frozen for the website-only launch after #417. All other open actions: [release/post-launch-backlog.md](release/post-launch-backlog.md).
 

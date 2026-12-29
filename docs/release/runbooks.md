@@ -102,7 +102,9 @@ the smoke output.
 
 ## Rollback runbook
 
-**For a bad release, run R2 only**, with the previous version named in [progress.md](../progress.md); keep the domains and `PUBLIC_SITE_RELEASED`. Check that `release-smoke.mjs https://theweddingnest.in` prints PASS, then revert the change on `main`, because the next merge deploys `main` again.
+**Oldest version allowed: `b4d60e71-ec29-4d0a-bebf-62953f44af77` (#425, 29 Dec 2026).** Every older version publishes the home films with sound, and most are also noindex, so none is a routine rollback target. If no allowed version works, release a correction, or take the site off the domain with R1. An older version needs the owner's written approval.
+
+**For a bad release, run R2 only**, with the previous version named in [progress.md](../progress.md), not older than the one above; keep the domains and `PUBLIC_SITE_RELEASED`. Check that `release-smoke.mjs https://theweddingnest.in` prints PASS, then revert the change on `main`, because the next merge deploys `main` again.
 
 The full sequence below also takes the site off the domain. Rollback must then restore **both** the
 routing and the deployment. Run the steps in order; each takes about a minute.
@@ -113,11 +115,11 @@ routing and the deployment. Run the steps in order; each takes about a minute.
   3. Check (Claude): `curl -sI https://theweddingnest.in/` no longer returns the site.
   4. DNS: confirm the records recorded in A5 are unchanged.
 - **R2 — deployment (Claude, or Dashboard → Deployments → that version → Deploy):**
-  1. `npx wrangler rollback <A2 version> --name the-wedding-nest --message "release rollback"`
-     (fallbacks `a1764a3f-9ed9-413c-a52c-7d94adeb21e8`, `8c1ad416-d0eb-4c2d-8e1d-ec9e07e15517`).
+  1. `npx wrangler rollback <version> --name the-wedding-nest --message "release rollback"`,
+     with the oldest allowed version above or a newer one.
   2. Check: `npx wrangler deployments list --name the-wedding-nest` shows it at 100 %.
-  3. Check: `node scripts/release-smoke.mjs https://the-wedding-nest.mazharkhan-it.workers.dev`
-     reports the 7 pre-launch findings again (the expected pre-launch state).
+  3. Check, if the domain is still attached:
+     `node scripts/release-smoke.mjs https://theweddingnest.in --indexing` prints PASS.
 - **R3 — build config:** delete `PUBLIC_SITE_RELEASED` from the build variables, so the next `main`
   build cannot republish.
 
@@ -125,7 +127,7 @@ Routing-only rollback (R1) is enough for a domain or certificate problem. Conten
 as well. **R2 restores the deployment but not the routing**, so remove the domains first if the
 site must go dark.
 
-Rollback rehearsal status: both targets exist (read-only `wrangler deployments list`, 20 Dec). The
+Rollback rehearsal status: the oldest allowed version exists and served production (30 Dec). The
 rollback was not executed, because that would change production traffic.
 
 ## Phase B — indexing
