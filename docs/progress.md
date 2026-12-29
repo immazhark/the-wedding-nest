@@ -61,7 +61,9 @@ The page audit of 28 Dec found no broken resource, unexpected console message or
 
 **Settings already verified and owner decisions:** [the register](launch-decisions.md). Do not ask the owner to repeat them.
 
-**Pending owner actions:** Search Console; screen-reader checks; approval to merge #423. The owner accepted the site on a phone on 29 Dec. All steps: [release/manual-checks.md](release/manual-checks.md). The Resend DNS comparison is done (28 Dec).
+**Search Console (29 Dec):** domain property verified and sitemap processed, 12 pages discovered (GSC-01, GSC-02). Discovered is not indexed; the number of indexed pages is not known yet (GSC-04).
+
+**Pending owner actions:** screen-reader checks; approval to merge #423; one look at the Search Console owners list (backlog item 19). The owner accepted the site on a phone on 29 Dec. All steps: [release/manual-checks.md](release/manual-checks.md). The Resend DNS comparison is done (28 Dec).
 
 **Next task without the owner:** none that changes production. Design is frozen for the website-only launch after #417. All other open actions: [release/post-launch-backlog.md](release/post-launch-backlog.md).
 
