@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /**
- * Phase A (website-only) release smoke test. Read-only: GET requests plus one POST that must
- * be refused. Usage: node scripts/release-smoke.mjs https://theweddingnest.in
+ * Website release smoke test. Read-only: GET requests plus one POST that must be refused.
+ * Usage: node scripts/release-smoke.mjs https://theweddingnest.in [--indexing]
+ * Without --indexing every page must be noindex; with it, every sitemap page must be indexable.
  * Exit code 0 only when every check passes. No dependencies; Node 20+.
  */
 
@@ -37,6 +38,8 @@ export function pageFailures(path, html, { indexing = false } = {}) {
     fail.push(`${path}: hash-based CSP meta missing`);
   const robots = html.match(/<meta name="robots" content="([^"]*)"/)?.[1] ?? "";
   if (!indexing && !/noindex/.test(robots)) fail.push(`${path}: robots meta lacks noindex`);
+  if (indexing && robots !== "index, follow")
+    fail.push(`${path}: robots meta is not "index, follow"`);
   if (path === "/plan-your-event/") {
     if (PERSONAL_FIELDS.test(html)) fail.push(`${path}: personal contact field rendered`);
     for (const copy of ["Continue on WhatsApp", "No booking is confirmed"])
@@ -85,11 +88,37 @@ export function robotsFailures(txt) {
   return fail;
 }
 
+/** robots.txt once indexing is approved: open to everyone, with the sitemap. */
+export function indexableRobotsFailures(txt) {
+  const fail = [];
+  if (/^\s*Disallow:\s*\/\s*$/im.test(txt)) fail.push("robots.txt: blocks the whole site");
+  if (!/^User-agent: \*\s+Allow: \/\s*$/m.test(txt))
+    fail.push("robots.txt: no Allow: / for everyone");
+  if (!/^Sitemap: https:\/\/theweddingnest\.in\/sitemap\.xml\s*$/m.test(txt))
+    fail.push("robots.txt: sitemap line missing");
+  if (/BEGIN Cloudflare Managed/i.test(txt))
+    fail.push("robots.txt: Cloudflare managed robots.txt is injected; turn it off for this zone");
+  return fail;
+}
+
+const sitemapUrls = (xml) => [...xml.matchAll(/<loc>([^<]*)<\/loc>/g)].map((m) => m[1]);
+
+export function sitemapFailures(xml) {
+  const urls = sitemapUrls(xml);
+  const fail = urls
+    .filter((url) => !/^https:\/\/theweddingnest\.in\/(?!operator|api|404)/.test(url))
+    .map((url) => `sitemap.xml: unexpected ${url}`);
+  if (!urls.includes("https://theweddingnest.in/")) fail.push("sitemap.xml: home page missing");
+  return fail;
+}
+
 /** Response-header checks for one released page. */
 export function headerFailures(path, headers, { indexing = false } = {}) {
   const fail = [];
   if (!indexing && !/noindex/.test(headers.get("x-robots-tag") ?? ""))
     fail.push(`${path}: x-robots-tag lacks noindex`);
+  if (indexing && /noindex/.test(headers.get("x-robots-tag") ?? ""))
+    fail.push(`${path}: x-robots-tag still sends noindex`);
   if (!/frame-ancestors 'none'/.test(headers.get("content-security-policy") ?? ""))
     fail.push(`${path}: CSP header lacks frame-ancestors 'none'`);
   return fail;
@@ -101,12 +130,21 @@ async function main(base, indexing) {
     const res = await fetch(new URL(path, base), { redirect: "manual" });
     return { res, body: await res.text() };
   };
-  for (const path of [
+  const paths = new Set([
     "/",
     "/plan-your-event/",
     "/privacy/",
     "/services/hyderabadi-wedding-catering/",
-  ]) {
+  ]);
+  if (indexing) {
+    const { res, body } = await get("/sitemap.xml");
+    if (res.status !== 200) fail.push(`sitemap.xml: HTTP ${res.status}`);
+    else {
+      fail.push(...sitemapFailures(body));
+      for (const url of sitemapUrls(body)) paths.add(new URL(url).pathname);
+    }
+  }
+  for (const path of paths) {
     const { res, body } = await get(path);
     if (res.status !== 200) fail.push(`${path}: HTTP ${res.status}`);
     else fail.push(...pageFailures(path, body, { indexing }));
@@ -114,7 +152,7 @@ async function main(base, indexing) {
   }
   const robots = await get("/robots.txt");
   if (robots.res.status !== 200) fail.push(`robots.txt: HTTP ${robots.res.status}`);
-  else if (!indexing) fail.push(...robotsFailures(robots.body));
+  else fail.push(...(indexing ? indexableRobotsFailures : robotsFailures)(robots.body));
   const missing = await get("/no-such-page-release-smoke/");
   if (missing.res.status !== 404)
     fail.push(`unknown path: HTTP ${missing.res.status}, expected 404`);

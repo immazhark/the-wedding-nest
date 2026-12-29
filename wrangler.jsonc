@@ -11,9 +11,10 @@
     // Only the API runs Worker code; every page is served straight from static assets.
     "run_worker_first": ["/api/*", "/operator", "/operator/*"],
   },
-  // workers.dev + per-version preview URLs for review. No custom domain until owner approval.
-  "workers_dev": true,
-  "preview_urls": true,
+  // Indexable pages must be reachable on theweddingnest.in only (the build enforces this). The
+  // custom domains are attached in the Cloudflare dashboard.
+  "workers_dev": false,
+  "preview_urls": false,
   "observability": { "enabled": true },
   // Production (default env): enquiry intake OFF and no database bound. Switching on live
   // submission is owner-gated and needs a production D1 + secret + retention policy first.
@@ -29,6 +30,9 @@
     // Deploy: npx wrangler deploy --env staging (after creating the DB; see docs/enquiry-api.md).
     "staging": {
       "name": "the-wedding-nest-staging",
+      // Without these, staging would inherit the production values and lose its only address.
+      "workers_dev": true,
+      "preview_urls": true,
       "vars": {
         "ENQUIRIES_ENABLED": "true",
         "ALLOWED_ORIGINS": "https://the-wedding-nest-staging.mazharkhan-it.workers.dev",

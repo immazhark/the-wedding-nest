@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { parseConfigFileTextToJson } from "typescript";
 import { describe, expect, it } from "vitest";
 import { assertIndexableRelease } from "../../src/lib/site/release";
 
@@ -12,6 +14,16 @@ const isolated = { workers_dev: false, preview_urls: false };
 describe("indexable release boundary", () => {
   it("leaves default nonindexable previews unchanged", () => {
     expect(() => assertIndexableRelease({ ...approved, indexable: false }, {})).not.toThrow();
+  });
+
+  it("keeps production off preview hosts, and staging on its own", () => {
+    const { config } = parseConfigFileTextToJson(
+      "wrangler.jsonc",
+      readFileSync("wrangler.jsonc", "utf8"),
+    );
+    expect(() => assertIndexableRelease(approved, config)).not.toThrow();
+    // Wrangler environments inherit both keys, so staging must set its own.
+    expect(config.env.staging).toMatchObject({ workers_dev: true, preview_urls: true });
   });
 
   it("requires a separately approved public release", () => {
