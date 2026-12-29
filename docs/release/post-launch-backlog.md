@@ -16,12 +16,11 @@ This is the one register of open actions. Item numbers are stable; closed items 
 | 13 | Minor: `/404` returns 200 (the not-found page itself); unknown paths return 404 correctly. Cause: Cloudflare serves the file as a normal page. A fix means routing `/404` through the Worker; nothing links to it, so it waits until Phase B is planned | Acceptance 25 Dec, rechecked 28 Dec | Engineering, low |
 | 15 | The report-only CSP header has no `report-to`, so WebKit ignores it and logs a notice. Decide with CSP enforcement (A07); do not add a reporting service without approval | [production-acceptance-2026-12-25.md](production-acceptance-2026-12-25.md) | Owner decision |
 | 18 | Real-time playback of the selected films has not been recorded as reviewed. Permission is recorded (owner, 8 and 11 Dec, `docs/decisions.md`) and every published film is silent | `docs/media-inventory.md` | Owner, in the phone check |
-| 19 | Search Console lists a sitemap submitted on 4 May 2025, before the domain registration of 13 Nov 2026 (REG-01). It may come from an earlier holder of the domain. Look once at Search Console → Settings → Users and permissions: every owner listed should be yours | [register](../launch-decisions.md), GSC-03 and GSC-05 | Owner, once |
 | 20 | Google Business Profile: confirm the opening date (not configured) and check that the full business hours match the site | [register](../launch-decisions.md), GBP-02 | Owner, once |
 
 Closed 25 Dec: D1 mobile menu contrast (released in `aa54aed`); D2 managed robots.txt (resolved on the zone; the hardened smoke check passes).
 
-Closed 29 Dec: item 5, Phase B (indexing on and verified; Search Console property and sitemap done, GSC-01 and GSC-02; actual indexing by Google is GSC-04); item 17, the label in the photography photograph (owner approved the tighter crop; it also clears the same label from the home page card).
+Closed 29 Dec: item 5, Phase B (indexing on and verified; Search Console property and sitemap done, GSC-01 and GSC-02; actual indexing by Google is GSC-04); item 19, Search Console users and permissions (one verified owner, no unknown users or unused tokens, GSC-05); item 17, the label in the photography photograph (owner approved the tighter crop; it also clears the same label from the home page card).
 
 Closed by #420 and #421: item 16, text at 200 % on phones ([before and after at 320 px](screenshots/2026-12-29-enlarged-text-320-before-after.jpg)).
 
